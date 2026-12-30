@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>South village · At wing height</title>
+<style>
+body{font:13px/1.5 var(--font-sans,system-ui);color:var(--foreground,inherit);margin:0}
+nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+nav{margin-bottom:10px}
+button{font:inherit;color:inherit;border-radius:30px;padding:5px 12px;cursor:pointer;background:none;border:1px solid var(--border,#8887)}
+button[aria-pressed=true]{font-weight:600;background:var(--secondary,#8882);border-color:currentColor}
+main{position:relative;aspect-ratio:1.6;overflow:hidden;border-radius:var(--radius,8px);--edge:37%}
+main img{display:block;position:absolute;width:100%;inset:0}
+main img:first-child{z-index:1;clip-path:inset(0 calc(100% - var(--edge)) 0 0)}
+main span{position:absolute;z-index:2;bottom:12px;color:white;background:#211710d6;font-size:12px;letter-spacing:.02em;border-radius:5px;padding:4px 9px}
+.old{left:12px}.new{right:12px}
+i{display:block;position:absolute;left:var(--edge);z-index:3;top:0;bottom:0;width:2px;transform:translateX(-50%);background:#fff;box-shadow:0 0 4px #22110755}
+i:after{position:absolute;content:'‹  ›';white-space:pre;left:50%;top:50%;transform:translate(-50%,-50%);font:600 17px/30px system-ui;text-align:center;color:#392318;background:white;width:30px;border-radius:50%;box-shadow:0 1px 8px #4028145c}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;opacity:0;z-index:4}
+main:focus-within{outline:2px solid var(--ring,currentColor);outline-offset:3px}
+footer{margin-top:8px;justify-content:space-between;font-size:12px;color:var(--muted-foreground,inherit)}
+@media(max-width:500px){button{font-size:11px;padding:4px 7px}nav{gap:4px}main span{font-size:10px;bottom:6px}.old{left:6px}.new{right:6px}}
+</style>
+</head>
+<body>
+<nav aria-label="Surface">
+<button aria-pressed="true">Roof</button>
+<button aria-pressed="false">Timber</button>
+<button aria-pressed="false">Thatch</button>
+<button aria-pressed="false">Veranda</button>
+<button aria-pressed="false">Kolam</button>
+</nav>
+<main>
+<div><img src="before-flight.png" alt="Earlier roof behind the bird"><img src="wing-flight.png" alt="Fired clay roof behind the same bird"></div>
+<div hidden><img src="before-post.png" alt="Earlier post"><img src="wing-post.png" alt="Grain on the turned timber"></div>
+<div hidden><img src="before-straw.png" alt="Earlier diagonal stretch in the palm"><img src="wing-straw.png" alt="Strokes following the pitch of the roof"></div>
+<div hidden><img src="before-floor.png" alt="Earlier sun patch"><img src="wing-floor.png" alt="Veranda at the edge of shade"></div>
+<div hidden><img src="before-chalk.png" alt="Earlier chalk lines"><img src="wing-chalk.png" alt="White petals drawn at the threshold"></div>
+<span class="old">Before</span><span class="new">Now</span><i></i>
+<input type="range" min="0" max="100" value="37" aria-label="Show more of the previous game view">
+</main>
+<footer><span id="caption">Flight camera · 17 cm above the tiles</span><span>Drag to compare</span></footer>
+<script>
+const main=document.querySelector('main'),slider=document.querySelector('input')
+const choices=Array.from(document.querySelectorAll('button'))
+const views=Array.from(document.querySelectorAll('main div'))
+const notes=['Flight camera · 17 cm above the tiles','Turned post · Afternoon light','Palm fibres · Hip of the roof','Swept earth · Edge of the eaves’ shadow','Rice flour · 21 cm above the drawing']
+choices.forEach((button,i)=>button.onclick=()=>{
+  choices.forEach((b,j)=>{b.setAttribute('aria-pressed',i===j);views[j].hidden=i!==j})
+  document.querySelector('#caption').textContent=notes[i]
+})
+slider.oninput=()=>main.style.setProperty('--edge',slider.value+'%')
+</script>
+</body></html>

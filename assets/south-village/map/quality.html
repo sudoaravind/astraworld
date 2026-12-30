@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>South village · Detail in flight</title><style>
+body{margin:0;font:13px/1.45 var(--font-sans,system-ui);color:var(--foreground,inherit)}
+figure{margin:0}
+.pair,.controls{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.pair figure{flex:1;min-width:0}
+.shed{aspect-ratio:2.05;overflow:hidden;border-radius:6px;position:relative}
+.shed img{position:absolute;width:393%;left:-132%;top:-190%;max-width:none}
+figcaption{margin-top:4px}
+.controls{margin-top:15px;gap:5px}
+.controls b{margin-right:auto}
+.controls label{font-size:12px;padding:5px 11px;border:1px solid var(--border,#8887);border-radius:20px;cursor:pointer}
+.controls input{opacity:0;position:absolute;width:1px;height:1px}
+.controls input:checked+label{font-weight:600;background:var(--secondary,#8883)}
+.controls input:focus-visible+label{outline:2px solid currentColor}
+.door img{display:block;width:100%;border-radius:6px}
+.door .proof,body:has(#blend:checked) .game{display:none}
+body:has(#blend:checked) .proof{display:block}
+@media(max-width:450px){.controls label{padding:5px 8px}.pair{gap:5px}.pair figcaption{font-size:11px}}
+</style></head>
+<body>
+<div class="pair">
+<figure><div class="shed"><img src="skyline.png" alt="Skyline version of the open rice shed"></div><figcaption>Previous detail at 47 m</figcaption></figure>
+<figure><div class="shed"><img src="rice-lane.png" alt="Same angle with thatch binding and grain baskets visible"></div><figcaption>Current detail at 47 m</figcaption></figure>
+</div>
+<div class="controls"><b>Painted threshold</b><input name="view" id="web" type="radio" checked><label for="web">In game</label><input name="view" id="blend" type="radio"><label for="blend">Blender</label></div>
+<div class="door"><img class="game" src="threshold.png" alt="Painted parakeet at the door in WebGL"><img class="proof" src="../review/Threshold.png" alt="Blender studio view of the same door"></div>
+</body></html>

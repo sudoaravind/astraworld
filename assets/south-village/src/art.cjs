@@ -1,0 +1,5 @@
+const { Resvg }=require('../.work/node_modules/@resvg/resvg-js')
+const fs=require('fs')
+const art=new Resvg(fs.readFileSync('src/parrot.svg')).render()
+fs.writeFileSync('.work/painting',art.pixels)
+fs.writeFileSync('study/parrot.png',art.asPng())

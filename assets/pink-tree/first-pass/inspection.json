@@ -1,0 +1,61 @@
+{
+  "file": "Kadali.glb",
+  "bytes": 12591552,
+  "bounds_Blender_m": [
+    [
+      -9.049468994140625,
+      -5.936482906341553,
+      0.0
+    ],
+    [
+      9.962398529052734,
+      7.0643415451049805,
+      12.113959312438965
+    ]
+  ],
+  "dimensions_XYZ_Blender_m": [
+    19.01186752319336,
+    13.000824451446533,
+    12.113959312438965
+  ],
+  "vertices": 125825,
+  "triangles": 121801,
+  "draws": 5,
+  "materials": 3,
+  "meshes": {
+    "I    Heartwood   \u2022   nine flared roots": {
+      "vertices": 20243,
+      "triangles": 28500
+    },
+    "II   Laterals   \u2022   stems, sepals and pollen": {
+      "vertices": 33111,
+      "triangles": 44749
+    },
+    "III   Foliage   \u2022   paired blades": {
+      "vertices": 51588,
+      "triangles": 34392
+    },
+    "IV   Bloom   \u2022   upright sprays": {
+      "vertices": 19098,
+      "triangles": 12732
+    },
+    "V   Near bloom   \u2022   cupped corollas": {
+      "vertices": 1785,
+      "triangles": 1428
+    }
+  },
+  "flight_lines": [
+    {
+      "x_at_Y0": 1.54,
+      "z": 5.02,
+      "dx_dy": 0.18,
+      "min_radius_m": 0.475
+    },
+    {
+      "x_at_Y0": -0.68,
+      "z": 4.91,
+      "dx_dy": -0.18,
+      "min_radius_m": 0.26
+    }
+  ]
+}

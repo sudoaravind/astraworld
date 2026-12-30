@@ -1,0 +1,47 @@
+{
+  "Lac": {
+    "size": [
+      1260,
+      798
+    ],
+    "MAE_8bit": 0.0017,
+    "p99_8bit": 0.0,
+    "changed_over_10": 2.3e-05
+  },
+  "Rain": {
+    "size": [
+      1260,
+      798
+    ],
+    "MAE_8bit": 0.0,
+    "p99_8bit": 0.0,
+    "changed_over_10": 0.0
+  },
+  "Indigo": {
+    "size": [
+      1260,
+      798
+    ],
+    "MAE_8bit": 0.0001,
+    "p99_8bit": 0.0,
+    "changed_over_10": 1e-06
+  },
+  "Reed": {
+    "size": [
+      1260,
+      798
+    ],
+    "MAE_8bit": 0.0303,
+    "p99_8bit": 1.0,
+    "changed_over_10": 0.000182
+  },
+  "Sheaf": {
+    "size": [
+      1260,
+      798
+    ],
+    "MAE_8bit": 0.0002,
+    "p99_8bit": 0.0,
+    "changed_over_10": 0.0
+  }
+}

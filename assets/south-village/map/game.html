@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"/><style>body{margin:0;color:var(--foreground,inherit);font-family:var(--font-sans,system-ui)}img{width:100%;display:block;border-radius:5px}figure{margin:0}figcaption,p{font-size:13px;line-height:1.45;margin:6px 0 12px}a{color:inherit}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}</style></head><body><style>
+.switch{display:flex;gap:4px;align-items:center;margin:0 0 9px;font-size:13px}
+.switch strong{font-size:14px;margin-right:auto}
+.switch input{position:absolute;width:1px;height:1px;opacity:0}
+.switch label{cursor:pointer;padding:6px 12px;white-space:nowrap;color:var(--muted-foreground,inherit);border:1px solid var(--border,#9996);border-radius:100px;font-size:12px}
+.switch input:checked+label{background:var(--secondary,#8883);color:var(--foreground,inherit);font-weight:600}
+.switch input:focus-visible+label{outline:2px solid var(--ring,currentColor)}
+.layers .old,body:has(#old:checked) .layers .new{display:none}
+body:has(#old:checked) .layers .old{display:block}
+.layers{margin-bottom:10px}
+@media(max-width:450px){.switch label{padding:5px 8px}.switch strong{font-size:13px}}
+</style>
+<div class="switch"><strong>South village</strong><input name="frame" type="radio" id="old"><label for="old">Earlier · 13</label><input name="frame" type="radio" id="now" checked><label for="now">Now · 22</label></div>
+<div class="layers"><div class="old"><img src="earlier.png" alt="Previous view from above the rice lane"></div><div class="new"><img src="roofs.png" alt="Expanded village in the game, looking north to the bridge"></div></div>
+<div class="pair"><figure><img src="steps.png" alt="Beside the paddy path"><figcaption>Beside the paddy path</figcaption></figure><figure><img src="row.png" alt="Across the tiled roofs"><figcaption>Across the tiled roofs</figcaption></figure></div></body></html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kadali · Queen’s Garden</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:var(--font-sans,system-ui);color:var(--foreground,inherit)}
+main{margin:auto;max-width:1150px}
+figure{position:relative;margin:0}figure img{width:100%;height:auto;display:block;border-radius:var(--radius,8px)}
+.old{position:absolute;inset:0;opacity:0;pointer-events:none}
+main[data-first="yes"] .old{opacity:1}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--border,#9996);padding:6px 12px;border-radius:var(--radius,8px);cursor:pointer}
+button[aria-pressed=true]{color:var(--background,white);background:var(--foreground,#29252a);border-color:transparent}
+nav,header,div{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+header{margin:2px 0 10px;justify-content:space-between;gap:8px;font-size:13px}
+b{font-size:15px;font-weight:620;letter-spacing:-.02em;display:inline-block}
+nav button{border:0;padding:5px 8px}
+nav{font-size:12.5px;gap:2px;margin:0 0 8px}
+p{font-size:13px;line-height:1.45;margin:8px 0 4px;color:var(--muted-foreground,inherit)}
+[hidden]{display:none!important}
+@media(max-width:525px){header{font-size:12px}button{padding:5px 9px}nav{font-size:12px}b{font-size:14px}}
+</style>
+</head>
+<body>
+<main data-first="no">
+<header><b>Kadali &nbsp;·&nbsp; Queen’s Garden</b><div role="group" aria-label="Rendering"><button aria-pressed="false" id="before">First pass</button><button aria-pressed="true" id="after">Revised</button></div></header>
+<nav aria-label="Camera"></nav>
+<section>
+<figure data-name="Landing" data-caption="The high crown and the lower arm frame the river opening."><img alt="The full tree from the landing" src="crown.png"><img class="old" alt="Earlier version from the landing" src="../first-pass/views/crown.png"></figure>
+<figure hidden data-name="Inside the fork" data-caption="At 3.68 m, the saddle catches a band of sunlight and a few fallen petals."><img alt="Looking across the warm limb through the opening" src="gate.png"><img class="old" alt="Earlier version from inside the fork" src="../first-pass/views/gate.png"></figure>
+<figure hidden data-name="Blossom" data-caption="Each open flower on this shoot has six folded petals and a ring of raised anthers."><img alt="Six-petalled flowers and buds" src="pollen.png"><img class="old" alt="Earlier version of the flowering tip" src="../first-pass/views/pollen.png"></figure>
+<figure hidden data-name="Underneath" data-caption="Looking up the shaded side of the river arm from 1.5 m."><img alt="Blue reflected light on the underside" src="flight.png"><img class="old" alt="First pass under the branch" src="../first-pass/views/flight.png"></figure>
+<figure hidden data-name="Above" data-caption="From the far bank, the exposed crest runs diagonally across the crown."><img alt="Reverse angle from above" src="reverse.png"><img class="old" alt="Earlier version from above the river" src="../first-pass/views/reverse.png"></figure>
+<figure hidden data-name="Roots" data-caption="Nine fluted root shoulders with moss, petals and copper-coloured new growth."><img alt="Moss growing over the foot" src="foot.png"><img class="old" alt="First pass at the trunk base" src="../first-pass/views/foot.png"></figure>
+<figure hidden data-name="GLB" data-caption="A separate Blender import of the exported model, without the studio backdrop."><img alt="The game asset viewed in an empty scene" src="glb-check.png"><img class="old" alt="The original game asset" src="../first-pass/views/glb-check.png"></figure>
+</section>
+<p aria-live="polite"></p>
+</main>
+<script>
+const main=document.querySelector('main'),nav=document.querySelector('nav'),photos=[...document.querySelectorAll('figure')]
+const before=document.querySelector('#before'),after=document.querySelector('#after')
+function show(i){
+ photos.forEach((pic,k)=>{pic.hidden=i!==k;nav.children[k].setAttribute('aria-pressed',i===k)})
+ document.querySelector('p').textContent=photos[i].dataset.caption
+}
+function change(first){
+ main.dataset.first=first?'yes':'no'
+ before.setAttribute('aria-pressed',first)
+ after.setAttribute('aria-pressed',!first)
+ document.querySelectorAll('img').forEach(im=>im.setAttribute('aria-hidden',im.classList.contains('old')!==first))
+}
+before.onclick=()=>change(true)
+after.onclick=()=>change(false)
+photos.forEach((pic,k)=>{
+ const b=document.createElement('button')
+ b.textContent=pic.dataset.name
+ b.onclick=()=>show(k)
+ nav.append(b)
+})
+change(false)
+show(0)
+</script>
+</body></html>

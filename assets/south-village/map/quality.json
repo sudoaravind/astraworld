@@ -1,0 +1,71 @@
+{
+  "eye": [
+    36.9,
+    14,
+    -159.6
+  ],
+  "target": [
+    34.5,
+    3,
+    -113.1
+  ],
+  "minimumDistance": 47.04242765844466,
+  "skyline": {
+    "size": [
+      1728,
+      1080
+    ],
+    "webgl": 0,
+    "atlas": [
+      1024
+    ],
+    "mipmaps": true,
+    "focus": 1024,
+    "anisotropy": [
+      16
+    ],
+    "full": 0,
+    "houses": 22,
+    "triangles": 46196
+  },
+  "rice-lane": {
+    "size": [
+      1728,
+      1080
+    ],
+    "webgl": 0,
+    "atlas": [
+      1024,
+      2560,
+      3072
+    ],
+    "mipmaps": true,
+    "focus": 3072,
+    "anisotropy": [
+      16
+    ],
+    "full": 12,
+    "houses": 22,
+    "triangles": 239491
+  },
+  "threshold": {
+    "size": [
+      1590,
+      996
+    ],
+    "webgl": 0,
+    "atlas": [
+      1024,
+      2560,
+      3072
+    ],
+    "mipmaps": true,
+    "focus": 3072,
+    "anisotropy": [
+      16
+    ],
+    "full": 18,
+    "houses": 22,
+    "triangles": 316854
+  }
+}

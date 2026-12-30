@@ -1,0 +1,10 @@
+# Blender 5.3 ships with CPython 3.13 and NumPy. Only needed for regeneration.
+numpy==2.3.4
+scipy==1.18.1
+pillow==13.0.0
+scikit-image==0.26.0
+fast-simplification==0.2.0
+xatlas==0.0.11
+lazy-loader==0.6
+networkx==3.7
+packaging==26.4

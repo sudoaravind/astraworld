@@ -1,0 +1,9 @@
+{
+  "size": [
+    1590,
+    996
+  ],
+  "mean_absolute_rgb_channel_error_8bit": 1.1353,
+  "p99_absolute_rgb_channel_error_8bit": 6.0,
+  "fraction_of_pixels_over_10_in_any_channel": 0.005706
+}

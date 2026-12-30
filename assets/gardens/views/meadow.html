@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><title>Queen’s Garden · Grass in flight</title><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>:root{color-scheme:dark;--foreground:#e9eee7;--secondary:#e0ebbd;--secondary-foreground:#202e20;--muted-foreground:#b2bda8;--border:#455546;--ring:#aab67e} body{background:#101912;padding:2vw}main{max-width:1152px;margin:auto}
+*{box-sizing:border-box}body{margin:0}main{font-family:var(--font-sans,system-ui);color:var(--foreground);font-size:13px}button{cursor:pointer;color:inherit;font:inherit;border-radius:7px;border:1px solid var(--border);background:transparent;padding:6px 11px}button[aria-pressed=true]{background:var(--secondary);color:var(--secondary-foreground);font-weight:600}header{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:10px}header>span{margin-left:auto;font-size:12px;color:var(--muted-foreground)}
+section{border-radius:var(--radius,10px);overflow:hidden;position:relative;margin:0;isolation:isolate;line-height:0}section img{user-select:none;display:block;width:100%;pointer-events:none}section img.old{position:absolute;inset:0;height:100%;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}section::after{content:"";top:0;height:100%;left:var(--cut);width:2px;background:#fff;position:absolute;pointer-events:none;box-shadow:0 0 5px #0006}
+input{margin:0;position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;opacity:0;z-index:2}section:focus-within{outline:2px solid var(--ring);outline-offset:2px}
+i{font:600 11px/1.3 var(--font-sans,system-ui);letter-spacing:.02em;color:white;background:#081e20cb;padding:5px 9px;position:absolute;bottom:12px;left:12px;border-radius:6px}i+ i{left:auto;right:12px}
+b{position:absolute;top:50%;left:var(--cut);width:32px;height:32px;transform:translate(-50%,-50%);background:white;box-shadow:0 1px 6px #0004;color:#18322e;display:grid;place-items:center;border-radius:50%;font-size:18px;z-index:1}
+[hidden]{display:none}footer{margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}footer button{font-size:12px}small{color:var(--muted-foreground);font-size:12px} @media (max-width:490px){header>span{display:none}button{padding:6px 9px}small{max-width:150px}i{bottom:7px}} 
+</style></head>
+<body><main style="--cut:42%">
+<header><button aria-pressed="true" data-view="0">Wing height</button><button aria-pressed="false" data-view="1">From above</button><span id="scale">1.44 m above water</span></header>
+<section><img src="meadow.png" alt="Pond bank at wing height, revised"><img class="old" src="meadow-before.png" alt="Pond bank at wing height, earlier"><i>Before</i><i>Continuous grass</i><b aria-hidden="true">↔</b><input type="range" aria-label="Proportion showing the earlier planting" min="0" max="100" value="42"></section>
+<section hidden><img src="meadow-overhead.png" alt="Grass seen from above, revised"><img class="old" src="meadow-overhead-sparse.png" alt="Grass seen from above, earlier"><i>Before</i><i>Continuous grass</i><b aria-hidden="true">↔</b><input type="range" aria-label="Proportion showing the earlier planting" min="0" max="100" value="42"></section>
+<footer><small>Drag to compare the same flight path.</small><div><button data-cut="100">Before</button> <button data-cut="50">Split</button> <button data-cut="0">Continuous grass</button></div></footer>
+</main><script>
+const $=s=>document.querySelectorAll(s);
+function split(v){document.querySelector('main').style.setProperty('--cut',v+'%');$('input').forEach(x=>x.value=v);$('b').forEach(x=>x.hidden=v<3||v>97);$('i:first-of-type').forEach(x=>x.hidden=v<19);$('i:last-of-type').forEach(x=>x.hidden=v>81)}
+$('input').forEach(x=>x.oninput=()=>split(+x.value));$('[data-cut]').forEach(x=>x.onclick=()=>split(+x.dataset.cut));
+$('[data-view]').forEach((x,k)=>x.onclick=()=>{$('[data-view]').forEach(y=>y.setAttribute('aria-pressed',String(x===y)));$('section').forEach((s,i)=>s.hidden=k!==i);document.querySelector('#scale').textContent=(k?'3.7':'1.44')+' m above water'})
+</script></body></html>

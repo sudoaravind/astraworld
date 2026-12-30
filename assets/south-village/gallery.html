@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>South village · The rice lane</title>
+<style>
+body{background:#101e20;color:#fff3d5;font:16px/1.5 system-ui,sans-serif;margin:0 auto;width:min(96%,1360px)}
+header{padding:2rem 0 .35rem}h1,h2{font:normal clamp(32px,5vw,61px)/1.03 Georgia,serif;margin:.35em 0}h2{font-size:clamp(26px,3vw,45px)}p{max-width:55em;color:#b1c8bf}a{color:#ffd580;text-underline-offset:.24em}
+nav,section{padding:.8rem 0 2.1rem}nav a{margin-right:1.25em;line-height:2.6}img,video{display:block;width:100%;border-radius:4px}
+figure{margin:0}figcaption,small{display:block;color:#b1c8bf;font-size:.88rem;margin:.6em 0 1.3em}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+button{color:#fedfaa;background:transparent;border:1px solid #637970;border-radius:2em;padding:.7em 1em;cursor:pointer;font-weight:600}
+button[aria-pressed=true]{background:#fedfaa;color:#1f302d;border-color:#fedfaa}
+section{border-top:1px solid #365253;scroll-margin-top:.45rem}
+section nav{padding:0 0 1rem}#views nav{display:flex;flex-wrap:wrap;gap:.5rem}
+@media(max-width:620px){.pair{grid-template-columns:1fr}body{font-size:15px}}
+</style>
+<header><small>ASTRA WORLD　 /　 THE SOUTH BANK　 /　 BLENDER STUDIES</small>
+<h1>The rice lane</h1>
+<p>A swept seat, a pair of water jars and a painted parakeet at the door. Five households between the paddies and the river. The lane is a freestanding set built from the exports.</p>
+<nav><a href="#flight">Fly the veranda</a><a href="#Lac">Lac</a><a href="#Reed">Reed</a><a href="#Rain">Rain</a><a href="#Indigo">Indigo</a><a href="#Sheaf">Sheaf</a><a href="#views">Check the exports</a><a href="README.md">Notes</a></nav>
+</header>
+<figure><a href="review/Lane.png"><img src="review/Lane.png" alt="Three homes with different roof heights, framed by foliage"></a><figcaption>A break in the palms · <a href="models/Lane.blend">Open the lane in Blender</a> · <a href="review/Distance.png">Look down the row</a></figcaption></figure>
+<section id="flight"><h2>Through the shade</h2><p>The camera passes the jars 73 cm above the veranda, turns towards the threshold and emerges beside the rice shed.</p>
+<video controls loop muted playsinline preload="none" poster="review/Passage.png" src="review/Flight.mp4"></video>
+<nav><a href="review/Flight.mp4">Film · 7.5 seconds</a><a href="review/Crossing.png">Crossing</a><a href="review/Passage.png">The jars</a><a href="review/Bay.png">The work bay</a></nav></section>
+<main></main>
+<section id="views"><h2>From Blender to glTF</h2><p>Choose a house to inspect its packed source and reimported GLB at the same camera position, with the studio ground removed. The separate skyline model below shows the simpler geometry for distant flight.</p>
+<nav></nav><div id="proof"></div><a href="review/checks.json">Bounds and flight checks</a> · <a href="review/comparison.json">Image differences</a> · <a href="review/validator.json">Khronos reports</a></section>
+<script>
+const views=[
+ ['Lac','The long veranda','Low tiles shade a pair of raised seats. Two parakeets turn towards the brass rings on the blue-green door.',['Threshold','Door ornaments and lamp'],['Kolam','Rice-flour drawing and fallen flowers'],['Parakeet','The rice ear in the parakeet’s beak'],['Veranda','Seen from beside the jars']],
+ ['Reed','A house by the fields','A layered hip roof sits low over a rolled shade and two jars. The gap between the posts and the raised seat is just wide enough for a small bird.',['Eaves','Cut ends, lashings and a bamboo screen']],
+ ['Rain','The sky court','Step between two white gables. The front walk opens onto a sun court with a shaded seat on either side.',['Court','From inside the entrance'],['Rooflight','The break between the roof planes']],
+ ['Indigo','The drying porch','An open thatched return shelters two lengths of cloth, one still folded over the bar.',['Cloth','Folded cloth in blue shade']],
+ ['Sheaf','The rice bay','An open span lets the bird travel across the grain measures or out between the tied sheaves. A smaller tiled house shares the floor.',['Harvest','Across the work floor'],['Measure','Grain, baskets, mortar and pestle']]
+]
+function fig(key,caption){return '<figure><a href="review/'+key+'.png"><img loading="lazy" src="review/'+key+'.png" alt="'+caption+'"></a><figcaption>'+caption+'</figcaption></figure>'}
+for (const [house,title,copy,...details] of views){
+ document.querySelector('main').insertAdjacentHTML('beforeend','<section id="'+house+'"><small>'+house.toUpperCase()+'</small><h2>'+title+'</h2><p>'+copy+'</p><nav><a href="models/'+house+'.blend">Blender</a><a href="models/'+house+'.glb">Flight GLB</a><a href="models/'+house+'-far.glb">Skyline GLB</a></nav>'+fig(house,house+' · studio view')+'<div class="pair">'+details.map(d=>fig(...d)).join('')+'</div></section>')
+ const b=document.createElement('button')
+ b.textContent=house
+ b.onclick=()=>{
+  for(const other of document.querySelectorAll('button'))other.setAttribute('aria-pressed',other===b)
+  document.querySelector('#proof').innerHTML='<div class="pair">'+fig(house+'-blender','Blender · '+house)+fig(house+'-export','Reimported GLB · '+house)+fig(house+'-skyline','Skyline GLB · '+house)+'</div>'
+ }
+ document.querySelector('#views nav').append(b)
+}
+document.querySelector('button').click()
+</script>
+</html>

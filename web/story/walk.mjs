@@ -106,7 +106,7 @@ export async function prepareWalk(){
   return context=>startWalk(context,model)
 }
 
-function startWalk({scene,camera,game,world,orbit,hud,canvas,resetInput,centerCamera},model){
+function startWalk({scene,camera,game,world,orbit,hud,canvas,resetInput,centerCamera,resetGraphics},model){
   const {group,body,pose,clip,uniforms}=model
   scene.add(group)
   const shadows=footShadows(scene,body)
@@ -142,8 +142,13 @@ function startWalk({scene,camera,game,world,orbit,hud,canvas,resetInput,centerCa
   exit.style.cssText='width:auto;padding:0 16px;border-radius:24px;font:16px Georgia,serif'
   const pause=get('pause')
   const bars=pause.innerHTML
+  // The walk pauses in place and keeps the navigation buttons available.
+  const graphics=get('pause-graphics')
+  hud.append(graphics)
   function setPaused(value){
     paused=value
+    graphics.hidden=!paused
+    if(!paused)resetGraphics()
     pause.title=value?'Continue walk (Space)':'Pause walk (Space)'
     pause.setAttribute('aria-label',pause.title)
     pause.innerHTML=value?'<svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z" fill="currentColor"/></svg>':bars

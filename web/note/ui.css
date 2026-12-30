@@ -129,7 +129,7 @@ body.note-mode #note-ui dialog{
   padding:clamp(18px,4vmin,32px);text-align:center;
   border-color:var(--rim);background:linear-gradient(160deg,#174248,#0a272efc 68%);color:var(--silk);
 }
-body.note-mode #note-ui .note-restore:not([hidden]) ~ *{display:none}
+body.note-mode #note-ui .note-restore:not([hidden]) ~ :not(#note-graphics){display:none}
 body.note-mode #note-ui .note-restore p{margin:0 0 16px;line-height:1.5;outline:none;text-wrap:balance}
 body.note-mode #note-ui dialog::backdrop{background:#041c2482;backdrop-filter:blur(5px)}
 body.note-mode #note-ui dialog h1{padding:0;margin:5px auto;font:32px/1.15 Georgia,serif}

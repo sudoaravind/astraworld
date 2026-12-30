@@ -1,4 +1,5 @@
 import {raceClock} from './race.mjs'
+import {graphicsControl} from '../graphics.mjs'
 import {Vector3} from '../vendor/three.js'
 
 const bird = `<svg class="note-bird" viewBox="0 0 52 46" aria-hidden="true">
@@ -32,7 +33,7 @@ function hide(node, hidden) {
   if (node.hidden !== hidden) node.hidden = hidden
 }
 
-export function makeUI(send) {
+export function makeUI(send,graphics) {
   const root = document.createElement('div')
   root.id = 'note-ui'
   root.hidden = true
@@ -84,6 +85,7 @@ export function makeUI(send) {
       ${button('resume','Resume','Escape','play')}
       ${button('continue','Return to story')}
       <div class="note-pair">${button('restart','Restart scene',null,'restart')}${button('mute','',null,'sound')}</div>
+      <div id="note-graphics" class="graphics"></div>
       <details>
         <summary>How to play</summary>
         <p>Drag on the sky to fly. Move sideways to turn, up to rise or down to dive. Drag well past the circle to boost. Lift your finger to hover.</p>
@@ -124,6 +126,7 @@ export function makeUI(send) {
       send(key==='answer'?'call':key)
     }
   }
+  graphicsControl(get('#note-graphics'),graphics)
   const tuck=actions.fold
   let grip
   function unfold(){

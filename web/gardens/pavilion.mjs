@@ -113,12 +113,11 @@ function finishSurfaces(material) {
 
 export async function loadPavilion(loader) {
   const skyline = await loader.loadAsync('./models/queens-pavilion.glb')
-  return function install(group,paint,height) {
+  return function install(group,paint,height,full=false) {
     const {x,z} = pavilionSite
     const y = height(x,z)
     // On the full-resolution map the roof still spans several hundred pixels
     // across the pond. Keep the lighter streaming budget in balanced mode.
-    const full = globalThis.location && new URLSearchParams(location.search).get('quality')!=='balanced'
     const reach = full ? 75 : 45
     function place(model,near) {
       model.name = 'Queen’s Garden · pavilion'+(near?'':' · skyline')

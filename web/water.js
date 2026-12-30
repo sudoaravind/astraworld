@@ -110,6 +110,8 @@ vec4 reflectedBank(vec2 warp,vec3 ray){
   }
   return vec4(0.);
 }
+#elif defined(SKY_ONLY)
+vec4 reflectedBank(vec2 warp,vec3 ray){return vec4(0.);}
 #else
 // A steep ripple can compress several reflected texels into one pixel.
 // Filter along that fold only, keeping the quiet portions of the mirror sharp.
@@ -450,7 +452,7 @@ function randomField() {
 
 async function painting(path) {
   const image = new Image()
-  image.src = new URL('./paint/' + path, import.meta.url).href
+  image.src = new URL(path, import.meta.url).href
   await image.decode()
   const texture = new T.CanvasTexture(image)
   texture.wrapS = T.RepeatWrapping
@@ -458,8 +460,9 @@ async function painting(path) {
   return texture
 }
 
-export async function makeWater(scene, jade=false) {
-  const [panorama,monsoon]=await Promise.all([painting('estuary.webp'),painting('monsoon.webp')])
+export async function makeWater(scene, jade=false, low=false) {
+  const path=low?'./low/paint/':'./paint/'
+  const [panorama,monsoon]=await Promise.all([painting(path+'estuary.webp'),painting(path+'monsoon.webp')])
   const quad = new T.PlaneGeometry(2, 2)
   const uniforms = {
     bed: { value: null }, span: { value: null }, strokes: { value: null },
@@ -471,6 +474,7 @@ export async function makeWater(scene, jade=false) {
   }
   const updateWake = makeWake(uniforms)
   const defines = jade ? {JADE_MIRROR:1} : {}
+  if(low)defines.SKY_ONLY=1
   const oceanPlane = new T.Mesh(quad, new T.ShaderMaterial({
     defines,
     uniforms, depthWrite: false, depthTest: false, vertexShader: quadVertex, fragmentShader: ocean,

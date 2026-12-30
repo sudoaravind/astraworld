@@ -1,11 +1,12 @@
 import { WebGLRenderer, PerspectiveCamera, DepthTexture, FloatType, ACESFilmicToneMapping } from './vendor/three.js'
+import { renderScale } from './resolution.mjs'
 
 // Pip can be centimetres from the lens while a roof across the river is
 // hundreds of metres away. Conventional 24-bit depth loses centimetres of
 // separation at 100 m. Use floating-point reverse Z on the painted targets.
 // The default framebuffer and devices without clip control use log depth.
-export function makeRenderer(canvas, painted, preserveDrawingBuffer=false) {
-  const options={antialias:!painted, preserveDrawingBuffer, powerPreference:'high-performance'}
+export function makeRenderer(canvas, {painted,low,level}, preserveDrawingBuffer=false) {
+  const options={antialias:!painted && !low, preserveDrawingBuffer, powerPreference:low?'default':'high-performance'}
   const gl=canvas.getContext('webgl2',options)
   if(!gl)throw Error('WebGL 2 is unavailable')
   // Multisample once, on the painted target or directly on the canvas.
@@ -25,7 +26,27 @@ export function makeRenderer(canvas, painted, preserveDrawingBuffer=false) {
   renderer.toneMappingExposure=1.09
   const camera=perspective(renderer,52,1,.018,950)
   const survey=perspective(renderer,12,1,100,10000)
-  return {renderer,gl,samples,camera,survey}
+  const maxSide=Math.min(renderer.capabilities.maxTextureSize,
+    gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS))
+  let density
+  function resize(){
+    const w=Math.max(1,canvas.clientWidth), h=Math.max(1,canvas.clientHeight)
+    density=window.devicePixelRatio || 1
+    renderer.setDrawingBufferSize(w,h,renderScale(w,h,density,maxSide,level))
+    camera.aspect=w/h
+    camera.updateProjectionMatrix()
+    survey.aspect=w/h
+    const range=Math.max(1340,2340/survey.aspect)
+    survey.position.set(0,range*.84,-range*.54)
+    survey.lookAt(0,0,0)
+    survey.updateProjectionMatrix()
+  }
+  // Moving the window to a different display need not resize the CSS box.
+  function checkDisplay(){
+    if((window.devicePixelRatio || 1)!==density)resize()
+  }
+  window.addEventListener('resize',resize)
+  return {renderer,gl,samples,camera,survey,checkDisplay}
 }
 
 // Three ordinarily switches the camera on its first draw. The mirror and

@@ -78,7 +78,8 @@ function joinLight(geometry) {
 }
 
 // Preserve the collision boundary at trunks while leaving foliage flyable.
-export function groves(group, material, height) {
+export function groves(group, material, height, simple=false) {
+  group.userData.simplePlanting=simple
   const start=group.children.length
   forest(group,material,height)
   banyan(group,material,height)
@@ -98,6 +99,7 @@ export function groves(group, material, height) {
   delta(group,material,height)
   rubble(group,material,height)
   tankCanopy(group,material)
+  if(simple)return streams
   bankFlowers(group,material,height)
   for(const part of group.children.slice(start)){
     if(part.isMesh && !part.userData.brush && !part.userData.stream)joinLight(part.geometry)

@@ -1,4 +1,5 @@
 import * as T from './vendor/three.js'
+import { modelLoader } from './models.mjs'
 
 import { tintMaterial, zones } from './pigments.js'
 import { rigBill } from './story/plumage.mjs'
@@ -135,8 +136,8 @@ function featherWind(mesh) {
   }
 }
 
-export async function makeBird(scene) {
-  const gltf = await new T.GLTFLoader().loadAsync('./models/sunbird.glb')
+export async function makeBird(scene,low=false) {
+  const gltf = await modelLoader(low).loadAsync('./models/sunbird.glb')
   return rigBird(scene, gltf)
 }
 

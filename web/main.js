@@ -1,6 +1,5 @@
 import * as T from './vendor/three.js'
 import { Game, floor, ceiling } from './loop.mjs'
-import { renderScale } from './resolution.mjs'
 import { makeRenderer } from './renderer.mjs'
 import { makeGouache } from './gouache.mjs'
 import { wingTrails } from './wing-trails.mjs'
@@ -27,7 +26,6 @@ const options = new URLSearchParams(location.search)
 const startSite = options.get('start')
 const approach = crossingStart(startSite)
 const jade = options.get('water') === 'jade'
-const fullQuality = options.get('quality') !== 'balanced'
 const waterFloor = jade ? .052 : floor
 let walk
 let templeIntro = 0
@@ -271,7 +269,7 @@ function palette(bird) {
 const flightKeys = ['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowRight','ArrowLeft',
   'Space','ShiftLeft','ShiftRight','KeyB','KeyE','KeyQ','ControlLeft','ControlRight']
 window.addEventListener('keydown', e => {
-  if (e.metaKey || e.altKey || menu.open || $('load').hidden === false) return
+  if (e.metaKey || e.altKey || menu.open || !$('load').hidden || e.target instanceof HTMLSelectElement) return
   if (e.ctrlKey && e.code.startsWith('Key')) return
   if (e.target instanceof HTMLButtonElement && (e.code === 'Space' || e.code === 'Enter')) return
   if (walk) {
@@ -431,21 +429,21 @@ function telemetry(flight) {
   $('speed').textContent = Math.hypot(game.speed,game.climb).toFixed(1)
 }
 
-export async function start({ stage, asset }) {
+export async function start({ stage, asset, graphics, resetGraphics }) {
   await stage('graphics')
-  const painted = options.get('paint') !== 'off'
-  const { renderer, gl, samples, camera, survey } = makeRenderer(canvas,painted)
+  const {painted,low} = graphics
+  const { renderer, gl, samples, camera, survey, checkDisplay } = makeRenderer(canvas,graphics)
   const scene = new T.Scene()
   const stroll = startSite === 'mullai'
   await stage('assets', stroll ? 'Loading the garden path' : null)
   const [water, bird, landscape, , walking] = await Promise.all([
-    asset('the sky and water', makeWater(scene, jade)),
-    asset('Pip', makeBird(scene)),
-    loadGardenAssets(asset),
+    asset('the sky and water', makeWater(scene,jade,low)),
+    asset('Pip', makeBird(scene,low)),
+    loadGardenAssets(asset,low),
     asset('Mullai', loadMullaiPaint()),
     stroll ? asset('Mullai’s walk', import('./story/walk.mjs').then(module=>module.prepareWalk())) : null,
   ])
-  gardens = await makeGardens(scene,renderer,fullQuality,samples > 1,landscape,stage)
+  gardens = await makeGardens(scene,renderer,graphics,samples > 1,landscape,stage)
   water.connect(gardens.river)
   const destination = {
     temple:'Lotus Court', market:'the river market', palace:'the palace',
@@ -479,35 +477,18 @@ export async function start({ stage, asset }) {
 
   if (walking) {
     bird.player.visible = false
-    walk = walking({scene, camera, game, world:journey.world, orbit, canvas, hud, resetInput, centerCamera})
+    walk = walking({scene, camera, game, world:journey.world, orbit, canvas, hud, resetInput, centerCamera, resetGraphics})
   }
   palette(bird)
   // The painted renderer already draws the trails with its own brush texture.
   const plainTrails = !painted && !walking && wingTrails(scene,bird.player,brushSheet())
   const draw = painted ? makeGouache(renderer,scene,samples,bird.player) : (view,f,world=scene)=>renderer.render(world,view)
   worldContext.draw=draw
-  const maxSide = Math.min(renderer.capabilities.maxTextureSize,
-    gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS))
-  let density
-  function resize() {
-    const w=Math.max(1,canvas.clientWidth), h=Math.max(1,canvas.clientHeight)
-    density = window.devicePixelRatio || 1
-    renderer.setDrawingBufferSize(w,h,renderScale(w,h,density,maxSide,fullQuality))
-    camera.aspect = w/h
-    camera.updateProjectionMatrix()
-    survey.aspect = w/h
-    const range = Math.max(1340, 2340/survey.aspect)
-    survey.position.set(0,range*.84,-range*.54)
-    survey.lookAt(0,0,0)
-    survey.updateProjectionMatrix()
-  }
-  window.addEventListener('resize',resize)
-  resize()
+  checkDisplay()
   const target = new T.Vector3(), right = new T.Vector3(), probe = new T.Vector3()
   let pullback=0, reach=0, skimView=0, approachView=0
   function drawFrame(now) {
-    // Moving the window to a different display need not resize the CSS box.
-    if ((window.devicePixelRatio || 1) !== density) resize()
+    checkDisplay()
     const editing = menu.open && !$('plumage').hidden
     const paused = menu.open || overview || document.hidden
     // The first animation timestamp can precede the synchronous opening frame.

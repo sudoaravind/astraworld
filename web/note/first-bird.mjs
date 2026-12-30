@@ -18,9 +18,9 @@ export function holdBill(rig,grip){
 
 // A second armature is necessary: the wing mixer, beak, grasp and eyelids
 // must be able to play on different beats from Pip's. Reuse it across rooms.
-export function firstBird(){
+export function firstBird(low=false){
   let load
-  const prepare=()=>load??=makeBird(new Group()).then(rig=>{
+  const prepare=()=>load??=makeBird(new Group(),low).then(rig=>{
     rig.paint(['#256166','#e48029','#32425c','#ffcd63','#725b40'])
     return rig
   })

@@ -2,6 +2,18 @@
 
 Run `make run` with Python 3 and open [Pip](http://localhost:8080/). The game is a static WebGL 2 site in [web](web/). All runtime files are local and no build step is required. Use `make test` with Node 22 or newer. To run another checkout alongside this one, use `make run PORT=8081` and open http://localhost:8081/.
 
+## Graphics
+
+Choose **Graphics** on the loading screen or in **Pause**. **Auto** shows the level chosen for this device. It starts phones, touch-first devices, data savers and computers with limited memory or CPU cores on **Low**. Other devices start on **Balanced** or **High**.
+
+- **Low** uses smaller downloads, simpler plants and buildings, and sky reflections. It skips the extra brush pass and caps the 3D view at one sample per CSS pixel and a 720p pixel budget. Menus stay sharp.
+- **Balanced** restores the brushwork, close-up scenery and live reflections with a smaller rendering budget than High.
+- **High** uses full-resolution reflections and adds extra samples on lower-density displays.
+
+Changing the level during loading reloads immediately. In Pause, choose **Apply & reload**. Free Flight restarts and stories return to their last save. The browser remembers your choice for this site. Choose Auto to go back to device detection.
+
+If the game struggles to start, [open Low directly](http://localhost:8080/?quality=low). Links with `quality=auto`, `quality=low`, `quality=balanced` or `quality=high` override the saved setting for that visit. Every level requires WebGL 2.
+
 ## The Third Note
 
 Choose **Begin story** in Free Flight, press **Enter**, or [play The Third Note](http://localhost:8080/?mode=story). Mullai once nursed Pip through a broken wing. Three years later, a bird under the palace finishes their private whistle.
@@ -31,7 +43,7 @@ Sound starts on your first keypress, click or tap. Try **X** near Mullai and lis
 
 ## Walk with Mullai
 
-[Open the garden walk](http://localhost:8080/?start=mullai&quality=balanced) or [watch the 15-second recording](assets/story/mullai-b/Mullai-B-in-game.mp4). Mullai follows the path from the waterfall. Press **W** to take over and **A** or **D** to turn. Drag to look around, press **Space** to pause, **R** to restart or **Esc** to return to Free Flight. On touchscreens, hold to walk and slide sideways to steer.
+[Open the garden walk](http://localhost:8080/?start=mullai) or [watch the 15-second recording](assets/story/mullai-b/Mullai-B-in-game.mp4). Mullai follows the path from the waterfall. Press **W** to take over and **A** or **D** to turn. Drag to look around, press **Space** to pause, **R** to restart or **Esc** to return to Free Flight. On touchscreens, hold to walk and slide sideways to steer.
 
 This start loads its own 3D figure and baked cloth animation. The game follows the terrain and advances the animation by distance travelled. To rebuild the clip with Blender 5.3, run `blender -b assets/story/mullai-b/Mullai-B-greeting.blend -P assets/story/mullai-b/export_walk.py` from the project root.
 
@@ -39,13 +51,13 @@ This start loads its own 3D figure and baked cloth animation. The game follows t
 
 Choose a destination on the map for a guided flight, or steer on your own. Call at landmarks to collect garden petals. Try riding on the bow of Tara’s ferry, visiting the basket in Mullai’s cottage or getting closer to Reed at the lake.
 
-The gouache finish is on by default. Hold **W** and **B** to see short streaks of gold and turquoise lift from Pip’s wingtips. Press **H** to hide the controls. [Watch a 12-second flight](exports/Astra-World-Gouache.mp4) or [download 13 views of the gardens](assets/gardens/views/Astra-World-Gouache.zip). The trails follow your device’s reduced motion setting.
+Balanced and High include a gouache finish. Hold **W** and **B** to see short streaks of gold and turquoise lift from Pip’s wingtips. Press **H** to hide the controls. [Watch a 12-second flight](exports/Astra-World-Gouache.mp4) or [download 13 views of the gardens](assets/gardens/views/Astra-World-Gouache.zip). The trails follow your device’s reduced motion setting.
 
 Press **T** or tap the rising sun to preview eight times of day, from pre-dawn to night. **Auto** mist gathers over the water at dawn and thins toward midday. You can also choose **Off**, **Light** or **Thick** at any time. Try flying low under the west bridge to see the mist reflected in the river.
 
 Turn on **Cycle through the day** to let the light change over six minutes of Free Flight. Opening a menu or the map pauses the cycle. The browser remembers your settings. Story scenes keep their own weather. [Watch a 12-second time-lapse at the west bridge](exports/Astra-World-Daylight.mp4).
 
-The game renders the map and reflections at the display’s native resolution by default. On lower-density screens it takes extra samples up to a 4K pixel budget. For a lighter GPU load, open [balanced mode](http://localhost:8080/?quality=balanced) or append `&quality=balanced` to a start link. To skip the extra colour and depth buffers and see the original scenery, [turn off the brush pass](http://localhost:8080/?paint=off) or append `&paint=off`.
+To keep the full scenery and skip the extra colour and depth buffers, [turn off the brush pass](http://localhost:8080/?quality=balanced&paint=off) or append `&paint=off` to a start link.
 
 [Try Jade Mirror at the west bridge](http://localhost:8080/?start=bridge&water=jade) or [watch the flight](assets/jade-mirror/flight.mp4). Hover to see each downstroke disturb the surface, hold W to skim, then tap Space to lift away. Add `water=jade` to any start URL for the reflective water and lower flight over the river.
 
@@ -92,6 +104,7 @@ On desktop, use the keyboard to fly. Dragging the mouse orbits the camera indepe
 
 ## Implementation
 
+- [Graphics](web/graphics.mjs) chooses a level before WebGL starts. Run `make low` after updating individual models or sky paintings to rebuild [the lightweight assets](web/low/). `make gardens` and `make sunbird` include this step. With the local server running and Playwright installed under tools, run `node tools/playtest-graphics.cjs` to test the selector and mobile downloads in Chrome.
 - [The Third Note](web/note/scenes.mjs) brings together six sets of scenes. The [campaign](web/note/campaign.mjs) handles checkpoints and dialogue, and the [runtime](web/note/runtime.mjs) connects flight, actors, cameras and sound.
 
 - [Chola Water Gardens](web/gardens/) uses the [painting](Chola-water-gardens-map.png) and [plan](Chola-water-gardens-map.html) at 0.3 m per pixel. The plan's upper left is northwest. The [relief](web/gardens/ground.mjs) drives both the terrain mesh and the flight floor. Structures and trunks are solid, and the bird can pass through foliage. [Lotus Court](assets/chola-temple/map/README.md) loads the painted flight model on approach and uses the skyline model in the distance and on the overhead map.

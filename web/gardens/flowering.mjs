@@ -185,6 +185,7 @@ export default function flowering(group, material, height) {
   // Keep this tree's spray cells out of the static planting. The three
   // broad meshes still go through the grove's usual light and shadow pass.
   const shoots=new Group()
+  shoots.userData.simplePlanting=group.userData.simplePlanting
   const stem=masonry(group,material), crown=masonry(shoots,material)
   tree(660,371,15.1,rose,2.97,2,stem,crown)
   const trunk=stem.finish(inletTree)

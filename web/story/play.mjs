@@ -117,7 +117,11 @@ export function makeAdventure(ctx, options, host) {
     position(p,q===p?sites.mullai:q,previous.action==='land'||[3,12].includes(story.step))
   }
   function choose(mode) {
-    if(mode==='free')return location.assign('./?mode=free')
+    if(mode==='free'){
+      const url=new URL('./?mode=free',location.href)
+      if(options.has('quality'))url.searchParams.set('quality',options.get('quality'))
+      return location.assign(url)
+    }
     if(mode==='note'){
       const url=new URL(location.href)
       url.searchParams.delete('start')

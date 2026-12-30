@@ -1,4 +1,5 @@
 import * as T from '../vendor/three.js'
+import { modelLoader } from '../models.mjs'
 import { perspective, viewDepth } from '../renderer.mjs'
 import { valleyMist } from '../mist.mjs'
 import { width, depth, margin, spacing, scale, west, north, lotusCourt } from './plan.mjs'
@@ -34,7 +35,7 @@ centroid varying vec2 st;
 #endif
 `
 const vertexShader = surface + `
-#ifdef BRUSH
+#if defined(BRUSH) && !defined(SIMPLE_PLANTS)
 varying float brushRange;
 attribute vec4 growth;
 uniform float aerial;
@@ -86,7 +87,7 @@ void main(){
     float catchLight=.18*position.z-.082*position.x*(1.+ink.z);
     tint=vec3(ink.x+catchLight,ink.y,seed?smoothstep(.57,.78,t):0.);
     st=vec2(t,position.x);
-  #elif defined(BRUSH)
+  #elif defined(BRUSH) && !defined(SIMPLE_PLANTS)
     brushRange=growth.w;
     // Use the bird in both passes, including the mirrored river view.
     #ifdef SPRAYS
@@ -125,7 +126,7 @@ void main(){
   gl_Position=projectionMatrix*viewMatrix*p;
 }`
 const fragmentShader = surface + `
-#ifdef BRUSH
+#if defined(BRUSH) && !defined(SIMPLE_PLANTS)
 varying float brushRange;
 #endif
 uniform sampler2D pigment, strokes, shadows;
@@ -255,7 +256,7 @@ void main(){
   #ifdef BRUSH
     // Kadali's embedded glTF atlas starts at the top of the image.
     vec4 mark=texture2D(pigment,vec2(st.x,1.-st.y));
-    #ifndef SPRAYS
+    #if !defined(SPRAYS) && !defined(SIMPLE_PLANTS)
       if(!casting && aerial==0.){
         float range=length(world-bird);
         float reveal=1.-smoothstep(.5*brushRange,brushRange,range);
@@ -291,7 +292,7 @@ void main(){
     #else
       if(paint.a<cutoff)discard;
     #endif
-    #ifdef THICKET
+    #if defined(THICKET) && !defined(SIMPLE_PLANTS)
       // The tank garden uses a four-column atlas of large painted
       // silhouettes. Open it into sprays, retaining its original wash.
       float range=length(world-bird);
@@ -483,7 +484,7 @@ void main(){
       float fleck=smoothstep(.13,.24,brush+.31*grain);
       col+=blade*fleck*vec3(.079,.087,.042)*(.24+.76*fill);
     #endif
-    #ifdef BANK
+    #if defined(BANK) && !defined(SIMPLE_PLANTS)
       // Cool moss and leaf litter at the spring. Leave paths, crops
       // and stone paving elsewhere in the map at their painted hues.
       // Let the lawn deepen to reed green where it shelves into the
@@ -660,15 +661,15 @@ async function texture(name) {
   return t
 }
 
-export function loadGardenAssets(asset) {
-  const loader=new T.GLTFLoader()
+export function loadGardenAssets(asset,low=false) {
+  const loader=modelLoader(low)
   return Promise.all([
     asset('the terrain',fetch(new URL('relief.bin',import.meta.url)).then(async response=>{
       if(!response.ok)throw new Error(response.statusText)
       return relief(new Uint8Array(await response.arrayBuffer()))
     })),
     asset('the riverbanks',texture('banks.webp')),
-    asset('the grass',texture('turf.webp')),
+    low?null:asset('the grass',texture('turf.webp')),
     asset('the ripples',texture('../paint/ripples.webp')),
     asset('Lotus Court',loader.loadAsync('./models/lotus-court.glb')),
     asset('the flowering tree',loader.loadAsync('./models/kadali.glb')),
@@ -683,7 +684,7 @@ export function loadGardenAssets(asset) {
   ])
 }
 
-export async function makeGardens(scene,renderer,fullQuality,antialias,assets,stage,directAtlases=false) {
+export async function makeGardens(scene,renderer,{full:fullQuality,low},antialias,assets,stage,directAtlases=false) {
   const [terrain,banks,sward,strokes,temple,tree,garden,fig,installPrecinct,installMarket,installCrossings,installVillage,installPalace,installPavilion]=assets
   await stage('terrain')
   const bed=new T.DataTexture(terrain.bytes,width/spacing+1,depth/spacing+1,T.RedFormat)
@@ -704,6 +705,10 @@ export async function makeGardens(scene,renderer,fullQuality,antialias,assets,st
   }
   const anisotropy=Math.max(1,renderer.capabilities.getMaxAnisotropy())
   function paint(defines={},map=null,cutoff=0){
+    if(low){
+      defines.SIMPLE_PLANTS=1
+      if(map)map.anisotropy=1
+    }
     // A static painting needs one upload with its original sRGB format.
     // Keep the standard allocation path for targets and changing images.
     if(directAtlases && defines.PAINTED && map?.image?.width>=2048 && !map.isDataTexture){
@@ -720,8 +725,10 @@ export async function makeGardens(scene,renderer,fullQuality,antialias,assets,st
     })
   }
   const earth=paint({BANK:1},banks)
-  earth.uniforms.sward={value:sward}
-  earth.uniforms.litter={value:pathMarks()}
+  if(!low){
+    earth.uniforms.sward={value:sward}
+    earth.uniforms.litter={value:pathMarks()}
+  }
   const tiles=addTerrain(group,terrain,earth)
   thresholds(group,paint,terrain.height)
   const material=paint()
@@ -735,7 +742,7 @@ export async function makeGardens(scene,renderer,fullQuality,antialias,assets,st
     if(node.material?.map?.name==='Sprays')sprigs=node.material.map
   })
   if(!atlas || !sprigs)throw new Error('Missing Kadali brush textures')
-  atlas.anisotropy=sprigs.anisotropy=fullQuality?anisotropy:4
+  atlas.anisotropy=sprigs.anisotropy=fullQuality?anisotropy:low?1:4
   function soften(material){
     if(!antialias)return
     material.alphaToCoverage=true
@@ -743,20 +750,17 @@ export async function makeGardens(scene,renderer,fullQuality,antialias,assets,st
   }
   const leaves=paint({BRUSH:1},atlas,.36)
   leaves.uniforms.shoots={value:sprigs}
-  const tips=paint({BRUSH:1,SPRAYS:1},sprigs,.39)
   soften(leaves)
-  soften(tips)
   const plants=paint({PLANT:1},atlas)
   const smooth=paint({PLANT:1,SMOOTH:1},atlas)
   const granite=paint({GRANITE:1,SMOOTH:1})
   const nature=new T.Group()
   nature.name='Planting and streams'
   await stage('trees')
-  const streams=groves(nature,plants,terrain.height)
+  const streams=groves(nature,plants,terrain.height,low)
   await stage('meadow')
   // Surface paint belongs to the main view, outside the reflected group.
   scene.add(lotusRipples(nature.userData.lotusCrowns,uniforms))
-  earth.uniforms.roots={value:rootShade(nature,terrain.height)}
   nature.traverse(node=>{
     if(!node.isMesh)return
     const normals=!!node.geometry.attributes.normal
@@ -764,10 +768,16 @@ export async function makeGardens(scene,renderer,fullQuality,antialias,assets,st
     if(node.userData.granite)node.material=granite
     if(node.userData.brush)node.material=leaves
   })
-  const details=closePlanting(nature,tips)
-  const blades=paint({GRASS:1},banks)
-  blades.uniforms.roots=earth.uniforms.roots
-  const grass=meadow(nature,blades,grassMask(banks.image),terrain.height,earth)
+  let details,grass
+  if(!low){
+    earth.uniforms.roots={value:rootShade(nature,terrain.height)}
+    const tips=paint({BRUSH:1,SPRAYS:1},sprigs,.39)
+    soften(tips)
+    details=closePlanting(nature,tips)
+    const blades=paint({GRASS:1},banks)
+    blades.uniforms.roots=earth.uniforms.roots
+    grass=meadow(nature,blades,grassMask(banks.image),terrain.height,earth)
+  }
   group.add(nature)
 
   const white=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1)
@@ -792,9 +802,12 @@ export async function makeGardens(scene,renderer,fullQuality,antialias,assets,st
   place(tree.scene,{x:west(566),z:north(454)},-.15,{},node=>node.name.includes('Heartwood'))
   place(garden.scene,lotusCourt,0,{GROVE:1},node=>/stems|limbs/.test(node.name))
   const district=obstacles(group)
+  // Every district installs a flyable skyline first. On Low, keep its
+  // collision index and skip both proximity streaming and explicit preloads.
+  const preload=site=>low ? async()=>{} : site.preload
   const precinct=installPrecinct(group,paint)
   const palace=installPalace(group,paint)
-  const pavilion=installPavilion(group,paint,terrain.height)
+  const pavilion=installPavilion(group,paint,terrain.height,fullQuality)
   const market=installMarket(group,paint)
   const crossings=installCrossings(group,paint)
   const village=installVillage(group,paint)
@@ -808,7 +821,8 @@ export async function makeGardens(scene,renderer,fullQuality,antialias,assets,st
 
   // The tree moves just once per story. Reuse the light map between
   // changes of silhouette, including a return to sunny free flight.
-  const size=Math.min(!fullQuality && renderer.domElement.clientWidth<750 ? 2048 : 4096,renderer.capabilities.maxTextureSize)
+  const shadowSide=low?1024:!fullQuality && renderer.domElement.clientWidth<750?2048:4096
+  const size=Math.min(shadowSide,renderer.capabilities.maxTextureSize)
   const shadows=new T.WebGLRenderTarget(size,size)
   function bakeLight(){
     const hidden=[]
@@ -868,8 +882,8 @@ export async function makeGardens(scene,renderer,fullQuality,antialias,assets,st
 
   // Mirror the view in the water, then reverse camera-up to preserve
   // handedness. The water shader undoes the vertical flip when sampling.
-  const reflection=new T.WebGLRenderTarget(1,1,{depthTexture:viewDepth(renderer)})
-  const river={reflection:reflection.texture,reflected:group,strokes,bed,span:uniforms.span.value,channels,
+  const reflection=low?null:new T.WebGLRenderTarget(1,1,{depthTexture:viewDepth(renderer)})
+  const river={reflection:reflection?.texture,reflected:group,strokes,bed,span:uniforms.span.value,channels,
     aerial:uniforms.aerial,lowMist:uniforms.lowMist,lightMatrix,shadows:shadows.texture}
   function setLamplight(value){
     uniforms.lamplight.value=value
@@ -879,11 +893,12 @@ export async function makeGardens(scene,renderer,fullQuality,antialias,assets,st
   mirror.matrixAutoUpdate=false
   function update(camera,position,aerial,seconds=0,reflectedBird=null){
     uniforms.bird.value.copy(position)
-    details(position,aerial)
-    grass(position,aerial)
+    details?.(position,aerial)
+    grass?.(position,aerial)
     uniforms.seconds.value=seconds
     uniforms.aerial.value=Number(aerial)
     tiles(position)
+    if(low)return
     court.update(position,aerial,fullQuality)
     precinct.update(position,aerial)
     palace.update(position,aerial)
@@ -917,6 +932,7 @@ export async function makeGardens(scene,renderer,fullQuality,antialias,assets,st
   // frames. Only the normal visibility pass can bring it on screen.
   let reserved,flowers,lawn
   function reserveView(eye){
+    if(low)return
     if(eye!==reserved){
       reserved=eye
       flowers=details.reserve(eye)
@@ -932,6 +948,7 @@ export async function makeGardens(scene,renderer,fullQuality,antialias,assets,st
   // Give the opening camera the same streaming choices as ordinary flight.
   // A slow optional district can still arrive over its working skyline.
   async function prepareView(p){
+    if(low)return
     const levels=()=>[palace.update(p,false),court.update(p,false,fullQuality)]
     const loading=Promise.all([...levels(),crossings.preload(p),precinct.preload(p),village.preload(p)])
     let timer
@@ -947,5 +964,10 @@ export async function makeGardens(scene,renderer,fullQuality,antialias,assets,st
     })
     for(const map of atlases)renderer.initTexture(map)
   }
-  return {group,granite,river,lotusPads:nature.userData.lotusPads,prepareView,reserveView,restoreLight,setLamplight,height:terrain.height,cascades:cascadeSurfaces(streams),blocked,update,bakeLight,loadCourt:court.preload,loadPrecinct:precinct.preload,loadMarket:market.preload,loadCrossings:crossings.preload,loadVillage:village.preload,loadPalace:palace.preload,loadPavilion:pavilion.preload}
+  return {
+    group,granite,river,lotusPads:nature.userData.lotusPads,prepareView,reserveView,restoreLight,setLamplight,
+    height:terrain.height,cascades:cascadeSurfaces(streams),blocked,update,bakeLight,
+    loadCourt:preload(court),loadPrecinct:preload(precinct),loadMarket:preload(market),loadCrossings:preload(crossings),
+    loadVillage:preload(village),loadPalace:preload(palace),loadPavilion:preload(pavilion),
+  }
 }

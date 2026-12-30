@@ -1,5 +1,7 @@
 // Keep this module independent of the game so the clock and retry button
 // work even while the browser is fetching the rest of the module graph.
+import {deviceGraphics,graphicsControl} from './graphics.mjs'
+
 const $ = id => document.getElementById(id)
 const bar = $('load-progress')
 const pending = new Set()
@@ -90,9 +92,12 @@ async function asset(name, promise) {
 
 const clock = setInterval(tick, 250)
 try {
+  const graphics=deviceGraphics()
+  graphicsControl($('load-graphics'),graphics)
+  const resetGraphics=graphicsControl($('pause-graphics'),graphics)
   const { start } = location.pathname.endsWith('/campaign.html')
     ? await import('./campaign.js') : await import('./main.js')
-  await start({ stage, asset })
+  await start({ stage, asset, graphics, resetGraphics })
   report(100, 'Ready')
   $('load-eta').textContent = ''
   $('load').hidden = true

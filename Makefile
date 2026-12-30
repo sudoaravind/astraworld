@@ -10,7 +10,15 @@ test:
 sunbird:
 	mkdir -p web/models
 	cp assets/sunbird/Sunbird.glb web/models/sunbird.glb
+	$(MAKE) low
 	$(MAKE) test
+
+.PHONY: low
+low: assets/gardens/node_modules/@napi-rs/canvas/package.json
+	node assets/gardens/low.mjs
+
+assets/gardens/node_modules/@napi-rs/canvas/package.json: assets/gardens/package-lock.json
+	npm --prefix assets/gardens ci --no-audit --no-fund
 
 .PHONY: precinct
 precinct:
@@ -56,6 +64,7 @@ pavilion:
 gardens: crossings temple market village palace pavilion
 	cd assets/gardens && npm run build
 	cp assets/pink-tree/Kadali.glb web/models/kadali.glb
+	$(MAKE) low
 	$(MAKE) test
 
 .PHONY: record journey

@@ -113,9 +113,9 @@ export function chase(camera,follow,c,p,orbit) {
 
 const hotkeys={KeyX:'call',KeyL:'land',Digit2:'alt',Digit3:'extra',Digit1:'main',Enter:'main'}
 export async function startNote(host){
-  const {draw,renderer,scene,camera,gardens,bird,water,pollen,canvas,options,orbit,controls,reset}=host
+  const {draw,renderer,scene,camera,gardens,bird,water,pollen,canvas,options,orbit,controls,reset,graphics}=host
   const [castModels,addSet,portrait]=await Promise.all([
-    loadCast(options.get('cast')),prepareSets(options,host.painted),loadPortraits(),loadFrog(),
+    loadCast(options.get('cast')),prepareSets(options,graphics.painted),loadPortraits(),loadFrog(),
   ])
   const sites=makeSites(gardens.height)
   const ctx={scene,camera,gardens,sites}
@@ -124,7 +124,7 @@ export async function startNote(host){
   const trailHead=aboveHerd(gardens.height(clearing.x,clearing.z))
   const weather=makeWeather(ctx),audio=makeAudio(ctx)
   const surface=(x,z)=>Math.max(0,gardens.cascades.water(x,z))
-  const first=firstBird()
+  const first=firstBird(graphics.low)
   const roles={Royal:first.companion,...castModels}
   const places=makePlaces({...ctx,renderer,draw,castModels:roles},addSet)
   const outdoors=places.wrap({
@@ -176,8 +176,8 @@ export async function startNote(host){
     blocked:(x,y,z,r)=>campaign.world.blocked(x,y,z,r,true)
   },scene)
   follow.shoulder=shoulder(follow)
-  const ui=makeUI(send)
-  const film=makeFilms(canvas,options,campaign.current)
+  const ui=makeUI(send,graphics)
+  const film=graphics.painted?makeFilms(canvas,options,campaign.current):()=>false
   const previousView=camera.clone()
   const edits=makeEdits(canvas,()=>host.recall?.(previousView),options.has('capture')&&options.has('films'))
   const recording=!!scenes[rehearsal]&&options.has('capture')
@@ -329,6 +329,7 @@ export async function startNote(host){
     return state
   }
   function frame(now){
+    host.checkDisplay()
     const dt=(now-(previous??now))/1000
     previous=now
     if(!document.hidden&&!recovering)render(dt,controls())

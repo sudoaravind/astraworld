@@ -1,7 +1,6 @@
 import * as T from './vendor/three.js'
 import { Game, floor } from './loop.mjs'
 import { makeFlightCamera } from './camera.mjs'
-import { renderScale } from './resolution.mjs'
 import { makeRenderer } from './renderer.mjs'
 import { makeWater, makePollen } from './water.js'
 import { makeBird } from './bird.js'
@@ -32,7 +31,6 @@ if(options.get('mode')==='flood')options.set('mode','story')
 const startSite = newStory ? null : options.get('start')
 const approach = crossingStart(startSite)
 const jade = options.get('water') === 'jade'
-const fullQuality = options.get('quality') !== 'balanced'
 const waterFloor = jade ? .052 : floor
 let templeIntro = 0
 function spawn() {
@@ -379,17 +377,17 @@ function telemetry() {
   $('speed').textContent = Math.hypot(game.speed,game.climb).toFixed(1)
 }
 
-export async function start({ stage, asset }) {
+export async function start({ stage, asset, graphics }) {
   await stage('graphics')
-  const painted = options.get('paint') !== 'off'
-  const { renderer, gl, samples, camera, survey } = makeRenderer(canvas,painted,newStory&&!painted)
+  const {painted,low} = graphics
+  const { renderer, gl, samples, camera, survey, checkDisplay } = makeRenderer(canvas,graphics,newStory&&!painted)
   const scene = new T.Scene()
   await stage('assets')
   const [water,bird,landscape] = await Promise.all([
-    asset('the sky and water',makeWater(scene,jade)),asset('Pip',makeBird(scene)),loadGardenAssets(asset),
+    asset('the sky and water',makeWater(scene,jade,low)),asset('Pip',makeBird(scene,low)),loadGardenAssets(asset,low),
     newStory?null:asset('Mullai',loadMullaiPaint()),
   ])
-  gardens = await makeGardens(scene,renderer,fullQuality,samples > 1,landscape,stage,newStory)
+  gardens = await makeGardens(scene,renderer,graphics,samples > 1,landscape,stage,newStory)
   await stage('arrival')
   water.connect(gardens.river)
   if (startSite === 'temple') await gardens.loadCourt()
@@ -427,29 +425,14 @@ export async function start({ stage, asset }) {
     if(plainTrails && world===scene)plainTrails(flight)
     renderer.render(world,view)
   }
-  const maxSide = Math.min(renderer.capabilities.maxTextureSize,
-    gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS))
-  let density
-  function resize() {
-    const w=Math.max(1,canvas.clientWidth), h=Math.max(1,canvas.clientHeight)
-    density = window.devicePixelRatio || 1
-    renderer.setDrawingBufferSize(w,h,renderScale(w,h,density,maxSide,fullQuality))
-    camera.aspect = w/h
-    camera.updateProjectionMatrix()
-    survey.aspect = w/h
-    const range = Math.max(1340, 2340/survey.aspect)
-    survey.position.set(0,range*.84,-range*.54)
-    survey.lookAt(0,0,0)
-    survey.updateProjectionMatrix()
-  }
-  window.addEventListener('resize',resize)
-  resize()
+  checkDisplay()
   await stage('effects')
   await stage('view')
+  if (gl.isContextLost()) throw new Error('WebGL context lost')
   if(newStory){
     const {startNote}=await import('./note/runtime.mjs')
     draw.prepare=paint?.prepare
-    note=await startNote({painted,draw,recall:paint?.recall,renderer,scene,camera,gardens,bird,water,pollen,canvas,options,orbit,
+    note=await startNote({graphics,checkDisplay,draw,recall:paint?.recall,renderer,scene,camera,gardens,bird,water,pollen,canvas,options,orbit,
       controls,reset(){resetInput();centerCamera()}})
     document.body.classList.add('note-mode')
     document.body.append(stick)
@@ -463,8 +446,7 @@ export async function start({ stage, asset }) {
   const recording=options.has('take')
   function frame(now) {
     if(!recording)requestAnimationFrame(frame)
-    // Moving the window to a different display need not resize the CSS box.
-    if ((window.devicePixelRatio || 1) !== density) resize()
+    checkDisplay()
     const editing = menu.open && !$('plumage').hidden
     const paused = menu.open || overview || document.hidden
     // The first animation timestamp can precede the synchronous opening frame.

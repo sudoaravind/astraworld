@@ -10,6 +10,7 @@ export const reach=54
 const riceReach=36
 
 export function brushwork(group, material) {
+  const simple=group.userData.simplePlanting
   let vertices=[], colours=[], uv=[], growth=[], indices=[]
   function brush(tile,base,tip,side,root,edge=root,arch=0,crop=null) {
     const u=tile%4, v=3-Math.floor(tile/4)
@@ -19,12 +20,12 @@ export function brushwork(group, material) {
     const span=Math.hypot(dx*scale,dy,dz*scale)
     const width=Math.hypot(side[0]*scale,side[1],side[2]*scale)
     if(!arch && tile>=8 && tile<12 && span>.7)arch=.12*span
-    const n=arch===0 ? 1 : 2
+    const n=simple || arch===0 ? 1 : 2
     // Small, upright blossom tips used to stay as pink sheets when the
     // bird passed them side-on. Exchange each for one curved raceme.
     const raceme=(tile===10 || tile===11 || tile>=14) && span>.26 && base[1]<7
     const detail=crop || raceme || (tile<8 && span>.56 && width>.29 && (n===2 || span>1.34))
-    if(detail && crop!=='skirt'){
+    if(!simple && detail && crop!=='skirt'){
       const x=west(base[0]+.5*dx), z=north(base[2]+.5*dz)
       const size=crop?9:cellSize
       const i=Math.floor(x/size), j=Math.floor(z/size), key=i*1024+j+(crop?100000:0)
@@ -48,6 +49,11 @@ export function brushwork(group, material) {
         const i=vertices.length/3
         const curl=Math.abs(arch)*(.27+.25*h)*s*s
         vertices.push(west(x+side[0]*w),y+w*side[1]-curl,north(z+w*side[2]))
+        const light=(1-.1*s*s)/255
+        colours.push((r+t*dr)*light,(g+t*dg)*light,(b+t*db)*light)
+        uv.push((u+.012+.976*f)/4,(v+.012+.976*t)/4)
+        if(j && k) indices.push(i-n-2,i-n-1,i,i-n-2,i,i-1)
+        if(simple)continue
         if(crop || raceme){
           // Collapse the entire distant mark to its planted foot. A
           // residual strip can protrude through a steep rice terrace.
@@ -59,10 +65,6 @@ export function brushwork(group, material) {
             -dy*t*.24-side[1]*w*.48-arch*h*.3+curl*.54,
             (dz*t*.25+side[2]*w*.48)*scale,reach)
         }else growth.push(0,0,0,reach)
-        const light=(1-.1*s*s)/255
-        colours.push((r+t*dr)*light,(g+t*dg)*light,(b+t*db)*light)
-        uv.push((u+.012+.976*f)/4,(v+.012+.976*t)/4)
-        if(j && k) indices.push(i-n-2,i-n-1,i,i-n-2,i,i-1)
       }
     }
   }
@@ -83,7 +85,7 @@ function patch(name,material,vertices,colours,uv,growth,indices){
   geo.setAttribute('color',new T.Float32BufferAttribute(colours,3))
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   // XYZ is the displacement from the stem. W is the outer distance in metres.
-  geo.setAttribute('growth',new T.Float32BufferAttribute(growth,4))
+  if(growth.length)geo.setAttribute('growth',new T.Float32BufferAttribute(growth,4))
   geo.setIndex(indices)
   const mesh=new T.Mesh(geo,material)
   mesh.userData.solid=false

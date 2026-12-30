@@ -1,0 +1,69 @@
+{
+  "master": {
+    "packed": [
+      "mist.jpg",
+      "west-colour.jpg"
+    ],
+    "meshes": 14,
+    "triangles": 55704
+  },
+  "west-far": {
+    "min": [
+      -23.4224,
+      -0.5364,
+      -2.477
+    ],
+    "max": [
+      23.4224,
+      7.1966,
+      2.4769
+    ],
+    "triangles": 3928,
+    "clearance": {
+      "centre": 3.87,
+      "lowCentre": 4.096,
+      "westOfCrown": 3.13,
+      "eastOfCrown": 3.131,
+      "aboveDeck": 0.473,
+      "film": 1.96,
+      "centreSoffit": 4.8833
+    },
+    "proof": {
+      "meanAbsolute8bit": 0.0068,
+      "p99": 0.0,
+      "over5": 0.0
+    }
+  },
+  "west": {
+    "min": [
+      -23.4264,
+      -0.5364,
+      -2.5852
+    ],
+    "max": [
+      23.4264,
+      7.2606,
+      2.5882
+    ],
+    "triangles": 55704,
+    "clearance": {
+      "centre": 3.886,
+      "lowCentre": 4.056,
+      "westOfCrown": 3.143,
+      "eastOfCrown": 3.143,
+      "aboveDeck": 0.467,
+      "film": 1.979,
+      "centreSoffit": 4.8987
+    },
+    "proof": {
+      "meanAbsolute8bit": 0.0074,
+      "p99": 0.0,
+      "over5": 0.0
+    },
+    "detail": {
+      "meanAbsolute8bit": 0.1324,
+      "p99": 1.0,
+      "over5": 2e-06
+    }
+  }
+}

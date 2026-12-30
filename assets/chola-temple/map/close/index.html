@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lotus Court · In-game detail</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:1180px;margin:0 auto;color:var(--foreground,CanvasText);font:14px/1.4 var(--font-sans,system-ui)}
+header,footer,nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+header,footer{justify-content:space-between;gap:7px}
+header{margin-bottom:9px}
+footer{margin-top:8px;color:var(--muted-foreground,GrayText);font-size:12px}
+strong{font-weight:600}
+button{color:var(--muted-foreground,GrayText);background:transparent;border:1px solid transparent;border-radius:var(--radius,7px);font:500 13px/1.4 var(--font-sans,system-ui);padding:5px 9px;cursor:pointer}
+button:is(:hover,[aria-pressed=true]){background:var(--secondary,ButtonFace);color:var(--foreground,CanvasText);border-color:var(--border,ButtonBorder)}
+figure{margin:0}
+main{position:relative;aspect-ratio:1.595;--x:37%;overflow:hidden;border-radius:var(--radius,9px)}
+img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 44%}
+img+img{clip-path:inset(0 0 0 var(--x))}
+#dancer img{object-position:50% 25%}
+#spire img{object-position:50% 14%}
+aside{position:absolute;left:var(--x);top:0;bottom:0;width:2px;transform:translateX(-1px);background:#fff7d9;box-shadow:0 0 3px #101f2290}
+aside span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:500 18px/29px system-ui;width:31px;border-radius:50%;text-align:center;color:#fff7d9;border:1px solid;background:#172c2fdf}
+small{position:absolute;top:11px;left:11px;color:#fff7df;background:#0c191ce0;padding:4px 8px;border-radius:5px;font-weight:600;letter-spacing:.01em}
+small+small{left:auto;right:11px}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;appearance:none;cursor:ew-resize;touch-action:pan-y;margin:0}
+input::-webkit-slider-thumb{appearance:none;width:1px;height:60px}
+main:has(input:focus-visible){outline:2px solid var(--ring,Highlight);outline-offset:3px}
+@media(max-width:620px){button{font-size:12px;padding:4px 7px} nav{gap:0}header{gap:6px}footer{gap:2px}main{aspect-ratio:1.28}}
+</style>
+</head>
+<body>
+<header>
+<strong>Lotus Court in flight</strong>
+<nav aria-label="Camera">
+<button aria-pressed="true">Steps</button><button>Roof</button><button>Mural</button><button>Tower</button><button>Map</button>
+</nav>
+</header>
+<main>
+<figure id="steps"><img src="earlier-steps.png" alt="Step before the new paint"><img src="now-steps.png" alt="Stone under the bird’s wings"></figure>
+<figure id="roof" hidden><img src="earlier-roof.png" alt="Roof before the new paint"><img src="now-roof.png" alt="Brush marks across the temple roof"></figure>
+<figure id="dancer" hidden><img src="earlier-dancer.png" alt="Previous mural"><img src="now-dancer.png" alt="Dancer’s painted eye and jewellery"></figure>
+<figure id="spire" hidden><img src="earlier-spire.png" alt="Tower from the tank before"><img src="now-spire.png" alt="Carved tiers of the sanctuary tower"></figure>
+<figure id="over" hidden><img src="earlier-over.png" alt="Overhead skyline mesh"><img src="now-over.png" alt="Complete Lotus Court in the overhead map"></figure>
+<aside aria-hidden="true"><span>↔</span></aside>
+<small>Before</small><small>Now</small>
+<input type="range" min="0" max="100" value="37" aria-label="Portion of the earlier frame to show">
+</main>
+<footer>
+<span>Drag across the same in-game view.</span>
+<nav aria-label="Compare"><button>Before</button><button aria-pressed="true">Split</button><button>Now</button></nav>
+</footer>
+<script>
+const views=document.querySelectorAll('figure'), shots=document.querySelectorAll('header button')
+const main=document.querySelector('main'), slider=document.querySelector('input')
+const controls=document.querySelectorAll('footer button'), tags=document.querySelectorAll('small')
+function reveal(x){
+  main.style.setProperty('--x',x+'%')
+  slider.value=x
+  document.querySelector('aside').hidden=x===0||x===100
+  tags[0].hidden=x<17
+  tags[1].hidden=x>83
+  controls.forEach((button,i)=>button.setAttribute('aria-pressed',i===(x===100?0:x===0?2:1)))
+}
+shots.forEach((button,i)=>button.onclick=()=>{
+  views.forEach((view,j)=>{view.hidden=i!==j;shots[j].setAttribute('aria-pressed',i===j)})
+})
+controls.forEach((button,i)=>button.onclick=()=>reveal([100,37,0][i]))
+slider.oninput=()=>reveal(+slider.value)
+</script>
+</body>
+</html>

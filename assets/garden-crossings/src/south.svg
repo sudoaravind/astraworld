@@ -1,0 +1,10 @@
+<defs>
+<g id="fish" stroke="#2b1e2c" stroke-width="3" stroke-linejoin="round">
+<path d="M89 234Q31 258 47 315L60 303L64 323L89 287M92 246Q129 244 133 265L96 281M91 315Q125 368 181 337Q162 367 174 394Q132 377 126 353" fill="#bd6233"/>
+<path d="M102 346Q123 319 115 266Q110 213 71 192Q70 185 64 174Q14 244 86 326L111 376L130 374Z" fill="url(#sun)"/>
+<path d="M68 184Q47 259 100 325Q97 292 95 257Q89 212 68 184" fill="url(#leaf)" stroke="none"/>
+<path d="M44 231Q73 250 108 224M49 243Q77 264 112 233M66 249Q76 274 45 286Q65 294 82 273L83 251" fill="#e2a44f"/>
+<circle cx="75" cy="213" r="9" fill="#351522" stroke="#fff1ab"/><path d="M89 258L107 247M92 272L109 258M96 286L110 273M99 298L111 288" stroke="#743027"/>
+</g></defs>
+<use xlink:href="#fish"/><use xlink:href="#fish" transform="rotate(180 128 256)"/>
+<path d="M122 282Q123 261 112 256Q124 251 128 231Q132 251 144 256Q132 261 134 282L128 273" fill="#f4ce87"/>

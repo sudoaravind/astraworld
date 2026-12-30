@@ -1,0 +1,69 @@
+{
+  "master": {
+    "packed": [
+      "clearing.jpg",
+      "east-colour.jpg"
+    ],
+    "meshes": 14,
+    "triangles": 77018
+  },
+  "east-far": {
+    "min": [
+      -20.8665,
+      -0.5371,
+      -2.4879
+    ],
+    "max": [
+      20.8665,
+      6.9101,
+      2.4879
+    ],
+    "triangles": 5736,
+    "clearance": {
+      "centre": 3.287,
+      "lowCentre": 3.607,
+      "westOfCrown": 2.677,
+      "eastOfCrown": 2.615,
+      "aboveDeck": 0.477,
+      "film": 1.725,
+      "centreSoffit": 4.3002
+    },
+    "proof": {
+      "meanAbsolute8bit": 0.0096,
+      "p99": 0.0,
+      "over5": 1e-06
+    }
+  },
+  "east": {
+    "min": [
+      -20.894,
+      -0.5392,
+      -2.5972
+    ],
+    "max": [
+      20.894,
+      6.9101,
+      2.5976
+    ],
+    "triangles": 77018,
+    "clearance": {
+      "centre": 3.299,
+      "lowCentre": 3.5,
+      "westOfCrown": 2.694,
+      "eastOfCrown": 2.627,
+      "aboveDeck": 0.47,
+      "film": 1.664,
+      "centreSoffit": 4.3121
+    },
+    "proof": {
+      "meanAbsolute8bit": 0.0107,
+      "p99": 1.0,
+      "over5": 1e-06
+    },
+    "detail": {
+      "meanAbsolute8bit": 0.1326,
+      "p99": 1.0,
+      "over5": 1e-06
+    }
+  }
+}

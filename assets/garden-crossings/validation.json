@@ -1,0 +1,62 @@
+{
+  "west": {
+    "bytes": 15294304,
+    "totalTriangleCount": 65386,
+    "totalVertexCount": 130874,
+    "drawCallCount": 14,
+    "numErrors": 0,
+    "numWarnings": 0,
+    "numInfos": 0,
+    "messages": []
+  },
+  "west-far": {
+    "bytes": 1176788,
+    "totalTriangleCount": 4376,
+    "totalVertexCount": 8752,
+    "drawCallCount": 1,
+    "numErrors": 0,
+    "numWarnings": 0,
+    "numInfos": 0,
+    "messages": []
+  },
+  "east": {
+    "bytes": 15420700,
+    "totalTriangleCount": 77018,
+    "totalVertexCount": 154138,
+    "drawCallCount": 14,
+    "numErrors": 0,
+    "numWarnings": 0,
+    "numInfos": 0,
+    "messages": []
+  },
+  "east-far": {
+    "bytes": 1297204,
+    "totalTriangleCount": 5736,
+    "totalVertexCount": 11472,
+    "drawCallCount": 1,
+    "numErrors": 0,
+    "numWarnings": 0,
+    "numInfos": 0,
+    "messages": []
+  },
+  "south": {
+    "bytes": 15401784,
+    "totalTriangleCount": 68234,
+    "totalVertexCount": 136570,
+    "drawCallCount": 14,
+    "numErrors": 0,
+    "numWarnings": 0,
+    "numInfos": 0,
+    "messages": []
+  },
+  "south-far": {
+    "bytes": 1200444,
+    "totalTriangleCount": 3912,
+    "totalVertexCount": 7824,
+    "drawCallCount": 1,
+    "numErrors": 0,
+    "numWarnings": 0,
+    "numInfos": 0,
+    "messages": []
+  }
+}

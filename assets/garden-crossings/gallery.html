@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three crossings in changing light · Astra World</title>
+<style>
+:root{color-scheme:dark;--paper:#eee2bf;--leaf:#a2c5b9;--line:#345456;--gold:#ebbc7b;background:#091919;color:#e4efea;font:16px/1.45 system-ui,sans-serif}
+*{box-sizing:border-box}
+main{margin:auto;max-width:1380px;padding:42px 4% 90px}
+h1,h2{font:normal clamp(32px,5vw,68px)/1.07 Georgia,serif;letter-spacing:-.035em;color:var(--paper);margin:.32em 0}
+h2{font-size:clamp(29px,4vw,49px)}
+p{margin:8px 0 17px;max-width:76ch;color:var(--leaf)}
+small{font-size:12px;letter-spacing:2.6px;text-transform:uppercase;color:var(--gold)}
+nav,header,footer{display:flex;align-items:center;flex-wrap:wrap;gap:7px 16px}header{justify-content:space-between}
+nav{margin:16px 0 9px;gap:6px}
+button{font:inherit;font-size:14px;color:var(--leaf);background:none;border:1px solid var(--line);border-radius:4px;padding:7px 12px;cursor:pointer}
+button[aria-pressed=true],button:hover{color:#082322;background:var(--paper);border-color:var(--paper)}
+a{font-size:14px;color:var(--gold);text-underline-offset:4px}
+section{margin:40px 0 0;padding-top:22px;border-top:1px solid var(--line)}
+figure{margin:0}
+img,video{max-width:100%;max-height:82vh;object-fit:contain;display:block;margin:auto;border-radius:3px}
+img{width:100%}
+video{width:min(100%,960px)}
+figcaption{color:var(--leaf);font-size:14px;margin:10px auto 4px}
+.compare{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.compare b{font-weight:500;color:var(--leaf);display:block;margin:0 0 7px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<header><small>Astra World &nbsp; / &nbsp; Queen’s Garden</small><footer><a href="#west">West</a><a href="#east">East</a><a href="#south">South</a><a href="README.md">Build notes</a></footer></header>
+<h1>Three crossings in changing light</h1>
+<p>Three paths out of the Queen’s Garden. Watch from just above the surface, then follow the grain from the foot of a pier to the painted crest. The game views show the installed bridges. The Blender studies use a separate painted forest and pool.</p>
+<video controls muted playsinline preload="metadata" poster="views/west-under.png" src="views/crossings.mp4"></video>
+<script>
+const crossings=[
+ ['west','Kingfisher','46.32 m','The braces fork like the trees in the west. A band of shade crosses the kingfisher, leaving the last sliver of gold on the cap.'],
+ ['east','Lotus','41.17 m','Red scrolls and groups of three spindles pick up the temple colours. The painted lotus opens into gold above the rail.'],
+ ['south','Two fish','37.92 m','Red bindings interrupt the long sweep of the turquoise rail. Pale replacements mark the cart path and paired fish swim beneath the hand of a traveller.']
+]
+const choices=[
+ ['start','In flight','Starting in the game. Hold W to fly beneath the bridge.'],
+ ['span','In the garden','The crossing and both banks in the game, seen from a fixed camera.'],
+ ['map-under','Under the span','Game view from 38 cm above the river.'],
+ ['map-joint','Paint in game','The painted post under the game sky, with the planted banks behind it.'],
+ ['banks','Both banks','The start and end of the deck, seated on the terrain.'],
+ ['reach','Studio','The full span and its two stone abutments.'],
+ ['under','Waterline','34 cm above the water at the central opening.'],
+ ['joint','Crown post','The panel sits behind a raised frame on either face of the post.'],
+ ['profile','Profile','The two rails follow the rising deck.'],
+ ['landing','Landing','The approach ends exactly at the deck anchor. The stonework continues down below the waterline.'],
+ ['walk','Deck','Near the first shoulder of the arch, looking towards the crest.'],
+ ['leap','From the river','From the river, looking up through each row of braces.'],
+ ['pass','Under the arch','39 cm above the pool, just inside the arch.'],
+ ['capital','Pier head','The connection between the cap beam and its supporting post.'],
+ ['then','First pass and revision','A studio view of each post, with the changes to its shape and the painting on the wood.'],
+ ['then-neutral','Compare in isolation','The two GLBs in the same neutral light. Both use their own painted surfaces.'],
+ ['then-panel','Compare the paintings','The two versions of the exported panel from one fixed camera.'],
+ ['flight','Flight','Four seconds under the reopened GLB. The studio pool is separate.'],
+ ['proof','Export','The same camera and a neutral world, with the studio hidden.'],
+ ['detail','Close export','The crown painting before and after export.'],
+ ['far-proof','Distance export','The simplified geometry, shown close for inspection.']
+]
+for(const [id,title,len,description] of crossings){
+ const s=document.createElement('section')
+ s.id=id
+ s.innerHTML='<small>'+id+' &nbsp; / &nbsp; '+len+'</small><header><h2>'+title+'</h2><footer><a href="'+id+'.blend">Blender</a><a href="'+id+'.glb">GLB</a><a href="'+id+'-far.glb">Distance GLB</a><a href="'+id+'-checks.json">Checks</a></footer></header><p>'+description+'</p><nav aria-label="'+id+' camera"></nav><figure><div></div><figcaption></figcaption></figure>'
+ const play=document.createElement('a')
+ play.textContent='Fly here'
+ play.href='http://localhost:8080/?start=bridge'+(id==='west'?'':'-'+id)
+ s.querySelector('footer').prepend(play)
+ const nav=s.querySelector('nav'),picture=s.querySelector('figure div')
+ function show(key,label,caption){
+  const inGame=['start','span','map-under','map-joint','banks'].includes(key)
+  const src=(inGame?'map/':'views/')+id+'-'
+  const image=(key,tag='',dir='')=>'<div>'+(tag?'<b>'+tag+'</b>':'')+'<a href="'+dir+src+key+'.png" target="_blank" rel="noopener"><img src="'+dir+src+key+'.png" alt="'+title+' · '+label+' '+tag+'"></a></div>'
+  const version={then:'joint','then-neutral':'glb-proof','then-panel':'glb-detail'}[key]
+  const pair=key==='banks'||!!version||['proof','far-proof','detail'].includes(key)
+  picture.className=pair?'compare':''
+  if(key==='banks')picture.innerHTML=image('landing','First bank')+image('end','Second bank')
+  else if(inGame)picture.innerHTML=image(key.replace('map-',''))
+  else if(version)picture.innerHTML=image(version,'First pass','first-pass/')+image(version,'Revised')
+  else if(pair)picture.innerHTML=image(key,'Blender')+image(key==='far-proof'?'far-glb-proof':'glb-'+key,'Reopened GLB')
+  else if(key==='flight')picture.innerHTML='<video muted autoplay loop playsinline controls src="'+src+'flight.mp4"></video>'
+  else picture.innerHTML=image(key)
+  s.querySelector('figcaption').textContent=caption
+  for(const b of nav.children)b.setAttribute('aria-pressed',String(b.textContent===label))
+ }
+ for(const row of choices){
+  const b=document.createElement('button')
+  b.textContent=row[1]
+  b.onclick=()=>show(...row)
+  nav.append(b)
+ }
+ document.querySelector('main').append(s)
+ show(...choices[0])
+}
+</script>
+</main>
+</body>
+</html>

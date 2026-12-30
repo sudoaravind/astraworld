@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 500 940" width="1024" height="1925">
+<title>Lotus court · the water dancer</title>
+<defs>
+ <linearGradient id="earth" x2=".2" y2="1">
+  <stop stop-color="#592027"/><stop offset=".38" stop-color="#a43724"/><stop offset="1" stop-color="#662126"/>
+ </linearGradient>
+ <linearGradient id="silk" x2="1" y2=".35">
+  <stop stop-color="#112d32"/><stop offset=".48" stop-color="#197470"/><stop offset="1" stop-color="#123340"/>
+ </linearGradient>
+ <linearGradient id="body" x1="0" y1=".9" x2="1" y2=".35">
+  <stop stop-color="#a34026"/><stop offset=".65" stop-color="#ec9442"/><stop offset="1" stop-color="#ffd579"/>
+ </linearGradient>
+ <g id="leaf" fill="#df9843" stroke="none">
+  <path d="M0 0Q-12 -14 -1 -30Q11 -15 0 0"/><path fill="#fff0a8" d="M-1 -5Q-8 -17 -1 -28L-3 -16Z"/>
+ </g>
+ <g id="bloom" stroke="none">
+  <circle r="32" fill="#74241a" stroke="#e2aa54" stroke-width="2"/>
+  <use xlink:href="#leaf"/><use xlink:href="#leaf" transform="rotate(45)"/><use xlink:href="#leaf" transform="rotate(90)"/>
+  <use xlink:href="#leaf" transform="rotate(135)"/><use xlink:href="#leaf" transform="rotate(180)"/><use xlink:href="#leaf" transform="rotate(225)"/>
+  <use xlink:href="#leaf" transform="rotate(270)"/><use xlink:href="#leaf" transform="rotate(315)"/>
+  <circle r="11" fill="#ffe291" stroke="#391d20" stroke-width="3"/><circle r="6" fill="#096562"/>
+ </g>
+ <g id="vine" fill="none" stroke="#d27c37" stroke-width="3">
+  <path d="M58 791Q35 736 80 719C119 708 135 766 99 767C81 769 77 745 94 742Q107 741 105 752 M67 720Q82 708 87 690"/>
+  <path fill="#be622c" stroke="none" d="M59 754Q26 689 64 666Q40 698 72 698ZM89 715Q137 667 152 715Q128 685 126 713Z"/>
+  <use xlink:href="#leaf" transform="translate(87 705) rotate(9) scale(.65)"/>
+ </g>
+ <g id="lotus" stroke-width="2.4" stroke="#461b20">
+  <path fill="#b3362f" d="M0 0Q-33 0 -47 -32Q-14 -33 0 -12Q17 -40 43 -37Q30 -4 0 0"/>
+  <path fill="#ef6742" d="M0 0Q-34 -15 -27 -53Q-7 -47 0 -18Q8 -48 24 -53Q30 -16 0 0"/>
+  <path fill="#ffb059" d="M0 -1Q-22 -27 1 -65Q19 -33 0 -1"/>
+  <path fill="#ffe397" stroke="none" d="M-4 -16Q-13 -42 1 -60L-3 -39ZM-33 -25L-20 -21L-9 -10Z M7 -13L19 -36L16 -25Z"/>
+  <path fill="#226865" d="M0 6Q-22 -3 -25 -11Q-13 -3 0 -4Q10 -2 22 -11Q18 -1 0 6"/>
+ </g>
+ <pattern id="pips" width="24" height="24" patternUnits="userSpaceOnUse">
+  <path fill="#edb858" d="M1 12L12 4L23 12L12 20Z"/><circle cx="12" cy="12" r="3" fill="#772c24"/>
+ </pattern>
+</defs>
+<path fill="url(#earth)" d="M0 0H500V940H0Z"/>
+<path fill="#2e2020" d="M0 0H500V940H0ZM31 43V897H469V43Z" fill-rule="evenodd"/>
+<path fill="url(#pips)" d="M2 2H498V23H2ZM1 912H499V935H1Z"/>
+<path fill="none" stroke="#e9a44e" stroke-width="3" d="M13 31H485V904H13ZM26 39H474V897H26Z"/>
+<path fill="none" stroke="#df8738" stroke-width="1.5" d="M36 48H464V887H36Z"/>
+<g opacity=".85">
+ <use xlink:href="#vine" transform="translate(0 55)"/><use xlink:href="#vine" transform="translate(500 76) scale(-1 1)"/>
+ <use xlink:href="#vine" transform="translate(0 943) scale(1 -1)"/><use xlink:href="#vine" transform="translate(500 913) scale(-1 -1)"/>
+ <use xlink:href="#bloom" transform="translate(65 74) scale(.63)"/><use xlink:href="#bloom" transform="translate(435 74) scale(.63)"/>
+ <use xlink:href="#bloom" transform="translate(65 862) scale(.63)"/><use xlink:href="#bloom" transform="translate(435 862) scale(.63)"/>
+ <path d="M50 507Q55 457 98 488T136 465M449 725Q485 658 406 654Q360 648 394 611Q410 594 427 618Q436 634 416 633" fill="none" stroke="#eca04e" stroke-width="3"/>
+ <use xlink:href="#lotus" transform="translate(135 464) rotate(14) scale(.56)"/>
+ <use xlink:href="#lotus" transform="translate(401 246) rotate(-23) scale(.72)"/>
+ <path d="M402 245Q408 274 392 282Q337 297 360 323" fill="none" stroke="#cc8845" stroke-width="3"/>
+</g>
+<g stroke-linejoin="round" stroke-linecap="round" stroke="#401a1d" stroke-width="4.5">
+ <!-- The arch of petals behind the head. -->
+ <circle cx="242" cy="214" r="126" fill="#752226" stroke="#eba747" stroke-width="3"/>
+ <circle cx="242" cy="214" r="118" stroke="#ffdb7b" stroke-width="8" stroke-dasharray="1 13.83" fill="none"/>
+ <circle cx="242" cy="214" r="109" fill="#193e40" stroke="#e9a64a" stroke-width="2.5"/>
+ <circle cx="242" cy="214" r="102" stroke="#396159" stroke-dasharray="22 6" stroke-width="9" fill="none"/>
+ <!-- Lifted heel, weight carried by the other ankle. -->
+ <path fill="url(#body)" d="M198 509Q90 541 102 594Q105 627 139 643Q188 676 217 708Q226 721 214 741Q198 751 202 756Q220 772 234 756Q247 740 244 714L253 695Q251 678 235 683Q193 624 159 597L247 560Z"/>
+ <path fill="#932723" d="M239 716Q226 750 205 753Q211 764 222 762Q244 755 239 716Z"/>
+ <path fill="url(#body)" d="M217 535Q240 581 285 633Q293 653 270 710Q255 755 261 799L251 815Q251 834 272 831Q304 826 327 838Q366 841 354 824Q341 818 333 819Q280 808 285 788Q301 722 324 670Q339 651 325 606L291 528Z"/>
+ <path fill="#8d3320" stroke="none" d="M290 653Q289 705 264 765Q267 735 284 672Z M278 802Q305 819 330 820Q309 827 262 818Z"/>
+ <path fill="#a62a24" d="M255 817Q294 827 327 829Q358 812 356 832Q353 843 322 837Q312 830 265 832Q248 830 255 817Z"/>
+ <path d="M260 782L289 790L284 804L256 795ZM215 667L203 684L214 694L231 678Z" fill="#efa63d"/>
+ <path d="M259 791L284 797M210 686L226 673" stroke="#ffe291" stroke-dasharray="1 6" stroke-width="5"/>
+ <!-- Back arm with bent wrist, the fingers gathered in profile. -->
+ <path fill="url(#body)" d="M215 316Q190 297 157 339L112 374Q95 340 99 306L106 276L127 252Q134 241 125 239L105 251L109 232L105 212Q101 203 96 210L93 238L80 209Q74 202 70 210L75 248L60 229Q51 220 52 236Q55 257 69 274L74 307Q62 384 86 413Q99 429 121 417L209 369Z"/>
+ <path d="M79 264L85 246Q88 258 102 262M104 366L111 384L146 358M78 375L86 401" fill="none" stroke="#923821" stroke-width="3"/>
+ <path fill="#b22a23" stroke="none" d="M86 252L93 268L81 268Z M73 210L80 226L75 226Z M98 211L103 224L97 224Z"/>
+ <path fill="#edaf53" d="M69 284L104 281L102 305L71 308ZM134 353Q148 357 159 393L174 383Q168 350 150 342Z"/>
+ <path stroke="#ffedab" stroke-width="6" stroke-dasharray="1 9" d="M76 295L99 293M147 353L163 384"/>
+ <!-- Neck and arc of the bodice. -->
+ <path fill="url(#body)" d="M205 242Q228 303 199 310Q157 328 174 366L207 415Q224 449 189 475Q169 490 165 524Q223 542 295 503Q251 473 255 438L285 400Q300 383 285 352L277 311Q247 302 254 247Z"/>
+ <path fill="url(#silk)" d="M168 346Q195 316 217 348Q262 386 288 354Q302 382 279 409Q246 432 203 410Z"/>
+ <path fill="#eaaa44" d="M181 376Q210 403 239 402Q268 410 289 388L282 405Q251 429 204 411Z"/>
+ <path fill="#872d24" stroke="none" d="M202 477Q230 459 221 429Q239 453 202 477Z M243 429L250 435L246 442L240 437Z"/>
+ <!-- Silk fan and long sweep, marked with the rhythm of the pleats. -->
+ <path fill="#173334" d="M223 489Q189 582 65 529Q70 620 132 658L143 633Q174 647 202 636L208 615Q247 613 253 544Z"/>
+ <path fill="url(#silk)" d="M195 474Q246 513 275 485Q289 507 339 518L328 544Q385 566 425 522Q430 605 381 650L370 637Q319 686 275 676L276 659Q219 645 192 617Q159 607 115 564Z"/>
+ <path d="M200 493Q173 551 129 571L157 592Q191 572 209 501L189 612L209 620L224 502L237 641L262 651L238 499Q269 618 303 658L331 653Q269 582 255 503Q305 596 367 622L393 604Q306 584 264 497" fill="#28847a" stroke="#b47a38" stroke-width="2.4"/>
+ <path d="M84 580Q93 626 131 646M120 565Q159 607 193 617Q227 650 278 656L278 669Q334 674 370 627L382 642Q419 596 421 554" fill="none" stroke="#fab752" stroke-width="10"/>
+ <path d="M127 559Q196 620 276 641Q382 624 416 535M76 568L122 625" fill="none" stroke="#ffd379" stroke-width="4" stroke-dasharray="1 10"/>
+ <path d="M180 471Q236 498 267 469L281 498Q216 532 165 495Z" fill="#e5a444"/>
+ <path d="M177 485Q210 512 270 485" fill="none" stroke="#ffe69b" stroke-width="9" stroke-dasharray="1 13"/>
+ <use xlink:href="#bloom" transform="translate(224 502) scale(.63)"/>
+ <!-- Front arm and the extended hand above the flowers. -->
+ <path fill="url(#body)" d="M269 313Q284 297 302 313Q319 329 350 384Q369 397 396 437L415 431Q434 427 438 441L446 467Q449 481 439 476L426 455L431 482Q429 489 422 483L410 463L409 486Q407 503 399 488L394 468L383 462Q380 453 395 454Q392 449 381 447L331 415Q304 409 273 360"/>
+ <path d="M294 316Q280 322 277 355L290 376Q290 340 311 340ZM366 405L390 426L375 446L351 429Z" fill="#e8a645"/>
+ <path stroke="#ffedab" stroke-width="6" stroke-dasharray="1 9" d="M301 328Q285 342 284 358M378 417L362 437"/>
+ <path d="M348 405Q339 392 334 381L363 406Z M393 449Q414 439 421 446Q407 465 393 449" fill="#ab3522" stroke="none"/>
+ <path fill="none" d="M194 300Q217 381 271 310M181 307Q222 432 280 325" stroke="#421921" stroke-width="13"/>
+ <path fill="none" d="M194 300Q217 381 271 310M181 307Q222 432 280 325" stroke="#f9c96a" stroke-width="7" stroke-dasharray="1 8"/>
+ <use xlink:href="#bloom" transform="translate(236 371) scale(.54)"/>
+ <!-- Hair, profile and diadem. -->
+ <path fill="#201b22" d="M161 167Q132 108 196 115Q219 91 248 128Q305 123 312 181Q326 210 309 217L250 266Q177 287 158 226Q117 209 126 183Q136 160 161 167"/>
+ <path fill="url(#body)" d="M191 219Q206 207 219 234Q216 206 238 196Q275 208 297 184Q301 209 309 224L305 234L320 250Q320 255 307 255L307 263L301 270Q300 289 285 290Q256 286 229 264L213 260Q187 245 191 219Z"/>
+ <path fill="#aa3021" stroke="#541c20" stroke-width="2" d="M308 263L282 261Q305 280 308 263Z"/>
+ <path fill="#3c1c20" stroke="none" d="M242 219Q277 196 292 220Q271 210 242 219Z M241 221Q270 223 292 234Q274 250 241 221Z"/>
+ <path fill="#ffe4a0" stroke="none" d="M255 227L286 234Q269 239 255 227"/>
+ <circle cx="278" cy="233" r="5" fill="#2b1c21" stroke="none"/>
+ <circle cx="298" cy="220" r="4" fill="#ae241b" stroke="none"/>
+ <path fill="none" stroke-width="2.6" d="M296 253Q288 247 298 246M199 226Q208 225 210 241"/>
+ <path fill="#e0a344" d="M162 177Q219 154 265 168Q300 175 313 157L301 189Q259 215 162 177"/>
+ <path fill="none" stroke="#fae799" stroke-width="8" stroke-dasharray="1 11" d="M175 177Q232 172 257 184Q276 189 301 172"/>
+ <use xlink:href="#lotus" transform="translate(255 172) rotate(10) scale(1.1)"/>
+ <use xlink:href="#bloom" transform="translate(167 177) scale(1.07)"/>
+ <use xlink:href="#bloom" transform="translate(204 262) scale(.72)"/>
+ <path d="M187 275Q182 294 215 297L216 279" fill="#f0a640"/>
+ <circle cx="202" cy="299" r="6.5" fill="#fff1b6"/>
+ <path fill="none" d="M44 848Q178 840 318 849T456 844" stroke="#d58638" stroke-width="4"/>
+ <path fill="none" d="M115 863Q228 858 346 863" stroke="#dda04c" stroke-width="6" stroke-dasharray="1 12"/>
+</g>
+</svg>

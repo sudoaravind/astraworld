@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lotus Court · Astra World</title>
+<style>
+body { margin:0; color:var(--foreground,CanvasText); font:14px/1.45 var(--font-sans,system-ui) }
+main { max-width:1120px; margin:auto }
+section + section { margin-top:20px }
+header,nav { display:flex; flex-wrap:wrap; align-items:center; gap:4px }
+header { justify-content:space-between; margin-bottom:8px }
+strong { font-weight:600; font-size:15px }
+button { font:inherit; font-size:13px; border:none; color:var(--muted-foreground,currentColor); background:transparent; padding:5px 9px; border-radius:var(--radius,6px); cursor:pointer }
+button:hover { background:var(--muted,#80808014) }
+button[aria-pressed=true] { background:var(--secondary,#80808024);color:var(--secondary-foreground,currentColor); font-weight:600 }
+figure { margin:0 }
+img { width:100%; display:block; border-radius:var(--radius,8px) }
+figcaption { color:var(--muted-foreground,currentColor); font-size:13px; margin-top:6px }
+@media (max-width:520px) { header { align-items:flex-start; flex-direction:column } button { padding:5px 7px } }
+</style>
+</head>
+<body>
+<main>
+<section>
+<header><strong>Nandi</strong><nav aria-label="Nandi views"></nav></header>
+<figure data-view="Profile"><img src="images/nandi.png" alt="Nandi in dark stone with folded forelegs, garland and waist cloth beside the tank"><figcaption>The lifted chin leaves room for three bands of carving above the bell. The white wrap folds around the flanks and gathers at the chest.</figcaption></figure>
+<figure data-view="Face"><img src="images/face.png" alt="Three-quarter study showing Nandi's brow, eyelids, nostrils and horns"><figcaption>The lids and brow follow the stone surface. Short horns turn back above the ears.</figcaption></figure>
+</section>
+<section>
+<header><strong>Lotus Court</strong><nav aria-label="Temple views"></nav></header>
+<figure data-view="East bank"><img src="images/tower.png" alt="A stepped stone sanctuary tower behind a pillared porch and the low court of Nandi"><figcaption>The 52.87 m vimana rises over the sanctuary. A lower porch steps down towards the tank.</figcaption></figure>
+<figure data-view="Tank"><img src="images/approach.png" alt="A view across water towards Nandi and the stepped tower"><figcaption>From 39 cm above the bank, the two standing lamps frame the flight up the stairs.</figcaption></figure>
+<figure data-view="Crown"><img src="images/crown.png" alt="Octagonal crown with radial ribs and a single gold finial"><figcaption>Each tier carries miniature shrines. The octagonal crown ends in a single gold finial.</figcaption></figure>
+<figure data-view="Overhead"><img src="images/plan.png" alt="Top-down view of the hall, sanctuary and steps"><figcaption>The two side flights of stairs share a clear line through the six-by-six column grid.</figcaption></figure>
+</section>
+<section>
+<header><strong>Hummingbird height</strong><nav aria-label="Views from the hall"></nav></header>
+<figure data-view="Hall"><img src="images/hall.png" alt="The sunlit court seen through bands of shadow in the pillared hall"><figcaption>52 cm above the paving, looking south. Nandi is visible through the last pair of pillars.</figcaption></figure>
+<figure data-view="Door"><img src="images/threshold.png" alt="Carved doors at the sanctuary lit by two lamps"><figcaption>Looking north, the central aisle ends at the closed sanctuary doors.</figcaption></figure>
+<figure data-view="Relief"><img src="images/relief.png" alt="Standing and dancing stone figures in recessed niches"><figcaption>The wall alternates two carved poses. Each niche has its own projecting lintel and radial lotus.</figcaption></figure>
+<figure data-view="Across"><img src="images/crossing.png" alt="Lateral sightline between two rows of pillars"><figcaption>From the western side stairs, a second route crosses the hall and opens onto the trees.</figcaption></figure>
+<figure data-view="Porch"><img src="images/porch.png" alt="Painted pier faces at the south porch"><figcaption>Low sunlight passes beneath the edge of the porch and grazes the painted panels.</figcaption></figure>
+</section>
+</main>
+<script>
+for (const section of document.querySelectorAll('section')) {
+  const views = [...section.querySelectorAll('figure')];
+  const nav = section.querySelector('nav');
+  function select(index) {
+    views.forEach((view, i) => {
+      view.hidden = i !== index;
+      nav.children[i].setAttribute('aria-pressed', String(i === index));
+    });
+  }
+  views.forEach((view, index) => {
+    const button = document.createElement('button');
+    button.textContent = view.dataset.view;
+    button.addEventListener('click', () => select(index));
+    nav.append(button);
+  });
+  select(0);
+}
+</script>
+</body>
+</html>

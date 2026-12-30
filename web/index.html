@@ -6,6 +6,16 @@
   <meta name="theme-color" content="#193f49">
   <link rel="icon" href="./garden.svg" type="image/svg+xml">
   <title>Astra World · The Garden That Let the River Through</title>
+  <!-- Browsers can still have the pre-flight modules cached from http.server.
+       Keep all consumers of the wake and flight code on the same revision. -->
+  <script type="importmap">
+    { "imports": {
+      "./loop.mjs": "./loop.mjs?flight=1",
+      "./wake.mjs": "./wake.mjs?flight=1",
+      "./jade.js": "./jade.js?flight=1",
+      "./water.js": "./water.js?flight=1"
+    } }
+  </script>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./story/flight.css">
   <link rel="stylesheet" href="./panels.css">

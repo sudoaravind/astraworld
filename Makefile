@@ -57,3 +57,32 @@ gardens: crossings temple market village palace pavilion
 	cd assets/gardens && npm run build
 	cp assets/pink-tree/Kadali.glb web/models/kadali.glb
 	$(MAKE) test
+
+.PHONY: record
+record: tools/node_modules/playwright/package.json
+	node tools/record.cjs --note $(or $(SCENES),1) $(RECORD_FLAGS)
+
+tools/node_modules/playwright/package.json: tools/package-lock.json
+	npm --prefix tools ci --ignore-scripts --no-audit --no-fund
+
+.PHONY: movie
+movie:
+	node tools/movie.mjs "$(or $(TAKES),recordings)"
+
+.PHONY: films check-films
+films: tools/node_modules/playwright/package.json
+	node tools/record.cjs --films $(or $(SCENES),all) --width $(or $(WIDTH),1280) $(RECORD_FLAGS)
+
+check-films:
+	NOTE_CHECK_FILMS=1 node --test --test-name-pattern='published films' tests/note-campaign.test.mjs
+
+# Export the artist's saved edits. Regeneration from source is separate
+# because it would replace those edits in the .blend files.
+BLENDER ?= $(if $(wildcard /Applications/Blender.app/Contents/MacOS/Blender),/Applications/Blender.app/Contents/MacOS/Blender,blender)
+SETS ?= workshop aviary cavern
+.PHONY: sets
+sets:
+	@set -e; for set in $(SETS); do \
+		"$(BLENDER)" --background --factory-startup --python-exit-code 1 \
+			--python "assets/story/sets/$$set/rebuild.py" -- --export-only; \
+	done

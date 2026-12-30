@@ -1,0 +1,32 @@
+[
+  {
+    "sequence": "[\"\",[\"Captain\",\"Push off. We’ll be across before the flower sellers have strung their first garland.\"],[\"Gardener\",\"Let me see the window. Just till we round the bend.\"],[\"Pip\",\"He always looks back to see if I’m coming.\"]]",
+    "starts": [
+      0,
+      6.366666666666666,
+      10.6
+    ],
+    "file": "731fee68631e9356.mp4",
+    "duration": 14.25
+  },
+  {
+    "sequence": "[\"\",[\"Child\",\"Valli! Don’t eat the string!\"],[\"Fruit seller\",\"She can carry a bird all the way down the quay without spilling a drop from her trunk.\"],[\"Gardener\",\"Pip? Was that you?\"],[\"Captain\",\"Eyes ahead, gardener. Through the river gate.\"]]",
+    "starts": [
+      0,
+      2.75,
+      9.25,
+      11.916666666666666
+    ],
+    "file": "168df93805aa01ef.mp4",
+    "duration": 15.766666666666667
+  },
+  {
+    "sequence": "[\"\",[\"Guard\",\"No one follows him. Shut the doors.\"],[\"Pip\",\"They’ve left the shutters open above them.\"]]",
+    "starts": [
+      0,
+      3.2
+    ],
+    "file": "4e5acac1507a8773.mp4",
+    "duration": 6.85
+  }
+]

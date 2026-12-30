@@ -1,0 +1,33 @@
+[
+  {
+    "sequence": "[\"\",[\"Pip\",\"All these voices. I thought there was a whole wood in here.\"],[\"Parakeet\",\"Quick, before the man with the nets comes back.\"]]",
+    "starts": [
+      0,
+      4.75
+    ],
+    "file": "5237b8569ac6484e.mp4",
+    "duration": 8.733333333333333
+  },
+  {
+    "sequence": "[\"\",[\"Parakeet\",\"You’ve got his colour.\"],[\"Pip\",\"Whose?\"],[\"Parakeet\",\"The first golden bird. The gardener brought him in a basket. They hung him here next to me.\"],[\"Pip\",\"Where is he now?\"],[\"Parakeet\",\"Below us, in a cave. Listen at the grate. When the river’s low, we can still sing together.\"]]",
+    "starts": [
+      0,
+      2.65,
+      5.316666666666666,
+      12.133333333333333,
+      14.8
+    ],
+    "file": "131bb038c3421d1f.mp4",
+    "duration": 21.616666666666667
+  },
+  {
+    "sequence": "[\"\",[\"Pip\",\"There. He’s singing into the water.\"],[\"Parakeet\",\"Tell him I keep his place on the swing.\"],[\"Pip\",\"I will. I promise.\"]]",
+    "starts": [
+      0,
+      3.2,
+      6.666666666666667
+    ],
+    "file": "7d72949f75412c0e.mp4",
+    "duration": 9.333333333333334
+  }
+]

@@ -90,7 +90,8 @@ async function asset(name, promise) {
 
 const clock = setInterval(tick, 250)
 try {
-  const { start } = await import('./main.js')
+  const { start } = location.pathname.endsWith('/campaign.html')
+    ? await import('./campaign.js') : await import('./main.js')
   await start({ stage, asset })
   report(100, 'Ready')
   $('load-eta').textContent = ''

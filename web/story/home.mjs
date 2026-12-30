@@ -435,8 +435,8 @@ function animateTree(trunk,base,height){
   garden.add(bed)
   const petals=shower(garden,base,crown,height)
   const eye=V()
-  return ({step,age,game,water,aerial,cinematic})=>{
-    const t=step<24?0:step>24?999:cinematic?.id==='fall'?cinematic.t:age
+  return ({step,age,game,water,aerial,cinematic,salvaged})=>{
+    const t=salvaged || step<24?0:step>24?999:cinematic?.id==='fall'?cinematic.t:age
     const angle=roll(t)
     trunk.quaternion.setFromAxisAngle(axis,angle)
     trunk.position.copy(base).applyQuaternion(trunk.quaternion).negate().add(base)
@@ -473,14 +473,26 @@ export function makeHome({scene,sites,gardens:{height,river,bakeLight}}){
   path.y=height(path.x,path.z)+.012
   const edge=V(.063,-.01,-.027)
   const fork=V().copy(sapling).add(V(.045,-.032,.028))
+  const reed=painting()
+  for(let i=0;i<3;i++){
+    reed.stem(steps(28,t=>ray(t*tau,.044+i*.003,-.012+.008*sin(t*6*PI+i))),steps(28,()=>.003),flax,5)
+  }
+  const basketReed=reed.finish('Mullai · a strand from the basket')
+  basketReed.position.copy(fork)
+  scene.add(basketReed)
+  const savedGrass=binding.clone()
+  savedGrass.position.copy(fork)
+  savedGrass.position.y+=.013
+  savedGrass.name='The binding from the old tree'
+  scene.add(savedGrass)
   const pigment=gouache(river?.strokes)
-  for(const part of [...nest.children,young,clay,soil,sedge,leaf,trail])part.material=pigment
+  for(const part of [...nest.children,basketReed,savedGrass,young,clay,soil,sedge,leaf,trail])part.material=pigment
   scene.add(young,clay,soil,sedge,leaf,trail)
   let fallen=false
   function update(f){
     const {step,age}=f
     fall(f)
-    const down=step>24 || (step===24 && age>=3.25)
+    const down=!f.salvaged && (step>24 || (step===24 && age>=3.25))
     if(down!==fallen){
       fallen=down
       bakeLight?.()
@@ -491,13 +503,15 @@ export function makeHome({scene,sites,gardens:{height,river,bakeLight}}){
       const parent=inNest?nest:scene
       if(parent!==leaf.parent)parent.add(leaf)
       leaf.position.copy(onPath?path:inNest?edge:fork)
-      leaf.rotation.set(onPath?-.09:-.38,onPath?-.34:inNest?-1.16:-.25,onPath?.115:.18)
+      leaf.rotation.set(onPath?-.09:-.38,onPath?-.34:inNest?-1.16:f.leafUnder?2.55:-.25,onPath?.115:.18)
       if(step===2 || step===25)leaf.position.y+=.027*(1-Math.min(1,age*3))**2
     }
-    nest.visible=base.distanceToSquared(f.game)<45**2 || f.cinematic?.id==='gate'
+    nest.visible=base.distanceToSquared(f.game)<45**2 || ['gate','bank','valley'].includes(f.cinematic?.id)
     young.visible=young.position.distanceToSquared(f.game)<75**2
     trail.visible=path.distanceToSquared(f.game)<20**2
-    binding.visible=step>=6
+    binding.visible=step>=6 && f.bank!=='signal' && !(step>=22 && f.salvaged)
+    basketReed.visible=step>=25 && !f.salvaged
+    savedGrass.visible=step>=25 && !!f.salvaged
     sedge.visible=step<5
     clay.visible=step<24
     soil.visible=!clay.visible

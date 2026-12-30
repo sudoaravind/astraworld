@@ -1,0 +1,85 @@
+[
+  {
+    "sequence": "[\"\",[\"Captain\",\"Gardener! A word, by order of the King.\"],[\"Gardener\",\"Captain. It’s been a long time since you came up this path.\"]]",
+    "starts": [
+      0,
+      3.466666666666667
+    ],
+    "file": "36cb405b92873650.mp4",
+    "duration": 8.216666666666667
+  },
+  {
+    "sequence": "[\"roof\",[\"Captain\",\"You caught His Majesty his first golden bird. We need that skill again.\"],[\"Captain\",\"Three nights ago, my scout saw a second at the falls.\"],[\"Gardener\",\"The King already has one.\"],[\"Captain\",\"And now he wants a pair. Catch her for him.\"]]",
+    "starts": [
+      0,
+      5.516666666666667,
+      9.883333333333333,
+      12.55
+    ],
+    "file": "5e8b9505e54519db.mp4",
+    "duration": 16.266666666666666
+  },
+  {
+    "sequence": "[\"roof\",[\"Captain\",\"That call. Your little friend could be worth a field of rice.\"],[\"Gardener\",\"Her name is Pip. She comes and goes as she pleases.\"],[\"Captain\",\"Then whistle her down. I’ve brought silk to wrap her wings.\"],[\"Gardener\",\"No. I won’t catch her. And I won’t give her to you.\"],[\"Captain\",\"Then you’ll come to the capital and tell the King yourself.\"],[\"Gardener\",\"Pip, wait till we’re gone. Fly somewhere he can’t follow.\"]]",
+    "starts": [
+      0,
+      4.866666666666666,
+      9.1,
+      13.85,
+      18.083333333333332,
+      22.833333333333332
+    ],
+    "file": "8426d3b5b760929c.mp4",
+    "duration": 27.466666666666665
+  },
+  {
+    "sequence": "[\"window\",[\"Captain\",\"You caught His Majesty his first golden bird. We need that skill again.\"],[\"Captain\",\"Three nights ago, my scout saw a second at the falls.\"],[\"Gardener\",\"The King already has one.\"],[\"Captain\",\"And now he wants a pair. Catch her for him.\"]]",
+    "starts": [
+      0,
+      5.516666666666667,
+      9.883333333333333,
+      12.55
+    ],
+    "file": "213f9a32f40ee50d.mp4",
+    "duration": 16.266666666666666
+  },
+  {
+    "sequence": "[\"window\",[\"Captain\",\"That call. Your little friend could be worth a field of rice.\"],[\"Gardener\",\"Her name is Pip. She comes and goes as she pleases.\"],[\"Captain\",\"Then whistle her down. I’ve brought silk to wrap her wings.\"],[\"Gardener\",\"No. I won’t catch her. And I won’t give her to you.\"],[\"Captain\",\"Then you’ll come to the capital and tell the King yourself.\"],[\"Gardener\",\"Pip, wait till we’re gone. Fly somewhere he can’t follow.\"]]",
+    "starts": [
+      0,
+      4.866666666666666,
+      9.1,
+      13.85,
+      18.083333333333332,
+      22.833333333333332
+    ],
+    "file": "095b7f795201d1a9.mp4",
+    "duration": 27.466666666666665
+  },
+  {
+    "sequence": "[\"window\",[\"Captain\",\"My scout followed her here. Where is she?\"],[\"Gardener\",\"Her name is Pip. She comes and goes as she pleases.\"],[\"Captain\",\"Then whistle her down. I’ve brought silk to wrap her wings.\"],[\"Gardener\",\"No. I won’t catch her. And I won’t give her to you.\"],[\"Captain\",\"Then you’ll come to the capital and tell the King yourself.\"],[\"Gardener\",\"Pip, wait till we’re gone. Fly somewhere he can’t follow.\"]]",
+    "starts": [
+      0,
+      3.5833333333333335,
+      7.816666666666666,
+      12.566666666666666,
+      16.8,
+      21.55
+    ],
+    "file": "8134b875c871e01e.mp4",
+    "duration": 26.183333333333334
+  },
+  {
+    "sequence": "[\"roof\",[\"Captain\",\"My scout followed her here. Where is she?\"],[\"Gardener\",\"Her name is Pip. She comes and goes as she pleases.\"],[\"Captain\",\"Then whistle her down. I’ve brought silk to wrap her wings.\"],[\"Gardener\",\"No. I won’t catch her. And I won’t give her to you.\"],[\"Captain\",\"Then you’ll come to the capital and tell the King yourself.\"],[\"Gardener\",\"Pip, wait till we’re gone. Fly somewhere he can’t follow.\"]]",
+    "starts": [
+      0,
+      3.5833333333333335,
+      7.816666666666666,
+      12.566666666666666,
+      16.8,
+      21.55
+    ],
+    "file": "bfc5803ccd4afb78.mp4",
+    "duration": 26.183333333333334
+  }
+]

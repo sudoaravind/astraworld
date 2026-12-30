@@ -1,0 +1,56 @@
+[
+  {
+    "sequence": "[\"\",[\"Pip\",\"You always whistle when I come over the water.\"],[\"Gardener\",\"I nearly did. The Captain sent me home for my snares. I’ve been cutting them up.\"],[\"Gardener\",\"The trap that cut your wing, Pip. I set it.\"],[\"Gardener\",\"I’d caught one sunbird for the king. I went back to the same tree for another.\"],[\"Pip\",\"All that time I thought you’d just found me.\"],[\"Gardener\",\"Every morning I changed your bandage. Every morning I let you think that. I’m sorry.\"],[\"Pip\",\"And if I fly away again?\"],[\"Gardener\",\"Then I’ll stand here till I can’t see you.\"]]",
+    "starts": [
+      0,
+      3.9166666666666665,
+      10.033333333333333,
+      13.75,
+      19.733333333333334,
+      23.516666666666666,
+      29.883333333333333,
+      32.55
+    ],
+    "file": "66bde9f656e0f1c0.mp4",
+    "duration": 36.2
+  },
+  {
+    "sequence": "[\"\",[\"Pip\",\"Move over a little. I want to see the river.\"],[\"Gardener\",\"There. You can see all the way to the palace.\"],[\"Pip\",\"The first bird. Does he ever get to see the river?\"],[\"Gardener\",\"No. They keep him in a cavern under the palace.\"],[\"Pip\",\"Get your boat. I’ll fly ahead.\"]]",
+    "starts": [
+      0,
+      3.7666666666666666,
+      7.616666666666666,
+      11.783333333333333,
+      15.766666666666667
+    ],
+    "file": "a990647e438ab6cb.mp4",
+    "duration": 18.65
+  },
+  {
+    "sequence": "[\"\",[\"Pip\",\"You heard me. Why didn’t you answer?\"],[\"Gardener\",\"I nearly did. The Captain sent me home for my snares. I’ve been cutting them up.\"],[\"Gardener\",\"The trap that cut your wing, Pip. I set it.\"],[\"Gardener\",\"I’d caught one sunbird for the king. I went back to the same tree for another.\"],[\"Pip\",\"All that time I thought you’d just found me.\"],[\"Gardener\",\"Every morning I changed your bandage. Every morning I let you think that. I’m sorry.\"],[\"Pip\",\"And if I fly away again?\"],[\"Gardener\",\"Then I’ll stand here till I can’t see you.\"]]",
+    "starts": [
+      0,
+      3.2666666666666666,
+      9.383333333333333,
+      13.1,
+      19.083333333333332,
+      22.866666666666667,
+      29.233333333333334,
+      31.9
+    ],
+    "file": "23eebfe891b45239.mp4",
+    "duration": 35.55
+  },
+  {
+    "sequence": "[\"\",[\"Pip\",\"I’m staying up here today.\"],[\"Gardener\",\"All right. I can hear you from there.\"],[\"Pip\",\"The first bird. Does he ever get to see the river?\"],[\"Gardener\",\"No. They keep him in a cavern under the palace.\"],[\"Pip\",\"Get your boat. I’ll fly ahead.\"]]",
+    "starts": [
+      0,
+      2.65,
+      5.983333333333333,
+      10.15,
+      14.133333333333333
+    ],
+    "file": "514424fd89d61fdb.mp4",
+    "duration": 17.016666666666666
+  }
+]

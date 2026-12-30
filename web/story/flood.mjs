@@ -125,10 +125,11 @@ function catchment(sites){
   // Change the shared elevation buffer only while a chapter is moving
   // the waterline. A loaded checkpoint samples the settled state directly.
   const transition={6:2,9:5,12:2.55,15:3,22:11,24:11}
-  let previousStep,previousTime
-  function rise(step,age){
+  let previousStep,previousTime,previousBrace
+  function rise(step,age,braced){
     const t=min(age,transition[step]||0)
-    if(step===previousStep && t===previousTime)return
+    if(step===previousStep && t===previousTime && previousBrace===braced)return
+    previousBrace=braced
     previousStep=step
     previousTime=t
     const stage=n=>step===n?ease(0,transition[n],t):Number(step>n)
@@ -141,8 +142,8 @@ function catchment(sites){
       const i=wet[n]
       const river=valley[i]*(outer-mark)+bell[i]*(mark-lanes)+crest[i]*lanes
       const head=throat[i]*(1.62-.25*diverted)*surge
-      const wave=ease(0,.87,opening-arrival[i])
-      const fill=garden[i]*wave*(2.53+.41*fade(.75,1.75,opening-arrival[i]))
+      const wave=ease(0,braced?4.5:.87,opening-arrival[i])
+      const fill=garden[i]*wave*(2.53+(braced?0:.41*fade(.75,1.75,opening-arrival[i])))
       const high=max(lake[i]*reeds,river*(1-.072*diverted)+head,fill)
       y[i]=mix(high,recovery[i],drain)
     }
@@ -404,7 +405,7 @@ export function makeFlood({scene,gardens,sites}){
   }
   function update(f){
     const {step,age,time,storm}=f
-    rise(step,age)
+    rise(step,age,!!f.salvaged)
     sheet.visible=step>=6
     uniforms.seconds.value=time
     uniforms.storm.value=storm??0

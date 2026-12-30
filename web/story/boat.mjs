@@ -1,4 +1,5 @@
 import * as T from '../vendor/three.js'
+import {ferryLanding} from './journey.mjs'
 import {west, north} from '../gardens/plan.mjs'
 
 const {sin, cos, PI, abs} = Math
@@ -9,8 +10,8 @@ function ease(t,a,b) {
   return s*s*(3-2*s)
 }
 
-const teak=0x9f4c2e, honey=0xf2a459, dark=0x41232c, shade=0x142937
-const lac=0xb12d26, gold=0xf7b542, cream=0xffe49a, peacock=0x10565c
+const teak=0xa45531, honey=0xea9950, dark=0x41232c, shade=0x202737
+const lac=0xb22b28, gold=0xf7b542, cream=0xffe49a, peacock=0x116567
 
 // A single painted mesh per moving part. Separate the top, wet underside
 // and two sun exposures even on the small pieces of joinery.
@@ -83,61 +84,41 @@ function ferryHull(){
   // Cross section from keel around the lacquered rail and back into the bilge.
   // Keep an actual lip and a dark reveal under the gold rubbing strake.
   const section=[
-    [0,-.32,shade],[.62,-.21,0x20474b],[.84,.036,0x453035,0xbe6033],[.923,.165,0xe3914d],
-    [.947,.206,0x77252a,lac],[.972,.268,gold],[.977,.287,0x1b7571,0x102e40],[1,.419,cream],
-    [1,.442,lac],[1,.475,dark],[1.035,.48,0xce672a,gold],[1.035,.516,0xfff2b8],
-    [.997,.532,honey,teak],[.902,.522,0x562630],[.895,.47,0xb75c30,dark],[.813,.22,0x593239],
+    [0,-.32,shade],[.62,-.21,0x303139],[.84,.036,0x55232a],[.923,.165,teak],
+    [.947,.206,0x81222b],[.972,.268,gold],[.977,.287,peacock],[1,.419,cream],
+    [1,.442,lac],[1,.475,dark],[1.035,.48,gold],[1.035,.516,cream],
+    [.997,.532,honey],[.902,.522,0x763331],[.895,.47,teak],[.813,.22,0x643237],
     [.744,.045,dark],[0,.038,dark]
   ]
   function sidePoint(side,z,f,y,offset=0,light=1) {
     const t=z/length
     return [side*(f*width(t)+offset),y+rise(t),z,light]
   }
-  // Pools of sunlight across the strakes, with the brightest edge at the prow.
-  const sun=(z,side)=>.76-.13*side+.2*sin(z*2.6+.5)+.11*cos(z*5.1)+.32*ease(z,1.7,3.55)
   for(const side of [-1,1]){
     for(let i=0;i<52;i++){
       const a=length*(i/26-1), b=length*((i+1)/26-1)
       const point=(z,j)=>{
         const [f,y]=section[j]
-        const light=sun(z,side)+(j>=11&&j<=13?.33:j<5?-.08:0)+.08*cos(z*14+j)
+        const light=(j>=11 && j<=13?1.13:j<5?.66:.92)-.1*side+.082*sin(z*5.1+j*.12)+.043*cos(z*14+j)
         return sidePoint(side,z,f,y,0,light)
       }
       for(let j=0;j<section.length-1;j++){
-        const [,,low,high]=section[j]
-        face(high?[low,low,high,high]:low,point(a,j),point(b,j),point(b,j+1),point(a,j+1))
-      }
-      if(sin(a*8)+cos(a*13)>.08){
-        face(0xfff3c3,sidePoint(side,a,1,.536),sidePoint(side,b,1,.536),
-          sidePoint(side,mix(a,b,.63),.945,.531))
+        face(section[j][2],point(a,j),point(b,j),point(b,j+1),point(a,j+1))
       }
     }
-    // Splayed lotus petals on the indigo band. Let the gilt run out into
-    // a pair of long leaves instead of repeating the stamp up the stem.
-    const frieze=(z,h)=>sidePoint(side,z,.977+.023*h,.287+.132*h,.009,.22+sun(z,side)*.76)
-    for(let i=-5;i<=5;i++){
-      const z=i*.48
+    // Tiny paired leaves and bright centres follow the changing flare of the bow.
+    function frieze(z,h) { return sidePoint(side,z,.977+.023*h,.287+.132*h,.009) }
+    for(let i=-10;i<=10;i++){
+      const z=i*.28
       for(const d of [-1,1]){
-        const petal=(x,h)=>frieze(z+d*x,h)
-        face([gold,cream,0xba562e],petal(.016,.21),petal(.129,.84),petal(.083,.29))
-        face([0x7ecca5,0xffecac,0x438b79],petal(.09,.17),petal(.235,.62),petal(.156,.17))
+        face([cream,honey,cream],frieze(z+d*.02,.41),frieze(z+d*.118,.84),frieze(z+d*.071,.17))
       }
-      face([honey,cream,gold,lac],frieze(z-.047,.53),frieze(z,.97),frieze(z+.047,.53),frieze(z,.07))
-    }
-    for(const s of [-1,1]){
-      for(let i=0;i<9;i++){
-        const leaf=(j,d)=>{
-          const t=j/9
-          return frieze(s*(2.67+.76*t),.38+.43*t+.41*d*sin(PI*t))
-        }
-        face([honey,gold,cream,cream],leaf(i,-1),leaf(i+1,-1),leaf(i+1,0),leaf(i,0))
-        face([lac,honey,gold,gold],leaf(i,0),leaf(i+1,0),leaf(i+1,1),leaf(i,1))
-      }
+      face(gold,frieze(z-.026,.49),frieze(z,.86),frieze(z+.026,.49),frieze(z,.13))
     }
     for(let i=0;i<61;i++){
-      const z=2.94*sin(43.25*i), h=.054+.095*(.5+.5*cos(i*8)), span=.14+.079*sin(i*37)
-      const stroke=(z,h)=>sidePoint(side,z,.84+.64*(h-.036),h,.009,sun(z,side))
-      face(i%3?i%2?honey:0x78372a:0xde7934,stroke(z-span,h),stroke(z+span,h+.009),stroke(z+.041,h-.011))
+      const z=2.93*sin(43.25*i), h=.052+.104*(.5+.5*cos(i*8))
+      const stroke=(z,h)=>sidePoint(side,z,.84+.64*(h-.036),h,.01)
+      face(i%3?honey:0x8c342b,stroke(z-.115,h),stroke(z+.095,h+.009),stroke(z+.041,h-.004))
     }
     for(const z of [-2.15,-1.38,-.62,.17,1.06,1.89,2.42]){
       const w=width(z/length)
@@ -152,8 +133,7 @@ function ferryHull(){
   // Shadow at the edge of each sole board and split strokes in the grain.
   for(let i=-4;i<=4;i++){
     const z=2.44-.078*i*i, x=i*.145
-    const grain=[0x995238,0xaa6039,0xbe7140][(i+4)%3]
-    plank(x,.118,0,.141,.053,z*2,[i<-2?dark:grain,i<-2?dark:grain,grain,i>2?dark:grain])
+    plank(x,.118,0,.141,.053,z*2,[0x995238,0xaa6039,0xbe7140][(i+4)%3])
     for(let k=0;k<13;k++){
       const a=x+.064*cos(k*42+i), b=(z-.23)*sin(k*13.07+i*4)
       face(k%3?0x874535:0xd98a4a,[a,.12,b-.22],[a+.01,.12,b+.04],[a-.004,.12,b+.17])
@@ -166,7 +146,7 @@ function ferryHull(){
       plank(0,.386,z+.092*s,w,.066,.177,[honey,0xd38242,teak,0xcd713b])
       for(const x of [-1,1]) rod([x*.642,.386,z+s*.115],[x*.642,.39,z+s*.115],.018,dark)
     }
-    plank(0,.388,z,.91,.008,.315,[0xe34a25,0x952238,0xc62c27,0xff742c])
+    plank(0,.388,z,.91,.008,.315,lac)
     for(const s of [-1,1])for(const x of [.375,.394,.43])plank(s*x,.391,z,.011,.006,.316,cream)
   }
   // Raised end-decks. The carved prow curls back into a little landing
@@ -174,8 +154,8 @@ function ferryHull(){
   for(const s of [-1,1]){
     for(let k=0;k<11;k++){
       const a=s*(2.52+.091*k),b=a+.088*s
-      const deck=(z,d)=>sidePoint(d,z,.908,.48,0,.86+.16*sin(k*4)-.14*d)
-      face([honey,0xc87537,0x713334,teak],deck(a,-1),deck(a,1),deck(b,1),deck(b,-1))
+      const deck=(z,d)=>sidePoint(d,z,.908,.48)
+      face([honey,0xc87537,teak,0xc27c44],deck(a,-1),deck(a,1),deck(b,1),deck(b,-1))
     }
     const h=.532+rise(s)
     rod([0,h-.82,s*3.47],[0,h+.048,s*3.57],.073,lac,.099)
@@ -190,32 +170,6 @@ function ferryHull(){
       rod([x,y+.025,z],[x,y+.057,z],.048,i%4===0?0xff8562:cream,.023)
     }
   }
-  // A sun-faded silk offering across the foredeck. Trace the gunwale before
-  // dropping either end so the folds clear the flared sides of the boat.
-  const folds=[
-    // half beam, overhang, height, light, dye
-    [0,0,.548,.82,0xe75621],[.72,0,.568,1.08,0xff9625],[1,.012,.562,1.3,0xffb936],
-    [1,.061,.522,.97,0xfb8921],[1,.082,.366,.69,0xe3441a],[1,.093,.236,.86,0xc7292f],
-    [1,.092,.21,1,gold],[1,.09,.18,.72,lac],[1,.091,.146,.91,0xe94225]
-  ]
-  for(const side of [-1,1]){
-    function silk(i,j){
-      const [beam,overhang,h,light]=folds[j], u=i/16
-      const wave=sin(17*u+.25*side*beam)+.38*sin(31*u+.6*j)
-      const fall=ease(j,2,8), z=2.205+.52*u+.042*(1-beam*beam)-fall*.062
-      return sidePoint(side,z,beam,h+.019*wave-.042*fall*(u+.45*side),
-        overhang+.027*fall*wave,light*(1+.31*cos(17*u+.25*side*beam)+.11*sin(32*u)-.13*side*beam))
-    }
-    for(let i=0;i<16;i++)for(let j=0;j<folds.length-1;j++){
-      const [a,b,c,d]=[silk(i,j),silk(i+1,j),silk(i+1,j+1),silk(i,j+1)]
-      const top=folds[j][4], bottom=folds[j+1][4]
-      if(j===5||i===1||i===14)face([cream,gold,honey,cream],a,b,c,d)
-      else if(j===4 && i%2){
-        face([cream,honey,gold],a,c,d)
-        face([top,top,bottom],a,b,c)
-      }else face([top,top,bottom,bottom],a,b,c,d)
-    }
-  }
   // A few nested turns of coir laid on the stern.
   let last
   for(let i=0;i<=54;i++){
@@ -227,16 +181,22 @@ function ferryHull(){
   return mesh('Tara · teak, lacquer and marigolds')
 }
 
-function paddle(){
+function paddle(broken=false,bladeOnly=false){
   const {rod,face,mesh}=paint()
   // An angled grip lets Tara reach over the rail. The bend carries the
   // blade outboard while her upper hand stays across her shoulder.
-  rod([-.194,.33,-.05],[0,0,0],.032,teak,.036)
-  rod([-.247,.302,-.05],[-.14,.362,-.05],.031,honey)
-  rod([0,0,0],[1.16,-.525,0],.036,honey,.042)
-  for(let i=0;i<9;i++){
-    const p=j=>[.9+.03*j,-.405-.0137*j,0]
-    rod(p(i),p(i+1),.047,i%4===0?gold:lac)
+  if(!bladeOnly){
+    rod([-.194,.33,-.05],[0,0,0],.032,teak,.036)
+    rod([-.247,.302,-.05],[-.14,.362,-.05],.031,honey)
+    rod([0,0,0],[1.16,-.525,0],.036,honey,.042)
+    for(let i=0;i<9;i++){
+      const p=j=>[.9+.03*j,-.405-.0137*j,0]
+      rod(p(i),p(i+1),.047,i%4===0?gold:lac)
+    }
+    if(broken){
+      for(let i=0;i<4;i++)rod([1.14,-.51,.012*i],[1.18+.055*(i%3),-.555-.012*i,.012*i],.014,cream,.001)
+      return mesh('Tara · the sapling stake')
+    }
   }
   rod([1.14,-.51,0],[1.54,-1.02,0],.042,teak,.041)
   const edge=[[1.29,-.69,.04],[1.43,-.88,.105],[1.69,-1.21,.144],[1.81,-1.36,.102],[1.85,-1.4,.03]]
@@ -246,7 +206,7 @@ function paddle(){
       face([honey,teak,0x6d3028,gold],[x+s*.034,a,0],[x,a,r*d],[y,b,q*d],[y+s*.034,b,0])
     }
   }
-  return mesh('Tara · steering oar')
+  return mesh(bladeOnly?'Tara · broken blade':'Tara · steering oar')
 }
 
 // At the waterline, irregular curls of foam run aft and dissolve. Keep this
@@ -293,30 +253,13 @@ function wake(scene){
   }
 }
 
-// Sun bleaches the open ends of the planks. Split the grain into long
-// tapered strokes and set the fastenings down in a dark socket.
-function board({plank,face},x,y,z,w,h,d,peg,i){
-  const tone=[0xb76435,0xd28e49,0xc2793c,0xb87140][i%4]
-  plank(x,y,z,w,h,d,[honey,tone,0x773831,tone])
-  const top=(u,v)=>[x+u,y+.003,z+v]
-  for(let j=0;j<3;j++){
-    const a=w*(.23*sin(i*7+j*19)), b=w*(.19+.065*cos(i*43+j*16))
-    const v=.075*(j-1)+.019*sin(i*39+j*53)
-    face(j===0?0xffc274:j===1?0xb06036:0x8c4631,top(a-b,v),top(a+b,v+.011),top(a,v+.018))
-  }
-  for(const s of [-1,1]){
-    const u=s*peg
-    const nail=(a,b)=>[x+u+a,y+.005,z+b]
-    face([dark,shade,dark,honey],nail(-.027,0),nail(0,-.023),nail(.027,0),nail(0,.026))
-  }
-}
-
 function crossing(scene){
-  const wood=paint(), {rod,mesh}=wood
+  const {rod,plank,mesh}=paint()
   const span=31.2
   for(let i=0;i<120;i++){
     const z=span*(i/120-.5)+.15, y=1.148+.034*cos(z*.73)
-    board(wood,.018*sin(i*43),y,z,1.38+.081*sin(i*4.82),.098,.248,.51,i)
+    plank(.018*sin(i*43),y,z,1.38+.081*sin(i*4.82),.098,.248,[0xad6539,0xd28e49,0xc2793c,0xc8884c][i%4])
+    for(const s of [-1,1])plank(s*.51,y+.002,z,.031,.012,.036,dark)
   }
   for(let i=-5;i<=5;i++)for(const s of [-1,1]){
     const z=i*3
@@ -344,13 +287,14 @@ function crossing(scene){
 }
 
 function landings(scene,sites){
-  const wood=paint(), {rod,mesh}=wood
+  const {rod,plank,mesh}=paint()
   // The short first run ends alongside this jetty. The last run noses
   // between a pair of mooring posts at Balu's landing, further downstream.
-  const x=sites.landing.x-10.45, z=sites.landing.z-5.26
+  const x=sites.jetty.x, z=sites.jetty.z+.56
   for(let i=0;i<13;i++){
     const y=1.637-.034*Math.max(0,i-4)
-    board(wood,x,y,z-i*.259,3.49+.06*sin(i*42),.164,.252,1.44,i)
+    plank(x,y,z-i*.259,3.49+.06*sin(i*42),.164,.252,[0xc27a44,0xb66339,0xd68c4b][i%3])
+    for(const s of [-1,1])plank(x+1.44*s,y+.002,z-i*.259,.031,.012,.037,dark)
   }
   function post(x,z,h){
     rod([x,-.5,z],[x,h,z],.134,teak,.104)
@@ -362,6 +306,12 @@ function landings(scene,sites){
     post(x+1.62*s,z,2.09)
     post(x+1.62*s,z-2.79,1.78)
     post(sites.ferry.x+4+2.18*s,sites.ferry.z-13.53,1.77)
+  }
+  // High landing between the downstream posts, above the diverted crest.
+  for(let i=0;i<12;i++){
+    const x=sites.ferry.x+4,z=sites.ferry.z-14.35-i*.245
+    plank(x,1.55,z,4.4,.16,.238,[honey,teak,0xc27a44][i%3])
+    for(const side of [-1,1])plank(x+side*1.98,1.635,z,.04,.01,.04,dark)
   }
   const dock=mesh('Village · the two landings')
   scene.add(dock)
@@ -377,6 +327,10 @@ function fence(scene,x,z,name){
   plank(0,.09,-.06,4.52,.13,.075,teak)
   plank(-.45,.347,.06,3.21,.079,.078,honey)
   for(const a of [-1.62,1.01])rod([a,-.01,-.12],[a,.43,-.12],.068,lac)
+  for(const a of [-1.64,0,1.58]){
+    plank(a,.52,0,.32,.22,.37,lac)
+    plank(a,.64,0,.1,.03,.38,cream)
+  }
   const rails=mesh(name)
   rails.position.set(x,0,z)
   scene.add(rails)
@@ -388,12 +342,8 @@ function fence(scene,x,z,name){
 function laundry(scene,site,height){
   const {face,rod,mesh}=paint()
   const lines=[[-.28,5.04,4.5],[1.35,-5.96,4.08]]
-  // Light through the thin body of the cloth, denser dye at the doubled hem.
-  const cloths=[
-    [0xff7650,0xe32e21,0x92243d],[0xffde74,0xff961e,0xbc3821],[0xf06062,0xc42954,0x6b1d46],
-    [0x53d4b5,0x088789,0x11435b],[0xff9957,0xf44727,0xa62238]
-  ]
-  const hems=[0xffca47,0x963443,0xffbf31,0xffe688,0xffca47]
+  const cloths=[0xf1393c,0xff9e16,0xb21859,0x0a9291,0xf34136]
+  const hems=[0xffca47,0x883446,0xffbf31,0xffe688,0xffca47]
   for(const [cx,z,h] of lines){
     function cord(x){return [cx+x,h-.37*(1-(x/5.23)**2),z]}
     for(const s of [-1,1]){
@@ -408,23 +358,16 @@ function laundry(scene,site,height){
       const dye=(k+(z>0?0:3))%5, w=[1.81,1.47,1.08,1.74,1.75][k]
       const x=(k-2)*2.03, length=[1.92,1.42,2.04,1.56,1.86][dye]
       const hem=[0,.045,.074,.81,.829,.859,.934,.946,.975,1]
-      const [sun,body,deep]=cloths[dye], thread=hems[dye]
       function fabric(i,j){
         const u=i/24,v=hem[j], p=cord(x+w*(u-.5))
         const phase=turn*u*3+k, ripple=.5*sin(phase)+.35*sin(phase*2.02)+.13*sin(phase*3)
-        const light=.93+.4*cos(phase)+.15*cos(phase*2)+.12*cos(u*31+v*4)+.26*(1-u)-.19*v
+        const light=(.85+.29*cos(phase)+.12*cos(phase*2)+.05*cos(u*63))*(1-.26*v)
         return [p[0]+.042*sin(9*u)*v,p[1]-length*v+.028*v*sin(phase),p[2]+.078*ripple+.135*v,light,v]
       }
       for(let i=0;i<24;i++)for(let j=0;j<hem.length-1;j++){
-        const a=fabric(i,j), b=fabric(i+1,j), c=fabric(i+1,j+1), d=fabric(i,j+1)
-        if(j===1||j===3||j===6||i===0||i===23)face(thread,a,b,c,d)
-        else if(j===5){
-          // Paired triangles form a woven temple border.
-          if(i%2)face([cream,thread,gold],a,c,d)
-          else face([thread,cream,gold],b,d,c)
-          face(deep,a,b,i%2?c:d)
-        }else if(j===2)face([sun,sun,body,body],a,b,c,d)
-        else face(j===0?body:j===8?sun:deep,a,b,c,d)
+        const border=j===1||j===3||j===6||i===0||i===23
+        const c=border?hems[dye]:j===5&&i%3===1?cream:cloths[dye]
+        face(c,fabric(i,j),fabric(i+1,j),fabric(i+1,j+1),fabric(i,j+1))
       }
       for(const s of [-1,1]){
         const [px,y]=cord(x+w*.43*s)
@@ -494,14 +437,16 @@ function riverRoute(s){
   const at=(p,x=0,z=0)=>new T.Vector3(p.x+x,0,p.z+z)
   const channel=(...points)=>new T.CatmullRomCurve3(points)
   const jetty=at(s.ferry,4,-10.65)
-  const pickUp=at(s.landing,1.55,-4.82)
-  const firstStop=at(s.landing,-10.45,-3.2)
+  const pickUp=at(s.landing,ferryLanding.x,ferryLanding.z)
+  const firstStop=at(s.jetty,0,2.62)
   const arch=new T.Vector3(west(786.5),0,north(702))
   const sunny=channel(at(s.ferry),at(s.ferry,1.6,7.5),at(s.ferry,-1.3,10.3),
     at(s.ferry,-4.85,6.3),at(s.ferry,-4.65,-7.1),at(s.ferry,-.45,-9.6),
     at(s.ferry,4.25,-6.7),at(s.ferry,4.28,-1.85))
   sunny.closed=true
   const approach=channel(at(s.landing,-6.8,1.7),at(s.landing,1.15,.44),at(s.landing,4.17,-2.87),at(s.landing,3.45,-4.49),pickUp)
+  const detour=channel(at(s.landing,-6.8,1.7),at(s.landing,-5.9,.4),at(s.landing,-5.8,-3.3))
+  const upstream=channel(at(s.ferry),at(s.ferry,-12,-1),at(s.landing,9,2),at(s.landing,-6.8,1.7))
   const rescue=channel(pickUp,at(s.landing,-4,-5.09),firstStop)
   const collect=channel(firstStop,at(s.ferry,13,-.025),at(arch,6,1.55),arch,at(arch,-6,-1.55),
     at(s.launch,1,5),at(s.launch,-3,.38),at(s.launch))
@@ -509,6 +454,7 @@ function riverRoute(s){
   const launch=channel(at(s.launch),at(s.launch,8.5,1.1),at(arch,-6,-1.55),arch,at(arch,6,1.55),waiting)
   const escape=channel(waiting,at(s.ferry,4,-1.28),at(s.ferry,4.84,-7.8),jetty)
   const dir=new T.Vector3()
+  let approachProgress=1
   return (f,t,root)=>{
     const {step,time}=f
     function steer(path,u,speed){
@@ -521,21 +467,40 @@ function riverRoute(s){
       const u=ease(t,from,to)
       return steer(path,u,Math.sqrt(4*u*(1-u)))
     }
-    if(step<15)return steer(sunny,(time%32)/32,.49)
-    if(step<17){
+    if(step<15 || step===26 && !f.salvaged && !f.cinematic)return steer(sunny,(time%32)/32,.49)
+    if(step===16)return steer(upstream,f.rescueProgress || 0,f.ferrySpeed || 0)
+    if(step<16){
       root.position.copy(s.ferry)
       root.rotation.y=1.84
       return .05
     }
-    if(step===17)return run(approach,0,3.25)
-    if(step===18){
-      if(t<4.5)return run(rescue,.54,3.97)
-      return run(collect,4.5,18.3)
+    if(step===17 && f.cinematic?.probe>0){
+      const u=Math.sin(Math.PI*f.cinematic.probe/2.8)**2
+      return steer(detour,u,Math.sqrt(4*u*(1-u)))
     }
-    if(step===19)return steer(collect,1,0)
+    if(step===17){
+      if(f.cinematic || t<3.25 && !f.jettyProgress)return run(approach,0,3.25)
+      const u=.65*(f.jettyProgress||0)
+      return steer(rescue,u,Math.sqrt(u))
+    }
+    if(step===18){
+      if(t<4.5){
+        const u=ease(t,0,2.32)
+        return steer(rescue,mix(.65,1,u),.75*(1-u))
+      }
+      // Wait outside the flooded lane for Pip to signal the children’s roof.
+      const u=ease(t,5.55,18.3)
+      approachProgress=.68*u+.32*(f.rescueProgress || 0)
+      return steer(collect,approachProgress,Math.max(Math.sqrt(4*u*(1-u)),f.ferrySpeed || 0))
+    }
+    if(step===19){
+      const u=ease(t,0,5)
+      return steer(collect,mix(approachProgress,1,u),(1-approachProgress)*Math.sqrt(4*u*(1-u)))
+    }
     if(step===20)return run(launch,.67,10.4)
     if(step===21 || step===22 && t<6)return steer(launch,1,.23)
     if(step===22)return run(escape,6,9.96)
+    if(f.cinematic?.id==='crossing')return run(escape,0,5.35)
     steer(escape,1,0)
     if(step>=24)root.position.z-=2.48*(step===24?ease(t,0,8):1)
     return 0
@@ -547,7 +512,15 @@ export function makeBoat({scene,sites,gardens}){
   root.name='Tara’s ferry'
   root.rotation.order='YXZ'
   const hull=ferryHull(), oar=paddle()
-  root.add(hull,oar)
+  const handle=paddle(true), blade=paddle(false,true)
+  handle.name='Tara · broken handle'
+  root.add(hull,oar,handle,blade)
+  // The striped shaft, planted beside the young trunk after the flood.
+  const prop=paddle(true)
+  prop.name='Tara · the sapling stake'
+  prop.rotation.z=-.89
+  prop.position.copy(sites.sapling).add(new T.Vector3(.025,-.13,.022))
+  scene.add(prop)
   scene.add(root)
   function marker(name,x,y,z){
     const p=new T.Object3D()
@@ -572,7 +545,7 @@ export function makeBoat({scene,sites,gardens}){
     const speed=steer(f,t,root)
     const p=root.position, level=water(p.x,p.z)
     const ground=gardens.height(p.x,p.z)
-    const beached=step>=24 && ground+.22>level
+    const beached=step>=24 && (step!==26 || f.salvaged || f.cinematic) && ground+.22>level
     const amplitude=beached?0:.023+.025*(f.storm||0)
     p.y=beached?ground+.22:level+amplitude*sin(2.2*time)
     root.rotation.x=amplitude*.39*cos(time*2.2)
@@ -580,7 +553,32 @@ export function makeBoat({scene,sites,gardens}){
     const phase=time*3.1, beat=sin(phase)
     oar.position.set(-.16+.027*beat,1.1-.04*beat,-1.53+.151*beat)
     oar.rotation.set(-.11*beat,-.27*beat,.096+.16*cos(phase),'YXZ')
-    oar.visible=!beached
+    prop.visible=!!f.salvaged && (step>24 || step===24 && (f.activity || f.cinematic?.id==='fall' && t>=9.75))
+    if(prop.visible){
+      const u=step===24 && !f.activity?ease(t,10.15,12.15):1
+      // The shaft spans the gap between the children and Mullai before she sets it upright.
+      const soil=gardens.height(sites.sapling.x,sites.sapling.z)
+      prop.rotation.set(0,mix(-1.45,0,u),mix(.46,-1.06,u),'YXZ')
+      prop.position.set(sites.sapling.x+mix(-.4,.025,u),soil+mix(.76,1.21,u),sites.sapling.z+mix(.09,.022,u))
+    }
+    prop.material=oar.material
+    if(f.cinematic?.id==='brace' || step===21 && ['loosen','signal'].includes(f.bank) || step===22 && f.salvaged && t<8){
+      const u=f.cinematic?.id==='brace'?ease(t,0,1.5):1
+      oar.rotation.set(0,0,-.36*u)
+      oar.position.set(-.16,1.1,-1.53)
+    }
+    if(f.cinematic?.id==='bank' && t<3)oar.rotation.z-=.22*ease(t,.2,2.4)
+    const lost=f.salvaged && (step>22 || step===22 && t>=8)
+    oar.visible=!beached && !lost
+    handle.visible=blade.visible=lost && step===22
+    if(handle.visible){
+      const u=ease(t,8,10.6)
+      handle.material=blade.material=oar.material
+      handle.position.set(-.16,1.1,-1.53)
+      handle.rotation.z=-.36+.53*ease(t,8,8.6)
+      blade.position.set(-.16+2*u,1.1-.18*ease(t,8,8.6),-1.53-4*u)
+      blade.rotation.set(0,u*.92,-.36+.5*u)
+    }
     root.updateMatrixWorld(true)
     disturb(root,level,time,speed,beached)
     weather(f)

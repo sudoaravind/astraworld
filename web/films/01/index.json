@@ -1,0 +1,56 @@
+[
+  {
+    "sequence": "[\"\",[\"Gardener\",\"There was a little voice here a moment ago.\"],[\"Gardener\",\"I can hardly hear you over the rain.\"]]",
+    "starts": [
+      0,
+      3.716666666666667
+    ],
+    "file": "f182c6d3f5078e33.mp4",
+    "duration": 6.983333333333333
+  },
+  {
+    "sequence": "[\"\",[\"Gardener\",\"There you are. Oh, that wing…\"]]",
+    "starts": [
+      0
+    ],
+    "file": "6afe63724be63080.mp4",
+    "duration": 2.8
+  },
+  {
+    "sequence": "[\"\",[\"Gardener\",\"Easy, little one. I’ve bound the wing. Can you open your eyes?\"],[\"Gardener\",\"I’m the gardener. That’s how I know which flowers you like.\"],[\"Gardener\",\"Try a drop. I saved it from the very last trumpet flower.\"]]",
+    "starts": [
+      0,
+      4.95,
+      9.7
+    ],
+    "file": "aaa0a1b33b1b116a.mp4",
+    "duration": 14.333333333333334
+  },
+  {
+    "sequence": "[\"\",[\"Gardener\",\"Pip. That’s the sound you make with your mouth full.\"],[\"Gardener\",\"I whistle while I weed. Two notes from me. Can you sing the third?\"]]",
+    "starts": [
+      0,
+      4.283333333333333
+    ],
+    "file": "f5ac1dfc303cdd9f.mp4",
+    "duration": 9.483333333333333
+  },
+  {
+    "sequence": "[\"\",[\"Gardener\",\"There it is! Now I’ll know you anywhere.\"]]",
+    "starts": [
+      0
+    ],
+    "file": "c269a127b652a24f.mp4",
+    "duration": 3.5166666666666666
+  },
+  {
+    "sequence": "[\"\",[\"Gardener\",\"Three weeks. You’ve worn a hole in my best scarf.\"],[\"Gardener\",\"Let me see that wing. All the way up… there!\"],[\"Gardener\",\"Go on, Pip. The window stays open.\"]]",
+    "starts": [
+      0,
+      4.116666666666666,
+      7.9
+    ],
+    "file": "589edb1428a7da94.mp4",
+    "duration": 11.05
+  }
+]

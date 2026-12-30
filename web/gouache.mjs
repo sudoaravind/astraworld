@@ -6,11 +6,11 @@ import {wingTrails} from './wing-trails.mjs'
 // The landscape and sky already output display colours. Three normally
 // converts the characters' linear pigments only when drawing to the canvas.
 // Keep that conversion when the finished view goes through the paint pass.
-function displayPigments(scene,marks){
-  const prepared=new Set()
+function displayPigments(scene,marks,prepared,interior=false){
   scene.traverse(node=>{
     const material=node.material
-    if(!material?.isMeshBasicMaterial || prepared.has(material))return
+    if(!material || prepared.has(material))return
+    if(!material.isMeshBasicMaterial && !(interior && material.fragmentShader?.includes('#include <colorspace_fragment>')))return
     prepared.add(material)
     const compile=material.onBeforeCompile, key=material.customProgramCacheKey()
     const plumage=!!material.userData.pigment
@@ -64,6 +64,7 @@ varying vec3 look;
 uniform sampler2D picture, depth, marks;
 uniform vec2 clip;
 uniform float scale, strength;
+uniform bool contact;
 uniform vec4 walker;
 ${valleyView}
 
@@ -117,9 +118,36 @@ vec3 gatherPaint(vec3 base,vec3 c,float limit){
   return diff*(1.-smoothstep(.016,limit,dot(diff,diff)));
 }
 
+// Short-range ambient occlusion for the story camera. Measure the actual
+// angle above the surface so an inclined branch won't shade itself. Ignore
+// depth breaks at silhouettes and keep distant foliage out of the sample.
+float contactShade(float z){
+  vec3 at=look*z;
+  vec3 dx=dFdx(at),dy=dFdy(at);
+  vec3 right=dFdx(look),up=dFdy(look);
+  vec3 n=normalize(cross(dx,dy));
+  float pixel=length(up)*z;
+  float stable=1.-smoothstep(4.,10.,max(length(dx),length(dy))/pixel);
+  float span=min(.09,28.*pixel);
+  float shade=0.;
+  vec2 axis=vec2(.96,.28);
+  for(int i=0;i<12;i++){
+    vec2 offset=round(axis*(2.+float(i)*1.15)*scale);
+    vec2 uv=st+offset/vec2(textureSize(depth,0));
+    float d=textureLod(depth,uv,0.).r;
+    float depthZ=clip.x*clip.y/(clip.x+(1.-d)*(clip.y-clip.x));
+    vec3 delta=(look+offset.x*right+offset.y*up)*depthZ-at;
+    float r=max(.00001,length(delta));
+    shade+=max(0.,dot(n,delta)/r-.09)*(1.-smoothstep(span*.4,span,r));
+    axis=mat2(-.73737,.67549,-.67549,-.73737)*axis;
+  }
+  return stable*min(.4,.09*shade)*(1.-smoothstep(3.,8.,z));
+}
+
 void main(){
   float d=texture2D(depth,st).r;
   float z=clip.x*clip.y/(clip.x+(1.-d)*(clip.y-clip.x));
+  float shade=contact?contactShade(z):0.;
   bool clear=d>=1.;
   // The panorama already has painted strokes at the scale of the peaks.
   if(clear && valleyRay(look,cameraPosition.y).y>=0.){
@@ -183,39 +211,45 @@ void main(){
   paint+=strength*(.061*skyLight*(1.-paint)+.106*honey*lip*boundary);
   paint+=weight*vec3(-.018,.002,.031)*(1.-light);
   paint+=strength*(paint-vec3(value(paint)))*.073;
+  paint*=1.-shade*vec3(1.,.88,.69);
   gl_FragColor=vec4(paint,1.);
 }`
 
 export function makeGouache(renderer,scene,samples,player){
   const marks=brushSheet()
   const trails=wingTrails(scene,player,marks)
-  displayPigments(scene,marks)
+  const prepared=new WeakSet()
+  displayPigments(scene,marks,prepared)
   const paper=new T.WebGLRenderTarget(1,1,{
     depthTexture:new T.DepthTexture(1,1),samples,
     generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,
   })
   const uniforms={
     picture:{value:paper.texture},depth:{value:paper.depthTexture},marks:{value:marks},
-    walker:{value:new Float32Array(4)},
+    walker:{value:new Float32Array(4)},contact:{value:false},
     clip:{value:new T.Vector2()},scale:{value:1},strength:{value:1},
   }
   const layer=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     uniforms,vertexShader,fragmentShader,depthTest:false,depthWrite:false,toneMapped:false
   }))
   layer.frustumCulled=false
-  function draw(view,flight){
-    trails(flight)
+  function draw(view,flight,world=scene){
+    // Story interiors are mounted after the valley. The same bird, brush
+    // atlas and multisampled canvas cross the threshold with the camera.
+    if(world===scene)trails(flight)
+    else displayPigments(world,marks,prepared,true)
     const {width,height}=renderer.domElement
     paper.setSize(width,height)
     uniforms.clip.value.set(view.near,view.far)
+    uniforms.contact.value=!!flight.contact
     uniforms.scale.value=Math.max(1,Math.min(width/1250,height/740))
     if(flight.walking){
       const {x,y,z}=flight.game
       uniforms.walker.value.set([x,y,z,1])
     }
-    uniforms.strength.value=flight.aerial ? .38 : flight.editing ? .65 : 1
+    uniforms.strength.value=flight.aerial ? .38 : flight.editing ? .65 : flight.interior ? .79 : 1
     renderer.setRenderTarget(paper)
-    renderer.render(scene,view)
+    renderer.render(world,view)
     renderer.setRenderTarget(null)
     renderer.render(layer,view)
   }

@@ -1,0 +1,65 @@
+[
+  {
+    "sequence": "[\"\",[\"Gardener\",\"They’ve found the drop of nectar on your beak.\"],[\"Gardener\",\"How many can we get on the basket before you sneeze?\"]]",
+    "starts": [
+      0,
+      3.9166666666666665
+    ],
+    "file": "ade0b2e778f77a5e.mp4",
+    "duration": 8.216666666666667
+  },
+  {
+    "sequence": "[\"\",[\"Gardener\",\"Seven! One on the tip of your tail. That counts.\"],[\"Gardener\",\"Through all three garlands, Pip! Beat the swallows to my hat on the bank.\"]]",
+    "starts": [
+      0,
+      4.033333333333333
+    ],
+    "file": "6ddf0baaee866201.mp4",
+    "duration": 9.683333333333334
+  },
+  {
+    "sequence": "[\"\",[\"Gardener\",\"Pip by a beak! I owe you a flower.\"],[\"Gardener\",\"See them climbing? They want to try the high course.\"]]",
+    "starts": [
+      0,
+      3.15
+    ],
+    "file": "bdf34cfe7de09624.mp4",
+    "duration": 7.45
+  },
+  {
+    "sequence": "[\"\",[\"Gardener\",\"Off they go! You never could keep still.\"],[\"Gardener\",\"Through all three garlands, Pip! Beat the swallows to my hat on the bank.\"]]",
+    "starts": [
+      0,
+      3.5166666666666666
+    ],
+    "file": "70759da3e9c72fc7.mp4",
+    "duration": 9.166666666666666
+  },
+  {
+    "sequence": "[\"\",[\"Gardener\",\"The little fork-tail got here first. He’s showing off now.\"],[\"Gardener\",\"Once more? I promise to watch with both eyes this time.\"]]",
+    "starts": [
+      0,
+      4.683333333333334
+    ],
+    "file": "311c34b790519395.mp4",
+    "duration": 9.183333333333334
+  },
+  {
+    "sequence": "[\"high\",[\"Gardener\",\"Pip by a beak! I owe you a flower.\"],[\"Gardener\",\"Five garlands! You’ve flown the petals off my best marigolds.\"]]",
+    "starts": [
+      0,
+      3.15
+    ],
+    "file": "5741ea63a2ad2799.mp4",
+    "duration": 8.033333333333333
+  },
+  {
+    "sequence": "[\"high\",[\"Gardener\",\"The little fork-tail got here first. He’s showing off now.\"],[\"Gardener\",\"Once more? I promise to watch with both eyes this time.\"]]",
+    "starts": [
+      0,
+      4.683333333333334
+    ],
+    "file": "773d86f92d0387e8.mp4",
+    "duration": 9.183333333333334
+  }
+]

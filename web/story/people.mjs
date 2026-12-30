@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.js'
-import { makeHuman } from './human.mjs'
+import { makeCast } from './cast.mjs'
 
 const clamp = t => Math.max(0, Math.min(1,t))
 const offset = (p,x,z,floor) => ({x:p.x+x,z:p.z+z,floor})
@@ -65,20 +65,9 @@ function contacts(scene,count,height) {
   }
 }
 
-export function makePeople({scene,gardens,sites:s,camera}) {
+export function makePeople({scene,gardens,sites:s,camera,models,search}) {
   const {height} = gardens
-  const actors={}, cast={}
-  function hire(name,model=name,size=1) {
-    const {root,pose}=makeHuman(model)
-    root.name=name
-    root.scale.multiplyScalar(size)
-    scene.add(root)
-    actors[name]=root
-    cast[name]={root,pose,phase:Object.keys(cast).length*1.73,size}
-  }
-  for(const name of ['Mullai','Dev','Ravi','Leela','Uma','Tara','Balu','Asha','Kayal','Ilango']) hire(name)
-  hire('Worker1','Asha',.94)
-  hire('Worker2','Leela',1.04)
+  const {actors,cast,ready,failures}=makeCast({scene,models,search})
   const shade=contacts(scene,Object.keys(cast).length,height)
 
   const tree=offset(s.nest,-2.1,-.3)
@@ -137,24 +126,30 @@ export function makePeople({scene,gardens,sites:s,camera}) {
   const porch=[indigo(-1.91,2.2,1.634),indigo(-.87,2.12,1.634)]
   const loom=indigo(2.94,1.44,1.638)
   const shore=offset(s.ferry,4,-14.2)
-  const firstJetty=offset(s.landing,-10.45,-5.82,1.64)
+  const firstJetty=offset(s.jetty,0,0,1.64)
   const lane=indigo(-1.4,3.83)
   const play=route(offset(lane,2.22,-.04),offset(lane,-1.4,-.65))
   const passengers=['Tara','Balu','Asha','Kayal','Ilango']
   const seats=Array.from({length:5},()=>new T.Vector3())
-  const bow=new T.Vector3(), gaze=new T.Vector3()
-  let lastStep, lastAge
+  const bow=new T.Vector3()
+  let lastStep, lastAge, wasMemory
 
   function update(f) {
     const {step,time,age,game,boat,cinematic,callAge}=f
     const t=cinematic && cinematic.id!=='memory' ? cinematic.t : age
-    const cut=lastStep!==step || Math.abs(age-lastAge)>.5
+    const memory=cinematic?.id==='memory'
+    const cut=lastStep!==step || Math.abs(age-lastAge)>.5 || wasMemory!==memory
+    if(wasMemory && !memory)actors.Mullai.rotation.set(0,0,0,'XYZ')
+    wasMemory=memory
     lastAge=age
     lastStep=step
     shade.begin()
+    const delivered=f.relay && !f.salvaged && (step>=24 || step===23 && t>=6.75)
+    cast.Ravi.flowers(f.lotus && (!f.relay || delivered) && step>=13 ? 1 : 0)
+    cast.Kayal.flowers(f.lotus && step>=20 ? f.relay && !delivered ? 2 : 1 : 0)
 
     function place(name,spot,action,face,amount=1,aboard=false) {
-      const {root,pose,phase,size}=cast[name]
+      const {root,pose,phase,size,gaze}=cast[name]
       const {x,z}=spot
       let ground=aboard ? spot.y : spot.floor ?? height(x,z)
       if(name==='Dev' && Math.abs(z-s.steps.z)<2.45 && x>=s.steps.x-2.44 && x<s.steps.x+3.3) {
@@ -166,8 +161,8 @@ export function makePeople({scene,gardens,sites:s,camera}) {
       const p=root.position.set(x,y,z)
       const d2=p.distanceToSquared(game)
       const nearCamera=cinematic && p.distanceToSquared(camera.position)<72**2
-      const ferryCloseup=aboard && cinematic?.id==='gate' && t>=6
-      const visible=!f.aerial && (d2<58**2 || nearCamera || ferryCloseup)
+      const ferryCloseup=aboard && (cinematic?.id==='crossing' || cinematic?.id==='gate' && t>=6)
+      const visible=!f.aerial && (cinematic?.id==='ending' && name==='Ravi' || cinematic?.id==='gate' && name==='Dev' || d2<58**2 || nearCamera || ferryCloseup)
       const yaw=typeof face==='number' ? face : heading(p,face)
       const diff=yaw-root.rotation.y
       root.rotation.y=cut || !root.visible || aboard ? yaw : root.rotation.y+Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-10*f.dt))
@@ -179,8 +174,8 @@ export function makePeople({scene,gardens,sites:s,camera}) {
       }
       const look=typeof face==='number' ? undefined : gaze.set(face.x,
         face.y ?? (face.floor ?? height(face.x,face.z))+1.1,face.z)
-      const carrying=name==='Mullai' && cinematic?.id!=='memory' && ((step>=0 && step<=5) || step>=25)
-      pose(name==='Tara'?time:time+phase,action,amount,look,carrying)
+      const carrying=name==='Mullai' && (step<0 || step>=25 || (step<=5 && cinematic?.id!=='memory') || (step===24 && t>=9 && !f.salvaged))
+      pose(time+phase,action,amount,look,carrying,f.dialogue)
     }
 
     function walk(name,path,u,back=false) {
@@ -196,8 +191,13 @@ export function makePeople({scene,gardens,sites:s,camera}) {
 
     function mullai() {
       const show=(...args)=>place('Mullai',...args)
-      if(cinematic?.id==='memory') {
-        return show(cottage,'look',s.basket)
+      if(memory) {
+        // The same rig leans over the shelf. Resume its route on the next cut.
+        const root=actors.Mullai, seconds=cinematic.t
+        root.visible=true
+        root.position.set(s.basket.x+.21,s.basket.y-1.14,s.basket.z+.68)
+        root.rotation.set(.11+.035*Math.sin(seconds*1.5),Math.PI+.31,0,'YXZ')
+        return cast.Mullai.pose(seconds,'memory',1,undefined,false,f.dialogue)
       }
       if(step<0) {
         const phase=time%61
@@ -227,6 +227,8 @@ export function makePeople({scene,gardens,sites:s,camera}) {
         return show(inlet,step===20?'look':'work',step===20?game:westWheel)
       }
       if(step===21) {
+        if(cinematic?.id==='bank')return show(lookout,t<3?'point':t>6.7 && t<8.25?'whistle':'look',t<3?boat.root.position:s.nest)
+        if(f.bank)return show(lookout,'look',game)
         if(age<.5) return show(inlet,'look',game)
         if(walk('Mullai',bank,(age-.5)/4.7))return
         return show(lookout,'point',boat.root.position)
@@ -234,16 +236,20 @@ export function makePeople({scene,gardens,sites:s,camera}) {
       if(step===22) {
         // The cut to the red leaf bridges the walk back to the wheel.
         if(t<3.65)return show(inlet,t<2.32?'look':'whistle',s.nest)
-        if(t<6.6)return show(inlet,'open',westWheel)
+        if(t<(f.salvaged?10:6.6))return show(inlet,'open',westWheel)
         return show(inlet,'look',s.nest)
       }
       if(step===23) {
         if(walk('Mullai',uphill,age/10))return
         return show(cottage,'look',s.nest)
       }
-      if(step===24 && t<5.2) return show(cottage,'look',s.nest)
-      if(step===24 && walk('Mullai',plant,(t-5.2)/2.4)) return
-      const answer=step===26 && (t<4.5 || hears(young,.24))
+      if(step===24 && t<7.35) return show(cottage,'look',s.nest)
+      if(step===24 && walk('Mullai',plant,(t-7.35)/2.4)) return
+      if(step===24){
+        if(t<10.15 || !cinematic && !f.activity)return show(young,'look',game)
+        return show(young,f.salvaged?'steady':'offer',s.sapling,Math.min(1,(t-10.15)/1.65))
+      }
+      const answer=step===26 && ((t>=9.45 && t<12.5) || (!cinematic && hears(young,.24)))
       if(answer)return show(young,t<.48?'look':'whistle',t<4.5?s.sapling:game)
       if(step===26 && distance(young,game)>6) return show(young,'work',s.sapling,.68)
       show(young,'look',game)
@@ -260,10 +266,16 @@ export function makePeople({scene,gardens,sites:s,camera}) {
         if(step===10 && walk('Dev',approach,(age-.85)/2.4))return
         return show(mark,step===10?'look':'kneel',step===10?game:line)
       }
+      if(step===15 && f.relay && t<2)return show(bell,'open',s.dev)
       if(step===12) {
-        if(t<.8)return show(mark,'kneel',line)
+        if(t<.55)return show(mark,'kneel',line)
+        if(t<.8)return show(mark,'look',game)
         if(walk('Dev',tower,(t-.8)/1.75))return
         if(t<4.3)return show(bell,'open',s.dev)
+        return show(bell,cinematic?.id==='bell' && t>=6.6?'heart':'look',s.ferry)
+      }
+      if(step===13 || step===15 && f.relay){
+        const t=age+(step===13?4.3:2.3)
         if(walk('Dev',eastBank,(t-4.3)/8.5))return
         if(t<34) {
           const u=(t-12.8)/21.2
@@ -275,7 +287,8 @@ export function makePeople({scene,gardens,sites:s,camera}) {
         if(hears(mark,.2))return show(mark,'wave',game)
         return show(mark,time%11<7?'kneel':'work',line)
       }
-      if(step===22 && t>=3.6 && t<6.6)return show(winch,'open',eastWheel)
+      if(cinematic?.id==='gate' && t>=14)return show(winch,'heart',boat.root.position)
+      if(step===22 && t>=3.6 && t<(f.salvaged?10:6.6))return show(winch,'open',eastWheel)
       if(step>=22 && (step===23 || t>=6.6))return show(winch,'look',boat.root.position)
       show(winch,step===21?'look':'work',step===21?actors.Mullai.position:eastWheel)
     }
@@ -283,9 +296,14 @@ export function makePeople({scene,gardens,sites:s,camera}) {
     function farmers() {
       for(const [i,w] of workers.entries()) {
         if(step<14) place(w.name,w.start,'work',i?-.91:1.85,.76)
-        else if(step>=24) {
-          const repair=i?offset(breach,2.55,.56):offset(breach,-1.68,-.6)
-          place(w.name,repair,(time+5*i)%12<6?'kneel':'work',s.field)
+        else if(step>=23 && f.salvaged){
+          place(w.name,w.end,'look',high)
+        } else if(cinematic?.id==='crossing' || step===23){
+          const seat=boat.seats[i+1].getWorldPosition(seats[i+1])
+          place(w.name,seat,'sit',boat.root.rotation.y,1,true)
+        } else if(step>=24) {
+          const repair=offset(shore,i?1.62:-1.62,-2.22,1.63)
+          place(w.name,repair,(time+5*i)%12<6?'kneel':'work',boat.root.position)
         } else {
           if(step===14 && i===0 && age<1.2) {
             place(w.name,w.start,'look',s.ridge)
@@ -300,6 +318,24 @@ export function makePeople({scene,gardens,sites:s,camera}) {
           place(w.name,w.end,step===15 && t<2?'wave':'look',s.field)
         }
       }
+      if(cinematic?.id==='duet'){
+        const spot=offset(s.mullai,1.54,2.16)
+        return place('Ravi',spot,t<4.65?'look':'wave',offset(s.mullai,1.95,1.4))
+      }
+      if(cinematic?.id==='bank')return place('Ravi',high,t>4.72 && t<6.32?'wave':'look',s.ferry)
+      if(cinematic?.id==='crossing'){
+        const seat=boat.seats[3].getWorldPosition(seats[3])
+        if(t<4.85)return place('Ravi',seat,t<2.5?'sit':'wave',shore,1,true)
+        const u=clamp((t-4.85)/1.84)
+        const end=offset(shore,-.38,-.98,1.63)
+        const pos=offset(seat,(end.x-seat.x)*u,(end.z-seat.z)*u,
+          seat.y+(end.floor-seat.y)*u+.32*Math.sin(Math.PI*u))
+        return place('Ravi',pos,u<1?'walk':'embrace',offset(shore,-.38,-1.4))
+      }
+      if(!f.salvaged && step===23)return place('Ravi',offset(shore,-.38,-.98,1.63),'embrace',offset(shore,-.38,-1.4))
+      if(cinematic?.id==='ending' && f.salvaged){
+        return place('Ravi',high,cinematic.answered && t<7.55?(cinematic.silent?'heart':'wave'):'look',t<4.4?workers[0].end:s.sapling)
+      }
       if(step<=12) {
         const tip=hears(paddy,.14) || (f.perched && distance(game,paddy)<4)
         place('Ravi',paddy,tip?'wave':'work',tip?game:s.field)
@@ -309,12 +345,12 @@ export function makePeople({scene,gardens,sites:s,camera}) {
       } else if(step===14) {
         if(t<.6)return place('Ravi',breach,'point',high)
         if(!walk('Ravi',escape,(age-.6)/8))place('Ravi',high,'point',s.field)
-      } else if(step<24) {
-        const tip=(step===15 && t>=1.6 && t<4.2) || hears(high)
-        place('Ravi',high,tip?'wave':step===15 && t<1.6?'point':'look',tip?game:s.field)
+      } else if(step>=24 && !f.salvaged){
+        const home=offset(s.sapling,.1,2.38)
+        place('Ravi',home,t>=4.45 && t<6.45 || hears(home)?'wave':'look',offset(s.sapling,.36,1.65))
       } else {
-        const tip=hears(breach,.16)
-        place('Ravi',breach,tip?'wave':time%9<4?'kneel':'work',tip?game:s.field)
+        const tip=(step===15 && t>=1.6 && t<4.2) || hears(high)
+        place('Ravi',high,tip?'wave':step===15 && t<1.6?'point':'look',tip?game:step>=24?workers[0].end:s.field)
       }
     }
 
@@ -334,45 +370,100 @@ export function makePeople({scene,gardens,sites:s,camera}) {
         const spot=boat.seats[i].getWorldPosition(seats[i])
         place(passengers[i],spot,action,yaw+turn,1,true)
       }
-      if(step>=24) {
-        const haul=offset(shore,1.53,.1)
-        place('Tara',haul,hears(haul)?'wave':'open',hears(haul)?game:boat.root.position)
-      } else ride(0,hears(boat.root.position,.12,1.1)?'wave':'row')
+      if(cinematic?.id==='launch' && t<1.48)ride(0,'heart')
+      else if(step===26 && !f.salvaged && !cinematic)ride(0,'row')
+      else if(step>=24) {
+        const haul=offset(shore,1.53,-.6,1.63)
+        place('Tara',haul,hears(haul)?'wave':f.salvaged?'work':'open',hears(haul)?game:boat.root.position)
+      } else if(cinematic?.id==='brace' || (step===21 && ['loosen','signal'].includes(f.bank)) || (step===22 && f.salvaged && t<=8))ride(0,'steady')
+      else if(cinematic?.id==='gate' && t>=12)ride(0,'heart')
+      else if(f.salvaged && step===22 && t<10)ride(0,'hesitate')
+      else if(f.salvaged && (step===22 && t>8 || step===23))ride(0,'wave')
+      else ride(0,hears(boat.root.position,.12,1.1)?'wave':'row')
 
       if(step<15 || step>=24) {
         const offer=hears(shore) || distance(shore,game)<3
-        place('Balu',shore,offer?'kneel':'work',offer?game:s.ferry,.84)
+        place('Balu',offset(shore,0,-.55,1.63),offer?'kneel':'work',offer?game:s.ferry,.84)
         const veranda=lac(1.3,2.31)
         place('Asha',veranda,hears(veranda)?'wave':'idle',hears(veranda)?game:3.1)
+      } else if(step===17 && (!cinematic || cinematic.cleared && t>=3.25)){
+        ride(1,'sit')
+        ride(2,'sit')
       } else if(step<18) {
         const helping=step===15 || step===16 && t<1.45
         place('Balu',baluRoof,helping?'open':'wave',helping?ashaRoof:game)
         place('Asha',ashaRoof,helping?'kneel':step===17?'wave':'look',helping?baluRoof:game)
-      } else if(step===18 && t<3.99) {
-        ride(1,'sit',-.1)
-        ride(2,'sit',.1)
+      } else if(step===18 && t<5.55) {
+        for(const i of [1,2]){
+          const u=clamp((t-2.32-(2-i)*.64)/1.39)
+          if(!u){ride(i,'sit');continue}
+          const start=boat.seats[i].getWorldPosition(seats[i])
+          const end=offset(firstJetty,i===1?.34:-.33,-.08,1.64)
+          const pos=offset(start,(end.x-start.x)*u,(end.z-start.z)*u,
+            start.y+(end.floor-start.y)*u+.37*Math.sin(Math.PI*u))
+          place(passengers[i],pos,u<1?'walk':i===2?'steady':'hesitate',u<1?end:offset(firstJetty,i===1?-.33:.34,-.08))
+        }
       } else {
-        place('Balu',offset(firstJetty,.61,-.19,1.64),'wave',boat.root.position)
-        place('Asha',offset(firstJetty,-.55,.07,1.64),'look',boat.root.position)
+        place('Balu',offset(firstJetty,.34,-.08,1.64),'wave',boat.root.position)
+        place('Asha',offset(firstJetty,-.33,-.08,1.64),'look',boat.root.position)
       }
 
       const warning=step>=15 && step<24
       const waiting=warning && step<20
       if(step>=20 && step<24) {
-        const welcome=offset(shore,1.05,-1.62)
+        const welcome=offset(shore,1.05,-1.62,1.63)
         place('Uma',welcome,step===23?'open':'wave',step===23?shore:boat.root.position)
       } else {
         place('Uma',loom,waiting?'point':hears(loom)?'wave':'work',waiting?s.launch:hears(loom)?game:0)
       }
       for(let i=0;i<2;i++) {
         const name=passengers[i+3]
-        if(waiting) {
+        if(cinematic?.id==='duet' || step>=24){
+          if(cinematic?.id==='duet' && t>=4.65){
+            const spot=offset(s.mullai,1.15+i*.8,1.4)
+            place(name,spot,i===0 && t>=6.2?'salute':'look',offset(s.mullai,1.54,2.16))
+            continue
+          }
+          const singing=cinematic?.id==='duet' || cinematic?.id==='ending' ? t-1.8 : f.callAge-.18
+          const spot=cinematic?.id==='duet'?offset(s.mullai,1.15+i*.8,1.4):offset(s.sapling,-.4+i*.76,1.65)
+          if(cinematic?.id==='fall' && t>=9.75 && t<12.15){
+            place(name,spot,'steady',s.sapling)
+            continue
+          }
+          if(cinematic?.id==='ending' && t>=(f.salvaged?7.5:6.65) && t<9.45){
+            const wait=f.salvaged && i===1 && t<8.65
+            place(name,spot,wait?'hesitate':cinematic.silent?'heart':'salute',wait?offset(spot,-.8,0):f.salvaged?high:s.sapling)
+            continue
+          }
+          if(cinematic?.id==='ending' && !i && t>=2.94){
+            place(name,spot,'look',offset(spot,.76,0))
+            continue
+          }
+          place(name,spot,singing>i*.68 && singing<i*.68+1.1?'whistle':'look',cinematic?.id==='duet'?s.nest:s.sapling)
+        } else if(waiting) {
+          if(f.question!=null && !i){
+            place(name,porch[i],f.question<.65?'whistle':'look',game)
+            continue
+          }
+          if(cinematic?.id==='rescue' && t>=5.55){
+            place(name,porch[i],t>6+i*.68 && t<7.45+i*.68?'whistle':'wave',offset(porch[i],-.8,-3.2))
+            continue
+          }
           const signal=step>=18 || hears(porch[i])
           place(name,porch[i],signal?'wave':'look',signal?game:porch[1-i])
+        } else if(step===22 && t>=10){
+          const start=boat.seats[i+3].getWorldPosition(seats[i+3])
+          const u=clamp((t-10-i*.42)/1.55)
+          const landing=offset(shore,i-.9,-1.4,1.63)
+          const pos=offset(start,(landing.x-start.x)*u,(landing.z-start.z)*u,
+            start.y+(landing.floor-start.y)*u+.47*Math.sin(Math.PI*u))
+          place(name,pos,u<1?'walk':'wave',u<1?landing:boat.root.position)
         } else if(warning && step<23) {
           ride(i+3,'sit',i?.09:-.09)
         } else if(step===23) {
-          place(name,offset(shore,i-.9,-1.4),'wave',boat.root.position)
+          const close=!f.salvaged && (cinematic?.id!=='crossing' || t>6.42)
+          const tuck=close?clamp((t-6.42)*2):0
+          place(name,offset(shore,i-.9+(i?-.21:.21)*tuck,-1.4,1.63),close?'steady':'wave',f.salvaged?boat.root.position:actors.Ravi.position)
         } else {
           const u=.5+.5*Math.sin(time*.69+i*.38)
           const spot=offset(play(u),i*.4,-i*.98)
@@ -393,5 +484,5 @@ export function makePeople({scene,gardens,sites:s,camera}) {
     village()
     shade.end()
   }
-  return {actors,update}
+  return {actors,update,ready,failures}
 }

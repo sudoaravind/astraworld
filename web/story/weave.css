@@ -1,0 +1,87 @@
+#weave {
+  position:fixed;
+  inset:auto 0 0;
+  z-index:1;
+  display:grid;
+  justify-items:center;
+  padding:0 0 max(env(safe-area-inset-bottom),4dvh,14px);
+  color:var(--cream);
+  pointer-events:none;
+  user-select:none;
+  background:radial-gradient(ellipse 88% 94% at 50% 100%,#071d20f7 15%,#072531cc 56%,transparent);
+}
+#weave svg {
+  display:block;
+  width:min(96vw,69dvh,580px);
+  height:auto;
+  stroke:none;
+  filter:drop-shadow(0 4px 7px #1d0a0499);
+  pointer-events:auto;
+  touch-action:none;
+  cursor:ns-resize;
+}
+#weave p {
+  margin:.26em 0 .6em;
+  font:italic clamp(20px,2.1vw,28px)/1.2 Georgia,serif;
+  text-shadow:0 1px 6px #09242b,0 2px 16px #071519;
+}
+#weave div {display:flex;gap:14px}
+#weave button {
+  display:flex;
+  gap:9px;
+  min-height:48px;
+  min-width:min(36vw,132px);
+  justify-content:center;
+  padding:8px 16px;
+  border-radius:32px;
+  border:1px solid #ffebb2c9;
+  background:#153338ee;
+  box-shadow:0 3px 10px #03161155;
+  font:600 15px/1.3 system-ui,sans-serif;
+  pointer-events:auto;
+  touch-action:manipulation;
+}
+#weave kbd {
+  padding:0;
+  border:0;
+  background:none;
+  font:normal 23px/1 system-ui,sans-serif;
+  color:var(--sun);
+}
+#weave button:is(:focus-visible,:active) {background:#ffe2a2;color:#153338}
+#weave button:is(:focus-visible,:active) kbd {color:inherit}
+@media (hover:hover) {
+  #weave button:hover {background:#ffe2a2;color:#153338}
+  #weave button:hover kbd {color:inherit}
+}
+@media (prefers-reduced-motion:no-preference) {
+  #weave {animation:weave-in .32s ease-out}
+  #weave[inert] {
+    animation:none;
+    opacity:0;
+    transition:opacity .25s .2s,display .45s allow-discrete;
+  }
+  #weave[inert] div {visibility:hidden}
+  .weave-pull path {stroke-dasharray:1;animation:weave-pull .22s ease-out}
+  @keyframes weave-in {from {opacity:0;transform:translateY(12px)}}
+  @keyframes weave-pull {from {stroke-dashoffset:1}}
+}
+@media (max-height:500px) {
+  #weave {padding-bottom:max(env(safe-area-inset-bottom),8px)}
+  #weave svg {width:min(96vw,95dvh)}
+  #weave p {font-size:18px;margin-bottom:7px}
+}
+@media (min-aspect-ratio:4/3) and (min-width:580px) {
+  #weave {
+    justify-content:center;
+    grid-template-columns:auto auto;
+    grid-template-rows:1fr 1fr;
+    column-gap:2vw;
+    padding-top:4dvh;
+    background:linear-gradient(transparent,#081e24b5 50%,#0a1b1cea);
+  }
+  #weave svg {grid-row:span 2;width:min(43vw,66dvh,580px)}
+  #weave p {align-self:end}
+  #weave div {align-self:start}
+  #weave button {min-width:clamp(105px,14vw,132px)}
+}

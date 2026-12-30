@@ -20,10 +20,27 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./story/flight.css">
   <link rel="stylesheet" href="./panels.css">
+  <link rel="modulepreload" href="./main.js">
 </head>
 <body>
   <canvas aria-label="Fly Pip, a sunbird, over the Chola Water Gardens with the keyboard or touch controls. Drag the mouse to look around. Double-click to recenter the camera." tabindex="0"></canvas>
-  <div id="load" role="status"><div><img src="./garden.svg" alt="" width="86" height="76"><strong>Astra World</strong><span>Opening the sky…</span></div></div>
+  <div id="load">
+    <div>
+      <img src="./garden.svg" alt="" width="86" height="76">
+      <strong>Astra World</strong>
+      <div class="load-line">
+        <span id="load-stage" role="status">Loading game files</span>
+        <span id="load-percent" aria-hidden="true">0%</span>
+      </div>
+      <progress id="load-progress" aria-label="Opening Astra World" max="100" value="0"></progress>
+      <div class="load-line">
+        <span id="load-elapsed">0s elapsed</span>
+        <span id="load-eta">Estimating…</span>
+      </div>
+      <p id="load-message" role="alert"></p>
+      <button id="load-retry" hidden>Retry</button>
+    </div>
+  </div>
   <div id="hud" hidden>
     <header>
       <img src="./garden.svg" alt="" width="48" height="44">
@@ -148,6 +165,17 @@
     <section id="memories" hidden><h1>Memories</h1><div></div><button data-section="paused">Back</button></section>
     <button class="resume">Resume flight</button>
   </dialog>
-  <script type="module" src="./main.js"></script>
+  <script type="module">
+    const retry = document.getElementById('load-retry')
+    retry.onclick = () => location.reload()
+    try {
+      await import('./loading.mjs')
+    } catch (error) {
+      console.error(error)
+      document.getElementById('load-eta').textContent = 'Could not open'
+      document.getElementById('load-message').textContent = 'Open Astra World from the local game server and retry.'
+      retry.hidden = false
+    }
+  </script>
 </body>
 </html>

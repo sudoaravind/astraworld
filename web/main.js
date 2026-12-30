@@ -1,5 +1,5 @@
 import * as T from './vendor/three.js'
-import { Game, floor } from './loop.mjs'
+import { Game, floor, ceiling } from './loop.mjs'
 import { renderScale } from './resolution.mjs'
 import { makeGouache } from './gouache.mjs'
 import { wingTrails } from './wing-trails.mjs'
@@ -9,11 +9,11 @@ import { makeBird } from './bird.js'
 import { crossingStart } from './gardens/crossings.mjs'
 import { pavilionStart } from './gardens/pavilion.mjs'
 import { cloisterStart } from './gardens/precinct.mjs'
-import { makeGardens } from './gardens/world.js'
+import { loadGardenAssets, makeGardens } from './gardens/world.js'
 import { west, north, lotusCourt, court, palaceHall } from './gardens/plan.mjs'
 import { readPalette, savePalette, swatches, zones } from './pigments.js'
 import { makeAdventure } from './story/play.mjs'
-import { mullaiReady } from './story/mullai-mesh.mjs'
+import { loadMullaiPaint } from './story/mullai-mesh.mjs'
 
 const $ = id => document.getElementById(id)
 const canvas = document.querySelector('canvas')
@@ -34,6 +34,7 @@ function spawn() {
   const initial = new Game(journey?.world ?? gardens,waterFloor)
   if(journey && journey.story.mode!=='free')return initial
   const shortcuts={
+    valley:[118,13,-23.5,1.185],
     thermal:[169.5,10,-17.7,1.22],
     split:[159,1.45,-15,Math.PI/2],
     branch:[155,4.72,-14.24,Math.PI/2],
@@ -425,7 +426,8 @@ function telemetry(flight) {
   $('speed').textContent = Math.hypot(game.speed,game.climb).toFixed(1)
 }
 
-async function start() {
+export async function start({ stage, asset }) {
+  await stage('graphics')
   const painted = options.get('paint') !== 'off'
   const renderer = new T.WebGLRenderer({ canvas, antialias: !painted, powerPreference: 'high-performance' })
   const gl = renderer.getContext()
@@ -437,13 +439,22 @@ async function start() {
   const camera = new T.PerspectiveCamera(52, 1, .018, 950)
   const survey = new T.PerspectiveCamera(12, 1, 100, 10000)
   const stroll = startSite === 'mullai'
-  if (stroll) $('load').querySelector('span').textContent = 'Opening the garden path…'
-  const [water, bird, world, , walking] = await Promise.all([
-    makeWater(scene, jade), makeBird(scene), makeGardens(scene,renderer,fullQuality,samples > 1), mullaiReady,
-    stroll ? import('./story/walk.mjs').then(module=>module.prepareWalk()) : null,
+  await stage('assets', stroll ? 'Loading the garden path' : null)
+  const [water, bird, landscape, , walking] = await Promise.all([
+    asset('the sky and water', makeWater(scene, jade)),
+    asset('Pip', makeBird(scene)),
+    loadGardenAssets(asset),
+    asset('Mullai', loadMullaiPaint()),
+    stroll ? asset('Mullai’s walk', import('./story/walk.mjs').then(module=>module.prepareWalk())) : null,
   ])
-  gardens = world
+  gardens = await makeGardens(scene,renderer,fullQuality,samples > 1,landscape,stage)
   water.connect(gardens.river)
+  const destination = {
+    temple:'Lotus Court', market:'the river market', palace:'the palace',
+    pavilion:'the pavilion', cloister:'the cloister', village:'the village',
+  }
+  const place = approach ? 'the bridge' : Object.hasOwn(destination,startSite) && destination[startSite]
+  await stage('arrival', place ? 'Preparing ' + place : stroll ? 'Preparing the walk' : null)
   if (startSite === 'temple') await gardens.loadCourt()
   if (startSite === 'market') await gardens.loadMarket()
   if (startSite === 'palace') await gardens.loadPalace()
@@ -494,8 +505,7 @@ async function start() {
   resize()
   const target = new T.Vector3(), right = new T.Vector3(), probe = new T.Vector3()
   let pullback=0, reach=0, skimView=0, approachView=0
-  function frame(now) {
-    requestAnimationFrame(frame)
+  function drawFrame(now) {
     // Moving the window to a different display need not resize the CSS box.
     if ((window.devicePixelRatio || 1) !== density) resize()
     const editing = menu.open && !$('plumage').hidden
@@ -558,7 +568,12 @@ async function start() {
     camera.position.y += intro*distance*.094
     target.y += intro*distance*.094
     const approachTilt=manual && !calm && !orbit.manual ? approachView*.37 : 0
-    const chaseTilt = (calm ? .11 : .55*T.MathUtils.smoothstep(p.y,1,38)) - .315*intro + flight.tilt + approachTilt
+    // Level out at the canopy in Free Flight. Keep the skyline above Pip
+    // on high glides and let pitch and approachTilt frame the landing.
+    const follow = flight.step<0
+      ? .18*T.MathUtils.smoothstep(p.y,14,ceiling) - .04*T.MathUtils.smoothstep(p.y,3,13)
+      : .55*T.MathUtils.smoothstep(p.y,1,38)
+    const chaseTilt = (calm ? .04 : follow) - .315*intro + flight.tilt + approachTilt
     if (!editing) {
       // Limit the orbit before it flips over the bird or hits the water.
       // Keeping the full orbit radius avoids zooming into the bird at low altitude.
@@ -612,11 +627,14 @@ async function start() {
     if(plainTrails)plainTrails(flight)
     draw(view,flight)
   }
-  $('load').hidden = true
-  hud.hidden = false
+  function frame(now) {
+    drawFrame(now)
+    requestAnimationFrame(frame)
+  }
+  await stage('effects')
+  if (painted) await draw.compile(camera)
+  else await renderer.compileAsync(scene,camera)
+  await stage('view')
+  if (gl.isContextLost()) throw new Error('WebGL context lost')
   frame(performance.now())
 }
-start().catch(error => {
-  console.error(error)
-  $('load').textContent = 'Could not load the flight scene. Open this game from the local server in a WebGL 2 browser and reload.'
-})

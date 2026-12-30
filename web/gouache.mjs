@@ -1,0 +1,230 @@
+import * as T from './vendor/three.js'
+import {valleyView} from './horizon.mjs'
+import {brushSheet} from './brushwork.mjs'
+import {wingTrails} from './wing-trails.mjs'
+
+// The landscape and sky already output display colours. Three normally
+// converts the characters' linear pigments only when drawing to the canvas.
+// Keep that conversion when the finished view goes through the paint pass.
+function displayPigments(scene,marks){
+  const prepared=new Set()
+  scene.traverse(node=>{
+    const material=node.material
+    if(!material?.isMeshBasicMaterial || prepared.has(material))return
+    prepared.add(material)
+    const compile=material.onBeforeCompile, key=material.customProgramCacheKey()
+    const plumage=!!material.userData.pigment
+    material.customProgramCacheKey=()=>key+(plumage?'-feathers':'-display')
+    material.onBeforeCompile=function(shader,renderer){
+      compile.call(this,shader,renderer)
+      shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>',
+        'gl_FragColor = sRGBTransferOETF(gl_FragColor);')
+      if(plumage)featherStrokes(shader,marks)
+    }
+  })
+}
+
+// Use the rest pose to keep the brush aligned with each vane through the
+// wingbeat. The feather rig uses metres, the separate tail pieces centimetres.
+function featherStrokes(shader,marks){
+  const uv='centroid varying vec2 featherUV;\n'
+  shader.uniforms.quillPaint={value:marks}
+  shader.vertexShader=uv+shader.vertexShader.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    #ifdef USE_SKINNING
+      float q=abs(position.x);
+      vec2 alongWing=vec2(q-.66*position.z,.76*q+position.z+.56*position.y);
+      vec2 body=vec2(position.y-position.z,position.x+.23*position.z);
+      featherUV=mix(body,alongWing,smoothstep(.009,.024,q))*vec2(14.,22.);
+    #else
+      featherUV=vec2(position.z+.25*position.y,position.x)*vec2(.31,.46);
+    #endif`)
+  shader.fragmentShader=uv+'uniform sampler2D quillPaint;\n'+shader.fragmentShader.replace(
+    '#include <opaque_fragment>',`
+      vec2 quill=texture2D(quillPaint,featherUV).ba-.5;
+      float stroke=quill.x+.46*quill.y;
+      outgoingLight*=1.+stroke*1.26;
+      outgoingLight+=smoothstep(.18,.37,stroke)*vec3(.073,.049,.019);
+      #include <opaque_fragment>`)
+}
+
+const vertexShader=`
+varying vec2 st;
+varying vec3 look;
+void main(){
+  st=uv;
+  vec2 lens=vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
+  look=vec3(position.xy/lens,-1.)*mat3(viewMatrix);
+  gl_Position=vec4(position.xy,1.,1.);
+}`
+
+const fragmentShader=`
+varying vec2 st;
+varying vec3 look;
+uniform sampler2D picture, depth, marks;
+uniform vec2 clip;
+uniform float scale, strength;
+uniform vec4 walker;
+${valleyView}
+
+float value(vec3 c){ return dot(c,vec3(.28,.59,.13)); }
+
+// Alternate two fixed brush sizes. The eye moves across the paint
+// instead of dragging the strokes with the camera.
+vec4 impressions(vec2 uv,float span,float t,float lod){
+  vec4 a=textureLod(marks,uv/span,lod);
+  vec4 b=textureLod(marks,uv/(span*2.),max(.0,lod-1.));
+  return (mix(a,b,t)-.5)*(1.+1.45*t*(1.-t));
+}
+
+// Three projections keep the marks short on both a vertical cliff and a
+// flat lawn. Use the surface normal on continuous ground, falling back to
+// the sightline across silhouettes and gaps between the leaves.
+vec4 paintAt(float z, bool water){
+  vec3 dir=normalize(look);
+  vec3 p=cameraPosition+look*z;
+  vec3 dx=dFdx(p),dy=dFdy(p);
+  float band=log2(max(.22,z)*.40);
+  float unit=exp2(floor(band));
+  float t=smoothstep(.0,1.,fract(band));
+  float lod=max(.0,log2(z*512./(unit*float(textureSize(picture,0).y))))+.15;
+  vec3 w=dir*dir;
+  if(water){
+    // Skimming almost parallel to the surface can project metres onto a
+    // single pixel. Use the mip footprint across that foreshortened axis.
+    float glaze=smoothstep(.002,.12,-dir.y)*(1.-smoothstep(240.,460.,z));
+    vec2 sweep=vec2(.63,1.08);
+    float blur=lod-.79*log2(max(.015,-dir.y));
+    vec4 x=impressions(p.zx*sweep,unit,t,blur);
+    vec4 zed=impressions(p.xz*sweep,unit,t,blur);
+    return mix(zed,x,(w.x+.02)/(w.x+w.z+.04))*.76*glaze;
+  }
+  vec3 n=cross(dx,dy);
+  float stretch=max(length(dx),length(dy))*float(textureSize(picture,0).y)/z;
+  float stable=(1.-smoothstep(4.,10.,stretch))*(1.-smoothstep(27.,85.,z));
+  w=mix(w,n*n/max(1e-20,dot(n,n)),stable*.91);
+  lod+=stable*.47*log2(max(1.,stretch));
+  vec4 x=impressions(p.zy,unit,t,lod);
+  vec4 y=impressions(p.xz,unit,t,lod);
+  vec4 zed=impressions(p.xy,unit,t,lod);
+  return (x*w.x+y*w.y+zed*w.z)*inversesqrt(max(1e-5,dot(w,w)));
+}
+
+// Pull neighbouring pigment along the silhouette. The contrast weight
+// leaves a hard boundary where a dark branch crosses a sunlit clearing.
+vec3 gatherPaint(vec3 base,vec3 c,float limit){
+  vec3 diff=c-base;
+  return diff*(1.-smoothstep(.016,limit,dot(diff,diff)));
+}
+
+void main(){
+  float d=texture2D(depth,st).r;
+  float z=clip.x*clip.y/(clip.x+(1.-d)*(clip.y-clip.x));
+  bool clear=d>=1.;
+  // The panorama already has painted strokes at the scale of the peaks.
+  if(clear && valleyRay(look,cameraPosition.y).y>=0.){
+    gl_FragColor=textureLod(picture,st,0.);
+    return;
+  }
+  if(clear)z=min(500.,cameraPosition.y/-look.y);
+  vec4 ink=paintAt(z,clear);
+  vec2 px=scale/vec2(textureSize(picture,0));
+  // Close feathers stay finely divided against the broad distant wash.
+  float far=smoothstep(1.,43.,z);
+  float nearBrush=clear?1.:smoothstep(.42,2.4,z);
+  // Keep the grain of the painted landscape off Mullai’s eyes and mouth.
+  // The depth sample distinguishes her from scenery behind the silhouette.
+  if(walker.w>0. && !clear){
+    vec3 local=cameraPosition+look*z-walker.xyz;
+    float figure=(1.-smoothstep(.55,.82,length(local.xz)))*smoothstep(-.05,.11,local.y);
+    nearBrush*=mix(1.,mix(.29,.065,smoothstep(1.16,1.38,local.y)),figure);
+  }
+  float weight=strength*nearBrush;
+  float width=mix(.46,1.23,nearBrush)*(.85+.49*far);
+  vec2 h=px*width;
+  vec3 center=textureLod(picture,st,0.).rgb;
+  float lod=max(0.,log2(scale*width)+.18);
+  vec3 l=textureLod(picture,st-vec2(h.x,0.),lod).rgb;
+  vec3 r=textureLod(picture,st+vec2(h.x,0.),lod).rgb;
+  vec3 b=textureLod(picture,st-vec2(0.,h.y),lod).rgb;
+  vec3 t=textureLod(picture,st+vec2(0.,h.y),lod).rgb;
+  vec2 slope=vec2(value(r-l),value(t-b));
+  float edge=length(slope);
+  vec2 normal=slope/max(.0001,edge);
+  vec2 across=vec2(normal.y,-normal.x);
+  vec2 pull=ink.rg*vec2(9.,7.);
+  float boundary=smoothstep(.043,.31,edge);
+  pull-=normal*dot(pull,normal)*boundary*.87;
+  vec2 drag=h*pull*weight;
+  vec2 axis=mix(vec2(1.,ink.g*3.8),across,boundary);
+  vec2 delta=h*axis*(1.67+2.4*ink.b);
+  vec3 dab=textureLod(picture,st+drag,lod).rgb;
+  vec3 a=textureLod(picture,st+drag+delta,lod+.44).rgb;
+  vec3 c=textureLod(picture,st+drag-delta,lod+.44).rgb;
+  vec3 paint=center;
+  paint+=weight*(.46*gatherPaint(center,dab,.31)+.21*gatherPaint(center,a,.23)
+                                            +.21*gatherPaint(center,c,.23));
+  // A cool underdrawing in the recesses and a broken sunward lip.
+  vec3 local=(l+r+t+b)*.25;
+  float relief=value(center-local);
+  float v=value(paint);
+  vec3 honey=mix(vec3(.26,.68,.80),vec3(1.,.84,.47),smoothstep(.04,.44,v));
+  float tooth=ink.b+.32*ink.a;
+  float dry=smoothstep(.106,.344,tooth);
+  float light=smoothstep(.02,.65,v);
+  vec3 loaded=mix(vec3(.26,.35,.42),vec3(.47,.39,.25),light);
+  paint+=weight*(tooth*loaded+dry*honey*.076)*(.43+.62*light);
+  paint+=strength*(honey*max(0.,relief)*.46-vec3(.40,.33,.19)*max(0.,-relief));
+  // Thin, luminous colour on the bright side of a silhouette. Deeper
+  // blue pools between the brush marks separate the foreground planes.
+  vec3 wash=textureLod(picture,st,lod+3.7).rgb;
+  vec3 skyLight=vec3(1.,.82,.53)*smoothstep(.47,.86,value(wash));
+  float lip=smoothstep(.041,.188,relief+ink.b*.19);
+  paint+=strength*(.061*skyLight*(1.-paint)+.106*honey*lip*boundary);
+  paint+=weight*vec3(-.018,.002,.031)*(1.-light);
+  paint+=strength*(paint-vec3(value(paint)))*.073;
+  gl_FragColor=vec4(paint,1.);
+}`
+
+export function makeGouache(renderer,scene,samples,player){
+  const marks=brushSheet()
+  const trails=wingTrails(scene,player,marks)
+  displayPigments(scene,marks)
+  const paper=new T.WebGLRenderTarget(1,1,{
+    depthTexture:new T.DepthTexture(1,1),samples,
+    generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,
+  })
+  const uniforms={
+    picture:{value:paper.texture},depth:{value:paper.depthTexture},marks:{value:marks},
+    walker:{value:new Float32Array(4)},
+    clip:{value:new T.Vector2()},scale:{value:1},strength:{value:1},
+  }
+  const layer=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+    uniforms,vertexShader,fragmentShader,depthTest:false,depthWrite:false,toneMapped:false
+  }))
+  layer.frustumCulled=false
+  function draw(view,flight){
+    trails(flight)
+    const {width,height}=renderer.domElement
+    paper.setSize(width,height)
+    uniforms.clip.value.set(view.near,view.far)
+    uniforms.scale.value=Math.max(1,Math.min(width/1250,height/740))
+    if(flight.walking){
+      const {x,y,z}=flight.game
+      uniforms.walker.value.set([x,y,z,1])
+    }
+    uniforms.strength.value=flight.aerial ? .38 : flight.editing ? .65 : 1
+    renderer.setRenderTarget(paper)
+    renderer.render(scene,view)
+    renderer.setRenderTarget(null)
+    renderer.render(layer,view)
+  }
+  draw.compile=async view=>{
+    // Compile against the same colour space as the first painted frame.
+    renderer.setRenderTarget(paper)
+    await renderer.compileAsync(scene,view)
+    renderer.setRenderTarget(null)
+    await renderer.compileAsync(layer,view)
+  }
+  return draw
+}

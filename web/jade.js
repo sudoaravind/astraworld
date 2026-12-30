@@ -75,7 +75,8 @@ vec3 water(vec3 ray,vec2 p,float t,vec3 up){
   // Use the same slopes on the painted sky and the mirrored scenery.
   vec3 offset=(refl-vec3(ray.x,-ray.y,ray.z))*orientation;
   vec4 bank=reflectedBank(offset.xy*vec2(.28,.65)/lens,refl);
-  vec3 sky=skyAt(refl);
+  vec3 skyRay=reflectedView(refl);
+  vec3 sky=skyAt(skyRay);
   vec3 image=bank.rgb+sky*(1.-bank.a);
   float shallow=smoothstep(1.,16.,bedLevel(p));
   vec3 jade=mix(vec3(.012,.174,.154),vec3(.118,.37,.262),shallow);
@@ -83,7 +84,7 @@ vec3 water(vec3 ray,vec2 p,float t,vec3 up){
   float grazing=1.-clamp(dot(-ray,normal),0.,1.);
   float mirror=.08+.87*pow(grazing,1.12);
   vec3 col=mix(jade,image*vec3(.91,.994,.913),mirror);
-  float glint=length(refl-sun);
+  float glint=length(skyRay-sun);
   col+=vec3(1.,.8,.44)*(.36*exp(-glint*10.)+1.-smoothstep(.012,.049,glint))*(1.-bank.a);
   col+=vec3(.54,.75,.62)*smoothstep(.42,.61,bend)*.21;
   return col+vec3(.062,.098,.085)*paint+wakeLight(p,wave,paint);

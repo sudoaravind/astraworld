@@ -644,16 +644,32 @@ async function texture(name) {
   return t
 }
 
-export async function makeGardens(scene,renderer,fullQuality=true,antialias=renderer.getContext().getContextAttributes()?.antialias) {
+export function loadGardenAssets(asset) {
   const loader=new T.GLTFLoader()
-  const [bytes,banks,sward,strokes,temple,tree,garden,fig,installPrecinct,installMarket,installCrossings,installVillage,installPalace,installPavilion]=await Promise.all([
-    fetch(new URL('relief.bin',import.meta.url)).then(r=>r.arrayBuffer()),
-    texture('banks.webp'),texture('turf.webp'),texture('../paint/ripples.webp'),
-    loader.loadAsync('./models/lotus-court.glb'),loader.loadAsync('./models/kadali.glb'),
-    loader.loadAsync('./models/court-garden.glb'),loader.loadAsync('./models/aal.glb'),
-    loadPrecinct(loader),loadMarket(loader),loadCrossings(loader),loadVillage(loader),loadPalace(loader),loadPavilion(loader),
+  return Promise.all([
+    asset('the terrain',fetch(new URL('relief.bin',import.meta.url)).then(async response=>{
+      if(!response.ok)throw new Error(response.statusText)
+      return relief(new Uint8Array(await response.arrayBuffer()))
+    })),
+    asset('the riverbanks',texture('banks.webp')),
+    asset('the grass',texture('turf.webp')),
+    asset('the ripples',texture('../paint/ripples.webp')),
+    asset('Lotus Court',loader.loadAsync('./models/lotus-court.glb')),
+    asset('the flowering tree',loader.loadAsync('./models/kadali.glb')),
+    asset('the temple garden',loader.loadAsync('./models/court-garden.glb')),
+    asset('the banyan tree',loader.loadAsync('./models/aal.glb')),
+    asset('the temple precinct',loadPrecinct(loader)),
+    asset('the river market',loadMarket(loader)),
+    asset('the bridges',loadCrossings(loader)),
+    asset('the village',loadVillage(loader)),
+    asset('the palace',loadPalace(loader)),
+    asset('the pavilion',loadPavilion(loader)),
   ])
-  const terrain=relief(new Uint8Array(bytes))
+}
+
+export async function makeGardens(scene,renderer,fullQuality,antialias,assets,stage) {
+  const [terrain,banks,sward,strokes,temple,tree,garden,fig,installPrecinct,installMarket,installCrossings,installVillage,installPalace,installPavilion]=assets
+  await stage('terrain')
   const bed=new T.DataTexture(terrain.bytes,width/spacing+1,depth/spacing+1,T.RedFormat)
   bed.minFilter=bed.magFilter=T.LinearFilter
   bed.needsUpdate=true
@@ -714,7 +730,9 @@ export async function makeGardens(scene,renderer,fullQuality=true,antialias=rend
   const granite=paint({GRANITE:1,SMOOTH:1})
   const nature=new T.Group()
   nature.name='Planting and streams'
+  await stage('trees')
   const streams=groves(nature,plants,terrain.height)
+  await stage('meadow')
   // Surface paint belongs to the main view, outside the reflected group.
   scene.add(lotusRipples(nature.userData.lotusCrowns,uniforms))
   earth.uniforms.roots={value:rootShade(nature,terrain.height)}
@@ -761,7 +779,7 @@ export async function makeGardens(scene,renderer,fullQuality=true,antialias=rend
   const village=installVillage(group,paint)
   const placeCourt=(model,near=false)=>place(model,lotusCourt,0,near?{TEMPLE:1,LOTUS_STONE:1}:{TEMPLE:1},()=>true)
   const court=lotusLevels(placeCourt(temple.scene), async()=>{
-    const detail=await loader.loadAsync('./models/lotus-court-close.glb')
+    const detail=await new T.GLTFLoader().loadAsync('./models/lotus-court-close.glb')
     return placeCourt(detail.scene,true)
   })
   const blocked=(x,y,z,r)=>district(x,y,z,r)||market.blocked(x,y,z,r)||crossings.blocked(x,y,z,r)||village.blocked(x,y,z,r)||precinct.blocked(x,y,z,r)||court.blocked(x,y,z,r)||palace.blocked(x,y,z,r)||pavilion.blocked(x,y,z,r)
@@ -790,6 +808,10 @@ export async function makeGardens(scene,renderer,fullQuality=true,antialias=rend
     uniforms.shadows.value=shadows.texture
     for(const part of hidden)part.visible=true
   }
+  await stage('lighting')
+  renderer.setRenderTarget(shadows)
+  await renderer.compileAsync(group,sun)
+  await stage('shadows')
   bakeLight()
 
   // The river mirror is at sea level. Capture each raised channel's

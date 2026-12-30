@@ -1,0 +1,292 @@
+/* Keep the crest, dismissal controls and frame in place while the page scrolls. */
+#menu {
+  --gold: #f4ce87;
+  --line: #e4cc932e;
+  --jade: #26605d;
+  --gutter: clamp(18px, 5vw, 30px);
+  width: min(400px, 94vw);
+  max-height: calc(100dvh - 2 * max(12px, env(safe-area-inset-top), env(safe-area-inset-bottom)));
+  padding: 18px var(--gutter) 24px;
+  color: #fff6dd;
+  border: 1px solid #e2bd78;
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse 85% 230px at 50% 0%, #2f776968, transparent),
+    linear-gradient(158deg, #103e45, #082d35 54%, #0b3739);
+  box-shadow: inset 0 0 0 5px #092e34, inset 0 0 0 6px #dcb26c63,
+              0 18px 64px #001a24a6;
+}
+#menu[open] { display: flex; flex-direction: column }
+#menu::backdrop { background: #021d28a3; backdrop-filter: blur(5px) }
+#menu::before {
+  content: "";
+  flex: none;
+  height: 32px;
+  margin: 0 28px 4px;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 204 32'%3E%3Cg fill='%23f4ce87'%3E%3Cpath d='M0 19l55-1 5-3 5 3h12v1H65l-5 3-5-3zM204 19l-55-1-5-3-5 3h-12v1h12l5 3 5-3zM102 5q-9 10 0 19 9-9 0-19M102 27Q90 28 81 16q14 0 21 11 7-11 21-11-9 12-21 11'/%3E%3Ccircle cx='102' cy='1.5' r='1.3'/%3E%3C/g%3E%3Cpath d='M90 16l-2-8q7 2 10 9m16-1 2-8q-7 2-10 9M84 24q6 6 18 6t18-6' fill='none' stroke='%23f4ce87' stroke-width='1.3'/%3E%3C/svg%3E");
+}
+#menu section {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #ddb97988 transparent;
+  scrollbar-width: thin;
+  margin-inline: -5px;
+  padding: 5px;
+  scroll-padding: 5px;
+}
+#menu h1 {
+  font: normal clamp(26px, 7vw, 33px)/1.14 Georgia, serif;
+  text-align: center;
+  letter-spacing: .015em;
+  margin: 0 0 18px;
+}
+#menu p { margin: 12px 0 0; color: #d5e6dc; line-height: 1.55; text-wrap: pretty }
+#menu button { transition: background-color .15s, border-color .15s }
+#menu #close {
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  color: var(--gold);
+}
+#menu .resume {
+  flex: none;
+  min-height: 46px;
+  padding: 10px;
+  margin-top: 14px;
+  border: 1px solid #ffebb2;
+  border-radius: 5px;
+  color: #102e31;
+  background: linear-gradient(#fff5cf70, transparent) #edbf74;
+  box-shadow: inset 0 0 0 3px #eebf76, inset 0 0 0 4px #9c622959;
+  font: bold 17px/1.25 Georgia, serif;
+  letter-spacing: .025em;
+}
+#menu .resume:is(:hover, :focus-visible) { background-color: #ffe6aa }
+
+#menu :is(#paused, #memories) button {
+  display: flex;
+  gap: 12px;
+  text-align: left;
+  background: transparent;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 9px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+#menu #modes:has(button:not([hidden])) {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 9px;
+  padding: 0;
+  border: 0;
+}
+#menu #modes button {
+  justify-content: center;
+  padding-inline: 6px;
+  font: 18px/1.2 Georgia, serif;
+  color: var(--gold);
+  border: 1px solid #efcb82a3;
+  border-radius: 5px;
+  background: #23625d75;
+}
+#menu #modes button::before, #menu #modes button::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+#menu #paused > button::before {
+  content: "";
+  flex: 0 0 20px;
+  height: 20px;
+  background: var(--gold);
+  mask: var(--mark) center / contain no-repeat;
+}
+#menu #replays { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.6' fill='none'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M10 8v8l6-4z'/%3E%3C/svg%3E") }
+#menu #sun { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.6' fill='none'%3E%3Ccircle cx='12' cy='12' r='5'/%3E%3Cpath d='M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2'/%3E%3C/svg%3E") }
+#menu #sound { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.6' fill='none'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3zM15 8q4 4 0 8m3-11q7 7 0 14'/%3E%3C/svg%3E") }
+#menu [data-section="guide"] { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.6' fill='none'%3E%3Cpath d='M2 5q5-2 10 1 5-3 10-1v13q-5-2-10 1-5-3-10-1zM12 6v13'/%3E%3C/svg%3E") }
+#menu [data-section="plumage"] { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.6' fill='none'%3E%3Cpath d='M5 19C5 6 16 0 20 4q3 3-1 8h-4l2 2q-5 5-12 5ZM2 22 15 9'/%3E%3C/svg%3E") }
+#menu #reset { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.6' fill='none'%3E%3Cpath d='M4 4v6h6M4 10a8 8 0 1 1 1 7'/%3E%3C/svg%3E") }
+#menu #paused [data-section]::after, #menu #memories > button::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid var(--gold);
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+  margin-left: auto;
+}
+#menu #memories > button { color: var(--gold) }
+#menu #memories > button::before { margin-left: 0; transform: rotate(-135deg) }
+#menu #paused #sun::after { margin-left: 0 }
+#sun span, #cycle-label span { margin-left: auto; color: var(--gold); font-size: 13px }
+
+/* Preview the paused flight alongside the sky swatches. */
+body:has(#menu[open] #atmosphere:not([hidden])) #hud { visibility: hidden }
+#menu:has(#atmosphere:not([hidden])) {
+  --gutter: 21px;
+  width: min(382px, 95vw);
+  margin-right: var(--inset);
+}
+#menu:has(#atmosphere:not([hidden]))::backdrop { background: transparent; backdrop-filter: none }
+#atmosphere h2 { margin: 16px 0 8px; font: 20px Georgia, serif }
+#periods, #mist { display: grid; gap: 6px; grid-template-columns: repeat(4, minmax(0, 1fr)) }
+#atmosphere button {
+  border-radius: 6px;
+  min-height: 42px;
+  padding: 5px 2px;
+  gap: 5px;
+  font-size: 12px;
+  background: #082931;
+}
+#atmosphere button:is(:hover, :focus-visible) { background: var(--jade) }
+#atmosphere [aria-pressed=true] {
+  color: var(--gold);
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px;
+  background: #265954;
+}
+#periods i {
+  --orb: 50% 40%;
+  width: calc(100% - 6px);
+  height: 36px;
+  position: relative;
+  border-radius: 3px;
+  background:
+    radial-gradient(circle at var(--orb), #fffbd4 4px, #ffe9a784 5px, transparent 13px),
+    linear-gradient(var(--top), var(--rim) 76%);
+}
+#periods i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #092c3bc9;
+  clip-path: polygon(0 63%, 9% 51%, 24% 68%, 31% 61%, 50% 80%, 65% 73%, 79% 53%, 85% 58%, 100% 35%, 100% 100%, 0 100%);
+}
+#periods [value=dawn] i { --orb: 33% 62% }
+#periods [value=morning] i { --orb: 36% 38% }
+#periods [value=day] i { --orb: 50% 24% }
+#periods [value=golden] i { --orb: 62% 45% }
+#periods [value=sunset] i { --orb: 64% 65% }
+#periods :is([value=predawn], [value=dusk], [value=night]) i {
+  background:
+    radial-gradient(circle at 20% 33%, white .6px, transparent 1px),
+    radial-gradient(circle at 41% 19%, white .5px, transparent 1px),
+    radial-gradient(circle at 84% 18%, white .5px, transparent 1px),
+    linear-gradient(var(--top), var(--rim) 80%);
+}
+#periods [value=night] i::before {
+  content: "";
+  position: absolute;
+  right: 27%;
+  top: 14%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: -3px 2px #fff5d9;
+}
+#cycle-label { display: flex; align-items: center; gap: 9px; margin-top: 12px; min-height: 38px; cursor: pointer }
+#cycle { accent-color: var(--gold); width: 18px; height: 18px; margin: 0 }
+@media (max-width: 780px), (max-height: 500px) {
+  #menu:has(#atmosphere:not([hidden])) {
+    --gutter: 14px;
+    margin: auto auto max(10px, env(safe-area-inset-bottom));
+    padding-block: 10px 16px;
+    max-height: 70dvh;
+  }
+  #menu:has(#atmosphere:not([hidden]))::before { display: none }
+  #menu #atmosphere h1 { font-size: 24px; margin: 4px auto 18px }
+  #menu #atmosphere h2 { font-size: 17px; margin: 8px 0 5px }
+  #periods i { height: 26px }
+  #periods button { font-size: clamp(10px, 3vw, 12px) }
+  #cycle-label { margin-top: 6px }
+  #menu:has(#atmosphere:not([hidden])) .resume { margin-top: 2px }
+}
+@media (min-width: 540px) and (max-height: 500px) {
+  #menu:has(#atmosphere:not([hidden])) {
+    margin: auto max(10px, env(safe-area-inset-right)) auto auto;
+    max-height: calc(100dvh - 12px);
+    width: 344px;
+  }
+  #menu #atmosphere h1 { margin-bottom: 10px }
+  #periods i { height: 20px }
+  #periods button { font-size: 11px }
+  #atmosphere button { gap: 3px }
+  #cycle-label { margin-top: 3px }
+}
+
+#menu:has(#guide:not([hidden])) { width: min(94vw, 456px) }
+#menu dl { grid-template-columns: minmax(0, 1fr) auto; gap: 0; margin: 0 }
+#menu :is(dt, dd) { padding-block: 5px; border-bottom: 1px solid var(--line) }
+#menu dd { padding-left: 8px; color: var(--gold); font-weight: 600 }
+@media (min-width: 800px) {
+  #menu:has(#guide:not([hidden])) { width: min(94vw, 800px) }
+  #menu dl { grid-template-columns: repeat(2, minmax(0, 1fr) auto); grid-auto-flow: row dense }
+  #menu dt:nth-of-type(-n+9) { grid-column: 1 }
+  #menu dd:nth-of-type(-n+9) { grid-column: 2; margin-right: 28px }
+  #menu dt:nth-of-type(n+10) { grid-column: 3 }
+  #menu dd:nth-of-type(n+10) { grid-column: 4 }
+}
+
+/* Leave the bird in full light when editing its plumage. */
+#menu:has(#plumage:not([hidden])) { width: min(94vw, 360px) }
+#menu:has(#plumage:not([hidden]))::backdrop { background: transparent; backdrop-filter: none }
+#menu #choices button {
+  min-width: 0;
+  padding: 7px 4px;
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+  background: #082931;
+}
+#menu #choices i { height: 20px; border-radius: 9px 1px; box-shadow: inset 0 0 0 1px #fff7d733 }
+#menu #choices [aria-pressed="true"] {
+  color: var(--gold);
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px;
+  font-weight: 700;
+}
+#menu #paints label { padding: 8px 5px; min-height: 44px; border-color: var(--line) }
+#menu #paints i {
+  flex: none;
+  border-radius: 50% 50% 50% 3px;
+  border-color: #ffe4bcb3;
+  box-shadow: 0 0 0 2px #001f27;
+}
+#menu #paints code { color: #d5e6dc; letter-spacing: .04em }
+#menu :is(#paused, #memories, #choices) button:is(:hover, :focus-visible),
+#menu #close:is(:hover, :focus-visible), #menu #paints label:is(:hover, :focus-within) {
+  background-color: var(--jade);
+}
+#menu button:focus-visible, #menu #paints label:focus-within {
+  outline: 2px solid #fff1bd;
+  outline-offset: 2px;
+}
+@media (max-width: 690px) {
+  #menu:has(#plumage:not([hidden])) {
+    margin: auto auto max(10px, env(safe-area-inset-bottom));
+    max-height: 66dvh;
+    padding: 12px var(--gutter) 18px;
+  }
+  #menu #plumage h1 { margin-bottom: 10px }
+}
+@media (max-height: 610px) {
+  #menu { padding-block: 12px 16px }
+  #menu::before { height: 24px; margin-bottom: 0 }
+  #menu h1 { font-size: 26px; margin-bottom: 10px }
+  #menu .resume { margin-top: 6px }
+  #menu #close { top: 9px; right: 9px }
+}
+@media (prefers-reduced-motion: reduce) {
+  #menu button { transition: none }
+}
+@media (forced-colors: active) {
+  #menu :is(#choices, #atmosphere) [aria-pressed="true"] { border: 3px double Highlight }
+  #menu :is(#choices, #paints) i { forced-color-adjust: none }
+}

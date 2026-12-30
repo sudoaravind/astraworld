@@ -1,0 +1,596 @@
+[
+  {
+    "uv": [
+      597,
+      756
+    ],
+    "suggested_uv": [
+      597,
+      756
+    ],
+    "plan_scale": 1,
+    "centre_ground": 1.094,
+    "slab_ground_range": [
+      0.491,
+      1.188
+    ],
+    "plot_m": [
+      12.0,
+      7.5
+    ],
+    "a": 0.3,
+    "house": "Lac",
+    "x": 51.3,
+    "z": -73.2,
+    "yaw": 2.841593,
+    "spine_m": 46.861,
+    "minor_m": 8.145
+  },
+  {
+    "uv": [
+      651,
+      761
+    ],
+    "suggested_uv": [
+      651,
+      761
+    ],
+    "plan_scale": 1,
+    "centre_ground": 1.125,
+    "slab_ground_range": [
+      0.935,
+      1.188
+    ],
+    "plot_m": [
+      13.8,
+      9.6
+    ],
+    "a": 0.4,
+    "house": "Rain",
+    "x": 35.1,
+    "z": -74.7,
+    "yaw": 2.741593,
+    "spine_m": 29.816,
+    "minor_m": 7.44
+  },
+  {
+    "uv": [
+      707,
+      785
+    ],
+    "suggested_uv": [
+      707,
+      785
+    ],
+    "plan_scale": 1,
+    "centre_ground": 1.188,
+    "slab_ground_range": [
+      1.125,
+      1.188
+    ],
+    "plot_m": [
+      15.3,
+      8.4
+    ],
+    "a": -0.47,
+    "house": "Sheaf",
+    "x": 18.3,
+    "z": -81.9,
+    "yaw": 3.611593,
+    "spine_m": 14.648,
+    "minor_m": 2.63
+  },
+  {
+    "uv": [
+      839,
+      779
+    ],
+    "suggested_uv": [
+      839,
+      773
+    ],
+    "plan_scale": 0.92,
+    "centre_ground": 1.062,
+    "slab_ground_range": [
+      0.887,
+      1.188
+    ],
+    "plot_m": [
+      10.2,
+      6.6
+    ],
+    "a": -0.28,
+    "house": "Reed",
+    "x": -21.3,
+    "z": -78.3,
+    "yaw": 3.421593,
+    "spine_m": 9.269,
+    "minor_m": 2.623
+  },
+  {
+    "uv": [
+      882,
+      778
+    ],
+    "suggested_uv": [
+      882,
+      778
+    ],
+    "plan_scale": 1,
+    "centre_ground": 1.125,
+    "slab_ground_range": [
+      0.968,
+      1.188
+    ],
+    "plot_m": [
+      9.6,
+      6.6
+    ],
+    "a": -0.17,
+    "house": "Indigo",
+    "x": -34.2,
+    "z": -79.8,
+    "yaw": 3.311593,
+    "spine_m": 19.746,
+    "minor_m": 5.232
+  },
+  {
+    "uv": [
+      932,
+      796
+    ],
+    "suggested_uv": [
+      932,
+      796
+    ],
+    "plan_scale": 1,
+    "centre_ground": 1.188,
+    "slab_ground_range": [
+      1.125,
+      1.188
+    ],
+    "plot_m": [
+      12.6,
+      8.1
+    ],
+    "a": 0.32,
+    "house": "Lac",
+    "x": -49.2,
+    "z": -85.2,
+    "yaw": 2.821593,
+    "spine_m": 31.228,
+    "minor_m": 7.096
+  },
+  {
+    "uv": [
+      975,
+      806
+    ],
+    "suggested_uv": [
+      975,
+      806
+    ],
+    "plan_scale": 1,
+    "centre_ground": 1.188,
+    "slab_ground_range": [
+      1.188,
+      1.188
+    ],
+    "plot_m": [
+      10.5,
+      8.4
+    ],
+    "a": 0.14,
+    "house": "Indigo",
+    "x": -62.1,
+    "z": -88.2,
+    "yaw": 3.001593,
+    "spine_m": 45.175,
+    "minor_m": 8.505
+  },
+  {
+    "uv": [
+      638,
+      831
+    ],
+    "suggested_uv": [
+      638,
+      831
+    ],
+    "plan_scale": 1,
+    "centre_ground": 1.188,
+    "slab_ground_range": [
+      1.188,
+      1.188
+    ],
+    "plot_m": [
+      13.2,
+      7.2
+    ],
+    "a": -0.16,
+    "house": "Lac",
+    "x": 39.0,
+    "z": -95.7,
+    "yaw": 3.301593,
+    "spine_m": 25.11,
+    "minor_m": 3.153
+  },
+  {
+    "uv": [
+      699,
+      863
+    ],
+    "suggested_uv": [
+      699,
+      863
+    ],
+    "plan_scale": 1,
+    "centre_ground": 1.188,
+    "slab_ground_range": [
+      1.188,
+      1.188
+    ],
+    "plot_m": [
+      10.2,
+      7.8
+    ],
+    "a": 0.34,
+    "house": "Reed",
+    "x": 20.7,
+    "z": -105.3,
+    "yaw": 2.801593,
+    "spine_m": 8.344,
+    "minor_m": 5.209
+  },
+  {
+    "uv": [
+      754,
+      815
+    ],
+    "suggested_uv": [
+      754,
+      815
+    ],
+    "plan_scale": 1,
+    "centre_ground": 1.188,
+    "slab_ground_range": [
+      1.188,
+      1.188
+    ],
+    "plot_m": [
+      10.2,
+      8.1
+    ],
+    "a": -0.27,
+    "house": "Indigo",
+    "x": 4.2,
+    "z": -90.9,
+    "yaw": 3.411593,
+    "spine_m": 8.285,
+    "minor_m": 4.732
+  },
+  {
+    "uv": [
+      576,
+      894
+    ],
+    "suggested_uv": [
+      576,
+      894
+    ],
+    "plan_scale": 1,
+    "centre_ground": 1.188,
+    "slab_ground_range": [
+      1.066,
+      1.188
+    ],
+    "plot_m": [
+      12.9,
+      9.3
+    ],
+    "a": 0.38,
+    "house": "Rain",
+    "x": 57.6,
+    "z": -114.6,
+    "yaw": 2.761593,
+    "spine_m": 11.097,
+    "minor_m": 21.852
+  },
+  {
+    "uv": [
+      646,
+      891
+    ],
+    "suggested_uv": [
+      646,
+      891
+    ],
+    "plan_scale": 1,
+    "centre_ground": 1.188,
+    "slab_ground_range": [
+      1.188,
+      1.188
+    ],
+    "plot_m": [
+      18.9,
+      9.6
+    ],
+    "a": 0.22,
+    "house": "Sheaf",
+    "x": 36.6,
+    "z": -113.7,
+    "yaw": 2.921593,
+    "spine_m": 4.436,
+    "minor_m": 19.888
+  },
+  {
+    "uv": [
+      742,
+      914
+    ],
+    "suggested_uv": [
+      742,
+      916
+    ],
+    "plan_scale": 1,
+    "centre_ground": 1.188,
+    "slab_ground_range": [
+      1.188,
+      1.188
+    ],
+    "plot_m": [
+      11.1,
+      9.0
+    ],
+    "a": -0.54,
+    "house": "Reed",
+    "x": 7.8,
+    "z": -121.2,
+    "yaw": 3.681593,
+    "spine_m": 2.692,
+    "minor_m": 4.33
+  },
+  {
+    "uv": [
+      599,
+      822
+    ],
+    "suggested_uv": [
+      599,
+      822
+    ],
+    "plan_scale": 0.88,
+    "centre_ground": 1.188,
+    "slab_ground_range": [
+      1.188,
+      1.188
+    ],
+    "plot_m": [
+      9.0,
+      6.3
+    ],
+    "a": 3.11,
+    "house": "Indigo",
+    "x": 50.7,
+    "z": -93.0,
+    "yaw": 0.031593,
+    "spine_m": 31.317,
+    "minor_m": 3.621
+  },
+  {
+    "uv": [
+      550,
+      856
+    ],
+    "suggested_uv": [
+      550,
+      856
+    ],
+    "plan_scale": 0.94,
+    "centre_ground": 1.125,
+    "slab_ground_range": [
+      0.938,
+      1.188
+    ],
+    "plot_m": [
+      9.9,
+      6.9
+    ],
+    "a": -1.41,
+    "house": "Reed",
+    "x": 65.4,
+    "z": -103.2,
+    "yaw": 4.551593,
+    "spine_m": 26.948,
+    "minor_m": 12.662
+  },
+  {
+    "uv": [
+      677,
+      834
+    ],
+    "suggested_uv": [
+      677,
+      834
+    ],
+    "plan_scale": 0.85,
+    "centre_ground": 1.188,
+    "slab_ground_range": [
+      1.188,
+      1.188
+    ],
+    "plot_m": [
+      8.4,
+      6.0
+    ],
+    "a": -2.53,
+    "house": "Indigo",
+    "x": 27.3,
+    "z": -96.6,
+    "yaw": 5.671593,
+    "spine_m": 19.809,
+    "minor_m": 2.595
+  },
+  {
+    "uv": [
+      693,
+      896
+    ],
+    "suggested_uv": [
+      693,
+      896
+    ],
+    "plan_scale": 0.89,
+    "centre_ground": 1.188,
+    "slab_ground_range": [
+      1.188,
+      1.188
+    ],
+    "plot_m": [
+      9.0,
+      6.3
+    ],
+    "a": -0.4,
+    "house": "Indigo",
+    "x": 22.5,
+    "z": -115.2,
+    "yaw": 3.541593,
+    "spine_m": 2.598,
+    "minor_m": 13.654
+  },
+  {
+    "uv": [
+      737,
+      864
+    ],
+    "suggested_uv": [
+      737,
+      864
+    ],
+    "plan_scale": 0.85,
+    "centre_ground": 1.188,
+    "slab_ground_range": [
+      1.188,
+      1.188
+    ],
+    "plot_m": [
+      10.2,
+      6.3
+    ],
+    "a": 0.19,
+    "house": "Lac",
+    "x": 9.3,
+    "z": -105.6,
+    "yaw": 2.951593,
+    "spine_m": 2.605,
+    "minor_m": 2.592
+  },
+  {
+    "uv": [
+      627,
+      782
+    ],
+    "suggested_uv": [
+      627,
+      782
+    ],
+    "plan_scale": 0.85,
+    "centre_ground": 1.188,
+    "slab_ground_range": [
+      1.188,
+      1.188
+    ],
+    "plot_m": [
+      8.7,
+      6.0
+    ],
+    "a": 0.22,
+    "house": "Reed",
+    "x": 42.3,
+    "z": -81.0,
+    "yaw": 2.921593,
+    "spine_m": 40.055,
+    "minor_m": 2.606
+  },
+  {
+    "uv": [
+      803,
+      769
+    ],
+    "suggested_uv": [
+      803,
+      769
+    ],
+    "plan_scale": 0.87,
+    "centre_ground": 1.125,
+    "slab_ground_range": [
+      0.809,
+      1.188
+    ],
+    "plot_m": [
+      10.5,
+      6.6
+    ],
+    "a": 1.08,
+    "house": "Lac",
+    "x": -10.5,
+    "z": -77.1,
+    "yaw": 2.061593,
+    "spine_m": 2.542,
+    "minor_m": 3.571
+  },
+  {
+    "uv": [
+      744,
+      758
+    ],
+    "suggested_uv": [
+      744,
+      758
+    ],
+    "plan_scale": 0.86,
+    "centre_ground": 1.062,
+    "slab_ground_range": [
+      0.938,
+      1.125
+    ],
+    "plot_m": [
+      9.0,
+      6.3
+    ],
+    "a": 0.05,
+    "house": "Reed",
+    "x": 7.2,
+    "z": -73.8,
+    "yaw": 3.091593,
+    "spine_m": 5.132,
+    "minor_m": 18.877
+  },
+  {
+    "uv": [
+      994,
+      779
+    ],
+    "suggested_uv": [
+      994,
+      779
+    ],
+    "plan_scale": 0.91,
+    "centre_ground": 1.094,
+    "slab_ground_range": [
+      0.938,
+      1.188
+    ],
+    "plot_m": [
+      12.3,
+      8.4
+    ],
+    "a": 0.18,
+    "house": "Rain",
+    "x": -67.8,
+    "z": -80.1,
+    "yaw": 2.961593,
+    "spine_m": 50.387,
+    "minor_m": 17.065
+  }
+]

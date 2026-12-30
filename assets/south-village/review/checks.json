@@ -1,0 +1,258 @@
+{
+  "Lac": {
+    "skyline": {
+      "triangles": 2432,
+      "bytes": 777236
+    },
+    "triangles": 15926,
+    "vertices": 32122,
+    "meshes": 1,
+    "bytes": 5180204,
+    "atlas": [
+      3072,
+      3072
+    ],
+    "packed": 2,
+    "envelope": [
+      11.59,
+      6.9908
+    ],
+    "boundsBlender": [
+      [
+        -5.784,
+        -3.4954,
+        0.0
+      ],
+      [
+        5.795,
+        3.4479,
+        5.301
+      ]
+    ],
+    "clearanceBlender": [
+      {
+        "start": [
+          -6.9,
+          -2.082,
+          1.164
+        ],
+        "end": [
+          6.85,
+          -2.082,
+          1.164
+        ],
+        "radius_m": 0.341
+      }
+    ]
+  },
+  "Rain": {
+    "skyline": {
+      "triangles": 4292,
+      "bytes": 994408
+    },
+    "triangles": 23358,
+    "vertices": 47796,
+    "meshes": 1,
+    "bytes": 6013072,
+    "atlas": [
+      3072,
+      3072
+    ],
+    "packed": 2,
+    "envelope": [
+      12.7541,
+      8.578
+    ],
+    "boundsBlender": [
+      [
+        -6.377,
+        -4.289,
+        0.0
+      ],
+      [
+        6.3767,
+        4.1123,
+        5.2224
+      ]
+    ],
+    "clearanceBlender": [
+      {
+        "start": [
+          0,
+          -5.28,
+          1.34
+        ],
+        "end": [
+          0,
+          0,
+          1.34
+        ],
+        "radius_m": 0.886
+      },
+      {
+        "start": [
+          0,
+          0,
+          1.34
+        ],
+        "end": [
+          0,
+          0,
+          6.32
+        ],
+        "radius_m": 0.886
+      }
+    ]
+  },
+  "Indigo": {
+    "skyline": {
+      "triangles": 1646,
+      "bytes": 743752
+    },
+    "triangles": 11827,
+    "vertices": 24127,
+    "meshes": 1,
+    "bytes": 3703492,
+    "atlas": [
+      2560,
+      2560
+    ],
+    "packed": 2,
+    "envelope": [
+      9.4327,
+      6.417
+    ],
+    "boundsBlender": [
+      [
+        -4.6675,
+        -3.2085,
+        0.0
+      ],
+      [
+        4.7164,
+        3.173,
+        5.2383
+      ]
+    ],
+    "clearanceBlender": [
+      {
+        "start": [
+          -5.13,
+          -1.747,
+          1.539
+        ],
+        "end": [
+          3.23,
+          -1.747,
+          1.539
+        ],
+        "radius_m": 0.265
+      }
+    ]
+  },
+  "Reed": {
+    "skyline": {
+      "triangles": 1102,
+      "bytes": 763408
+    },
+    "triangles": 14500,
+    "vertices": 30324,
+    "meshes": 1,
+    "bytes": 4013736,
+    "atlas": [
+      2560,
+      2560
+    ],
+    "packed": 2,
+    "envelope": [
+      9.5688,
+      6.4368
+    ],
+    "boundsBlender": [
+      [
+        -4.7844,
+        -3.2184,
+        0.0
+      ],
+      [
+        4.7844,
+        3.2184,
+        5.4749
+      ]
+    ],
+    "clearanceBlender": [
+      {
+        "start": [
+          -5.49,
+          -1.792,
+          1.532
+        ],
+        "end": [
+          5.49,
+          -1.792,
+          1.532
+        ],
+        "radius_m": 0.257
+      }
+    ]
+  },
+  "Sheaf": {
+    "skyline": {
+      "triangles": 2336,
+      "bytes": 830488
+    },
+    "triangles": 31055,
+    "vertices": 64503,
+    "meshes": 1,
+    "bytes": 7031840,
+    "atlas": [
+      3072,
+      3072
+    ],
+    "packed": 2,
+    "envelope": [
+      14.479,
+      8.096
+    ],
+    "boundsBlender": [
+      [
+        -7.2395,
+        -4.0258,
+        0.0
+      ],
+      [
+        7.1819,
+        4.048,
+        6.0221
+      ]
+    ],
+    "clearanceBlender": [
+      {
+        "start": [
+          -1.98,
+          -4.665,
+          1.538
+        ],
+        "end": [
+          -1.98,
+          4.665,
+          1.538
+        ],
+        "radius_m": 0.969
+      },
+      {
+        "start": [
+          -7.77,
+          0.203,
+          1.087
+        ],
+        "end": [
+          1.56,
+          0.203,
+          1.087
+        ],
+        "radius_m": 0.519
+      }
+    ]
+  }
+}

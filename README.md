@@ -1,5 +1,103 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+# Astra World
 
-# astraworld
+Run `make run` with Python 3 and open [Astra World](http://localhost:8080/). The game is a static WebGL 2 site in [web](web/). All runtime files are local and no build step is required. Use `make test` with Node 22 or newer.
 
-Created in [T3 Code](https://t3.codes).
+## The Garden That Let the River Through
+
+Fly as Pip, the sunbird of the Chola Water Gardens. Start in Free Flight and choose **Begin story** whenever you want to visit Mullai. You can also [open the story directly](http://localhost:8080/?mode=story). The [story outline](STORY.md) and [50-second game reel](assets/story/garden-flight.mp4) include the ending.
+
+Follow the gold marker to the red-leafed twig. Fly low enough to pick it up, weave it into the nest and call to Mullai. The river changes as you complete objectives. You can take your time exploring between flights. During the rescue, circle each roof in either direction until the gold ring fills. Stay close and above the roof. The optional flight guide can help with the turns.
+
+Use **Pause** to switch between the story and Free Flight, replay scenes, or change the sound. The game saves each completed action in this browser on the current site. Stick with the same address and port to keep using the same save. **After the rain** keeps the changes to the valley. **Free Flight** takes you back to spring. Both stay available if you choose **Play story again**.
+
+Sound starts on your first keypress, click or tap. Try **X** near Mullai and listen for her answer. Turn the camera by the waterfall to hear the cascades move across the stereo field. [Listen to a 21-second sample](assets/story/garden-sounds.m4a).
+
+## Walk with Mullai
+
+[Open the garden walk](http://localhost:8080/?start=mullai&quality=balanced) or [watch the 15-second recording](assets/story/mullai-b/Mullai-B-in-game.mp4). Mullai follows the path from the waterfall. Press **W** to take over and **A** or **D** to turn. Drag to look around, press **Space** to pause, **R** to restart or **Esc** to return to Free Flight. On touchscreens, hold to walk and slide sideways to steer.
+
+This start loads its own 3D figure and baked cloth animation. The game follows the terrain and advances the animation by distance travelled. To rebuild the clip with Blender 5.3, run `blender -b assets/story/mullai-b/Mullai-B-greeting.blend -P assets/story/mullai-b/export_walk.py` from the project root.
+
+## Free Flight
+
+Choose a destination on the map for a guided flight, or steer on your own. Try riding on the bow of Tara’s ferry, visiting the basket in Mullai’s cottage or getting closer to Reed at the lake.
+
+The gouache finish is on by default. Hold **W** and **B** to see short streaks of gold and turquoise lift from Pip’s wingtips. Press **H** to hide the controls. [Watch a 12-second flight](exports/Astra-World-Gouache.mp4) or [download 13 views of the gardens](assets/gardens/views/Astra-World-Gouache.zip). The trails follow your device’s reduced motion setting.
+
+Press **T** or tap the rising sun to preview eight times of day, from pre-dawn to night. **Auto** mist gathers over the water at dawn and thins toward midday. You can also choose **Off**, **Light** or **Thick** at any time. Try flying low under the west bridge to see the mist reflected in the river.
+
+Turn on **Cycle through the day** to let the light change over six minutes of Free Flight. Opening a menu or the map pauses the cycle. The browser remembers your settings. Story scenes keep their own weather. [Watch a 12-second time-lapse at the west bridge](exports/Astra-World-Daylight.mp4).
+
+The game renders the map and reflections at the display’s native resolution by default. On lower-density screens it takes extra samples up to a 4K pixel budget. For a lighter GPU load, open [balanced mode](http://localhost:8080/?quality=balanced) or append `&quality=balanced` to a start link. To skip the extra colour and depth buffers and see the original scenery, [turn off the brush pass](http://localhost:8080/?paint=off) or append `&paint=off`.
+
+[Try Jade Mirror at the west bridge](http://localhost:8080/?start=bridge&water=jade) or [watch the flight](assets/jade-mirror/flight.mp4). Hover to see each downstroke disturb the surface, hold W to skim, then tap Space to lift away. Add `water=jade` to any start URL for the reflective water and lower flight over the river.
+
+Start over the pool in Banyan Grove, facing the west bridge and Queen’s Garden. Fly under a bridge, follow the river north to the palace, or cross the island toward the temple. The bird follows rising ground and can climb to 72 m above water.
+
+[Start over the river](http://localhost:8080/?start=valley) at 13 m to see Lotus Court against the mountains and clouds. The distant ridges are a painted backdrop. You can still fly beyond the gardens.
+
+Fly towards the [west](http://localhost:8080/?start=bridge), [east](http://localhost:8080/?start=bridge-east) or [south](http://localhost:8080/?start=bridge-south) bridge. Hold W from each start to pass under the centre arch.
+
+[Start over the lotus pond](http://localhost:8080/?start=pavilion) in the Queen’s Garden. Hold W to fly through the pavilion beneath its painted ceiling.
+
+[Start over the temple tank](http://localhost:8080/?start=temple) to face Lotus Court directly. Rise to about 4.1 m on the approach and steer past Nandi to enter the central aisle.
+
+[Start in the west cloister](http://localhost:8080/?start=cloister) and hold W to fly north past the peacock mural. Turn right under the hipped roof at the far end. [See the four shrines and the west bank shelter](assets/temple-precinct/map/gallery.html).
+
+[Start at the Royal Palace](http://localhost:8080/?start=palace) to hover over the north river. Hold W at the starting height to pass under the garland, through the audience hall and out to the inner pool.
+
+[Start in the south village](http://localhost:8080/?start=village) to look across the painted houses toward Lotus Court. Descend to 2.4 m beside the tiled veranda to fly between the posts and the painted doors.
+
+[Start at the river market](http://localhost:8080/?start=market). Hold W to cross the quay, slip between the first red and cream awnings and fly through Egret Hall.
+
+| Action | Controls |
+| --- | --- |
+| Fly forward | W or ↑ |
+| Turn | A and D or ← and → |
+| Brake, then back up | S or ↓ |
+| Rise / dive | Space / Shift or E / Q |
+| Boost | Hold B while flying forward |
+| Perch or take off | L |
+| Give Pip’s three-note call | X |
+| Begin or continue the story, or use the action shown | Enter |
+| Guide Pip to an objective or release the guide | G, or steer to take over |
+| Skip a scene | K or Esc |
+| Look around the bird | Drag with the left mouse button |
+| Recenter camera | Double-click the scene |
+| Reset position | R |
+| Pause for a north-up map / return to flight | Map button or M |
+| Time of day and mist in Free Flight | Rising sun button or T |
+| Pip’s colors | Feather button or C |
+| Pause / help | Esc or P / ? |
+| Toggle HUD / fullscreen | H / F |
+
+On desktop, use the keyboard to fly. Dragging the mouse orbits the camera independently of the bird’s flight path. Release to keep the viewing angle. On touchscreens, hold to fly, drag sideways to turn, drag up or down to change height, and release to coast to a hover. The five plumage colors persist in local storage for the current site.
+
+## Implementation
+
+- [Chola Water Gardens](web/gardens/) uses the [painting](Chola-water-gardens-map.png) and [plan](Chola-water-gardens-map.html) at 0.3 m per pixel. The plan's upper left is northwest. The [relief](web/gardens/ground.mjs) drives both the terrain mesh and the flight floor. Structures and trunks are solid, and the bird can pass through foliage. [Lotus Court](assets/chola-temple/map/README.md) loads the painted flight model on approach and uses the skyline model in the distance and on the overhead map.
+- The [south village](assets/south-village/README.md) shares five painted designs across 22 sites. Run `make village` to refresh both detail levels from the Blender exports.
+- The [river market](assets/river-market/README.md) includes Egret Hall, six shops, six cloth booths, landing steps and three jetties. Run `make market` to refresh both models.
+- The [Royal Palace](assets/royal-palace/README.md) streams the painted hall, galleries and three courts on approach from any side. Run `make palace` to refresh both models.
+- [Reedwater](assets/queens-pavilion/README.md) stands between the lotus pond and the east bridge. Run `make pavilion` to refresh its flight and skyline models.
+- The [garden crossings](assets/garden-crossings/README.md) use the painted timber models on approach and lighter geometry in the distance and overhead. Run `make crossings` to refresh all six GLBs.
+- [Garden planting](assets/gardens/planting.md) lists the sources for the trees, flowers, banks, cascades and rice. On approach, broad painted strokes give way to curved foliage and blossoms. The flight and reflection cameras share the same level of detail.
+- To edit the banks, paths or fields, change [sculpt.mjs](assets/gardens/sculpt.mjs). The [plan](web/gardens/plan.mjs) supplies coordinates to the [bridges](web/gardens/crossings.mjs) and [buildings](web/gardens/build.mjs). Run `npm ci --prefix assets/gardens` once, then `make gardens` to regenerate the height field and ground paint, copy the temple, village and Kadali tree, and test.
+- [Flight dynamics](web/loop.mjs) run at 60 ticks per second with at most six catch-up ticks.
+- [Browser loop](web/main.js) manages input, the chase camera, controls and color settings.
+- [Journey](web/story/journey.mjs) defines objectives, carrying, scenes and checkpoints. [Play](web/story/play.mjs) connects the flight controls and map to the people, ferry, garden, water, wildlife, sound and cameras.
+- [Sound](web/story/audio.mjs) uses Web Audio to synthesize the garden in real time. The wingbeats and ripples follow the bird rig and wake, and the rain follows the visible showers.
+- [Sunbird](web/bird.js) blends the Blender wingbeat with a glide, steering, gaze and tail movement. The flight feathers catch glints as the wings tilt. The game and model viewer share [five editable colors](web/pigments.js).
+- [Gouache](web/gouache.mjs) uses camera depth to anchor [dry brush marks](web/brushwork.mjs) to the scenery. The feathers carry finer strokes that bend with the rig. The [wingtip trails](web/wing-trails.mjs) trace the two outermost flight feathers as Pip banks and accelerates.
+- [Water and sky](web/water.js) sample the same painted panorama for the horizon and reflections. The [textures](web/paint/) are ready to use. To repaint them after editing [the generator](assets/horizon/paint.mjs), run `npm ci --ignore-scripts && npm run paint` in `assets/horizon`.
+- [Tests](tests/) cover flight dynamics, the bird rig, world geometry, the story route, flood levels and rescues.
+
+## Blender assets
+
+Use Blender MCP to inspect and edit the live Blender scene. Keep editable scenes and references under `assets/<name>/`. Follow the [sunbird build instructions](assets/sunbird/README.md) and run `make sunbird` to copy the GLB into the browser game and run the tests.
+
+The bundled [Three.js](web/vendor/three.LICENSE.txt) runtime includes GLTFLoader. To regenerate it after installing the sunbird viewer dependencies, run the following from the project root.
+
+```sh
+NODE_PATH="$PWD/assets/sunbird/.work/node_modules" assets/sunbird/.work/node_modules/.bin/esbuild web/vendor/entry.js --bundle --format=esm --minify --outfile=web/vendor/three.js
+```

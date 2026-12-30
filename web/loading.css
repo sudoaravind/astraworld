@@ -1,7 +1,7 @@
 #load{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:auto;background:radial-gradient(ellipse at 50% 38%,#215a57 0,#0e3840 45%,#071f2b 100%);text-align:center;padding:24px}
 #load>div{width:min(100%,344px)}
 #load img{filter:drop-shadow(0 1px 16px #ffdb9054)}
-#load strong{display:block;font:small-caps clamp(22px,6.8vw,30px) Georgia,serif;letter-spacing:.075em;margin:10px 0 30px}
+#load strong{display:block;font:small-caps clamp(28px,8vw,36px) Georgia,serif;letter-spacing:.075em;margin:10px 0 30px}
 .load-line{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px;font-variant-numeric:tabular-nums;color:#c4dbd4}
 #load-stage{font:italic 18px Georgia,serif;color:var(--cream);text-align:left}
 #load-percent{font-size:15px;font-weight:600;color:var(--sun)}

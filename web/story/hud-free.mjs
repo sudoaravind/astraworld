@@ -161,7 +161,7 @@ export function makeHud({sites},story,{action,choose,watch,point,sun}) {
       const title=cut.id==='ending'?'The Garden That Let the River Through':cut.title
       const active=cut.id==='ending'?cut.t>=4.5 : cut.id==='opening'&&cut.t<2.55
       cover.firstElementChild.hidden=!active
-      write(cover.querySelector('small'),cut.id==='ending'?'Three Notes Home':'The Garden That Let the River Through')
+      write(cover.querySelector('small'),cut.id==='ending'?'Pip':'The Garden That Let the River Through')
       write(cover.querySelector('strong'),title)
       return
     }

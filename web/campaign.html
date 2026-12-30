@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#193f49">
   <link rel="stylesheet" href="./loading.css">
   <link rel="icon" href="./garden.svg" type="image/svg+xml">
-  <title>Three Notes Home</title>
+  <title>Pip</title>
   <link rel="stylesheet" href="./campaign.css">
   <link rel="stylesheet" href="./story/flight.css">
   <link rel="stylesheet" href="./story/weave.css">
@@ -19,12 +19,12 @@
   <div id="load">
     <div>
       <img src="./garden.svg" alt="" width="86" height="76">
-      <strong>Three Notes Home</strong>
+      <strong>Pip</strong>
       <div class="load-line">
         <span id="load-stage" role="status">Loading game files</span>
         <span id="load-percent" aria-hidden="true">0%</span>
       </div>
-      <progress id="load-progress" aria-label="Opening Three Notes Home" max="100" value="0"></progress>
+      <progress id="load-progress" aria-label="Opening Pip" max="100" value="0"></progress>
       <div class="load-line">
         <span id="load-elapsed">0s elapsed</span>
         <span id="load-eta">Estimating…</span>
@@ -40,7 +40,7 @@
         <path d="M26 31C19 20 7 25 1 19c4 12 19 8 25 22 6-14 21-10 25-22-6 6-18 1-25 12Z" fill="currentColor" stroke="none"/>
         <path d="M7 31q12 3 16 11m22-11q-12 3-16 11"/>
       </svg>
-      <span>Three Notes Home</span>
+      <span>Pip</span>
     </header>
     <div id="bearing" aria-hidden="true"><div id="dial"></div><div class="needle"></div></div>
     <nav aria-label="Game controls">
@@ -150,7 +150,7 @@
     } catch (error) {
       console.error(error)
       document.getElementById('load-eta').textContent = 'Could not open'
-      document.getElementById('load-message').textContent = 'Open Three Notes Home from the local game server and retry.'
+      document.getElementById('load-message').textContent = 'Open Pip from the local game server and retry.'
       retry.hidden = false
     }
   </script>

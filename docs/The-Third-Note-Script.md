@@ -1,6 +1,6 @@
 # The Third Note
 
-*Three Notes Home  ·  Chola Water Gardens*
+*Pip  ·  Chola Water Gardens*
 
 The times follow the flight that returns for the parakeet. Each scene also gives the start of the quiet flight. Indented passages show how a different choice changes the exchange. The last scene stays open for visits after the credits.
 

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#193f49">
   <link rel="stylesheet" href="./loading.css">
   <link rel="icon" href="./garden.svg" type="image/svg+xml">
-  <title>Astra World · The Third Note</title>
+  <title>Three Notes Home</title>
   <script>
     const query = new URLSearchParams(location.search)
     if (query.has('take') || ['story','flood','after'].includes(query.get('mode'))) {
@@ -35,12 +35,12 @@
   <div id="load">
     <div>
       <img src="./garden.svg" alt="" width="86" height="76">
-      <strong>Astra World</strong>
+      <strong>Three Notes Home</strong>
       <div class="load-line">
         <span id="load-stage" role="status">Loading game files</span>
         <span id="load-percent" aria-hidden="true">0%</span>
       </div>
-      <progress id="load-progress" aria-label="Opening Astra World" max="100" value="0"></progress>
+      <progress id="load-progress" aria-label="Opening Three Notes Home" max="100" value="0"></progress>
       <div class="load-line">
         <span id="load-elapsed">0s elapsed</span>
         <span id="load-eta">Estimating…</span>
@@ -52,7 +52,7 @@
   <div id="hud" hidden>
     <header>
       <img src="./garden.svg" alt="" width="48" height="44">
-      <span>Astra World</span>
+      <span>Three Notes Home</span>
     </header>
     <div id="bearing" aria-hidden="true"><div id="dial"></div><svg class="needle" viewBox="0 0 50 14"><path d="m1 8 16-2 4 2-4 1Zm48 0L33 6l-4 2 4 1ZM25 0l4 7-4 7-4-7Z"/></svg></div>
     <nav>
@@ -182,7 +182,7 @@
     } catch (error) {
       console.error(error)
       document.getElementById('load-eta').textContent = 'Could not open'
-      document.getElementById('load-message').textContent = 'Open Astra World from the local game server and retry.'
+      document.getElementById('load-message').textContent = 'Open Three Notes Home from the local game server and retry.'
       retry.hidden = false
     }
   </script>

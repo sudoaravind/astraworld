@@ -1,6 +1,6 @@
-# Astra World
+# Three Notes Home
 
-Run `make run` with Python 3 and open [Astra World](http://localhost:8080/). The game is a static WebGL 2 site in [web](web/). All runtime files are local and no build step is required. Use `make test` with Node 22 or newer. To run another checkout alongside this one, use `make run PORT=8081` and open http://localhost:8081/.
+Run `make run` with Python 3 and open [Three Notes Home](http://localhost:8080/). The game is a static WebGL 2 site in [web](web/). All runtime files are local and no build step is required. Use `make test` with Node 22 or newer. To run another checkout alongside this one, use `make run PORT=8081` and open http://localhost:8081/.
 
 ## The Third Note
 

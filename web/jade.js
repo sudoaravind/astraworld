@@ -42,14 +42,14 @@ vec2 wakeSlope(vec2 p){
 vec3 wakeLight(vec2 p,vec2 wave,float paint){
   float crest=length(wave);
   float light=dot(wave,vec2(.31,.95))/max(.0001,crest);
-  float face=smoothstep(.013,.093,crest);
-  float lip=smoothstep(.045,.10,crest)*smoothstep(.1,.92,light);
+  float face=smoothstep(.012,.062,crest);
+  float lip=smoothstep(.027,.076,crest)*smoothstep(.1,.92,light);
   vec3 tint=vec3(.041,.048,.044)+vec3(.084,.098,.086)*light;
   vec3 gold=vec3(.18,.161,.105)*lip*clamp(.55+paint*2.8,0.,1.);
   // The small bright crests settle first. The broader wave can still bend
   // the reflection long after the wing has passed.
   float distance2=dot(p-player.xz,p-player.xz);
-  float fresh=exp(-distance2*mix(7.,35.,smoothstep(.005,.06,travel)));
+  float fresh=exp(-distance2*mix(7.,5.,smoothstep(.005,.06,travel)));
   float shadow=exp(-distance2*410.)*(1.-smoothstep(.06,.28,player.y));
   return (tint*face+gold)*fresh-vec3(.018,.044,.041)*shadow;
 }

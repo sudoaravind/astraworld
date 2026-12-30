@@ -108,3 +108,23 @@ dd{text-align:right;color:var(--sun);margin:0}
 @media(max-width:390px){header:has(~ nav #sky:not([hidden])) span{display:none}}
 @media(max-width:340px){header span{display:none}}
 @media(max-height:480px){#hints,#touchHint{display:none}dialog{max-height:92dvh}}
+
+#airflow,#wings,#hints .wingHint,.free #hints .look{display:none}
+.free #hints .wingHint{display:flex}
+.free #hints{gap:12px}
+.free #airflow{position:absolute;display:flex;flex-direction:column;bottom:100%;gap:6px;white-space:nowrap;align-items:flex-start}
+#air:not(:empty){background:#092630cc;color:var(--sun);border-radius:16px;padding:5px 12px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+#energy{height:7px;width:118px;accent-color:var(--sun)}
+#hud.free #land.ready,#hud.free #wings .pressed{background:var(--sun);color:#153138}
+#hud.free #land.ready svg{color:inherit}
+@media(pointer:coarse){
+  .free:not(.overview) #wings{display:flex;gap:7px;position:absolute;right:calc(var(--inset) + 53px);bottom:calc(max(env(safe-area-inset-bottom),var(--inset)) + 50px)}
+  #wings button{touch-action:none;min-width:52px;height:48px;border-radius:26px;font-size:13px;background:#0b2c33bf}
+  #hud.free #touchHint{bottom:max(env(safe-area-inset-bottom),var(--inset));max-width:40vw;left:56%;text-wrap:balance;white-space:normal;text-align:center;transition:opacity .25s}
+  #hud.free:has(#stick:not([hidden])) #touchHint{opacity:0}
+}
+@media(max-width:520px) and (pointer:coarse){
+  .free:not(.overview) #wings{flex-direction:column}
+  .free #airflow{max-width:44vw}
+  #hud.free #touchHint{left:var(--inset);transform:none;text-align:left;bottom:calc(var(--inset) + 117px);max-width:52vw}
+}

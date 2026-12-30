@@ -74,13 +74,19 @@ export function wingTrails(scene,player,marks){
   const p=new T.Vector3(),v=new T.Vector3()
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
   let count=0
-  return ({game,time,editing,aerial,cinematic,perched})=>{
-    const {speed,bank}=game
-    const drive=T.MathUtils.smoothstep(speed,2.8,5)
-    intensity.value=drive*Math.min(1,.36+Math.abs(bank)+.64*T.MathUtils.smoothstep(speed,5,9))
+  return ({game,time,editing,aerial,cinematic,perched,walking,gliding,step})=>{
+    const {speed,bank,stroke=0,fold=0}=game
+    const {smoothstep}=T.MathUtils
+    const drive=smoothstep(speed,2.8,5)*Math.min(1,.36+Math.abs(bank)+.64*smoothstep(speed,5,9))
+    // A power stroke paints both tips even on the first beat from hover.
+    // Fade before the wrists cross the tail and discard the folded samples.
+    const manual=step<0 && !gliding
+    const flap=manual ? smoothstep(stroke,0,.12) : 0
+    const spread=manual ? 1-smoothstep(fold,.05,.62) : 1
+    intensity.value=spread*Math.max(flap,drive)
     mesh.visible=false
     if(editing || aerial)return
-    if(reduced?.matches || cinematic || perched || intensity.value<.001){
+    if(reduced?.matches || walking || cinematic || perched || intensity.value<.001){
       count=0
       return
     }

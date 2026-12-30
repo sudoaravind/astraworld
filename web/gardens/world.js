@@ -860,5 +860,5 @@ export async function makeGardens(scene,renderer,fullQuality=true,antialias=rend
     }
     renderer.setRenderTarget(null)
   }
-  return {river,setLamplight,height:terrain.height,cascades:cascadeSurfaces(streams),blocked,update,bakeLight,loadCourt:court.preload,loadPrecinct:precinct.preload,loadMarket:market.preload,loadCrossings:crossings.preload,loadVillage:village.preload,loadPalace:palace.preload,loadPavilion:pavilion.preload}
+  return {group,granite,river,setLamplight,height:terrain.height,cascades:cascadeSurfaces(streams),blocked,update,bakeLight,loadCourt:court.preload,loadPrecinct:precinct.preload,loadMarket:market.preload,loadCrossings:crossings.preload,loadVillage:village.preload,loadPalace:palace.preload,loadPavilion:pavilion.preload}
 }

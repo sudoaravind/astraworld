@@ -95,11 +95,12 @@ export function makeWeather({scene,sites,gardens}) {
     // A chapter replay can temporarily take the place of free flight.
     const free=f.mode==='free' && step<0 && !f.cinematic
     const hidden=f.aerial || f.editing
+    const squall=free && !f.walking ? .46*ease(f.game?.y ?? view.position.y,17,29) : 0
     const eye=view.position
     // Entering a new chapter brings its weather in over a few seconds.
     // The last shower carries through the fall of the old tree.
     const clearing=step===24 ? ease(age,2,7) : Number(step>24)
-    const storm=free || hidden ? 0 : step===24 ? 1-clearing :
+    const storm=hidden ? 0 : free ? squall : step===24 ? 1-clearing :
       T.MathUtils.lerp(priorStorm[step] ?? f.storm,f.storm,ease(age,0,2.6))
     const lamps=lighting(free ? f : null,storm,clearing,hidden)
     gardens.setLamplight(lamps)

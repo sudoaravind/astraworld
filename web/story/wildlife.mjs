@@ -1,3 +1,4 @@
+import { skimTrail } from '../wake.mjs'
 import * as T from '../vendor/three.js'
 import {isEvening, isNight} from './daylight.mjs'
 import {west, north} from '../gardens/plan.mjs'
@@ -16,7 +17,7 @@ const near=(a,b,r)=> (a.x-b.x)**2+(a.y-b.y)**2+(a.z-b.z)**2 < r*r
 // Pool all wakes, soft contact shadows and small splashes in one draw.
 // Break up the highlights with the changing width of a loaded brush.
 function makeWakes(parent) {
-  const count=4096, geometry=new T.BufferGeometry()
+  const count=6144, geometry=new T.BufferGeometry()
   const xyz=new T.BufferAttribute(new Float32Array(count*3),3).setUsage(T.DynamicDrawUsage)
   const rgba=new T.BufferAttribute(new Float32Array(count*4),4).setUsage(T.DynamicDrawUsage)
   geometry.setAttribute('position',xyz)
@@ -36,13 +37,16 @@ function makeWakes(parent) {
   parent.add(mesh)
   let cursor=0
   const highlight=new T.Color(0xffedb8), shadow=new T.Color(0x103b46)
-  function ring(x,y,z,w,d,heading,width,alpha,dark=false) {
+  function ring(x,y,z,w,d,heading,width,alpha,dark=false,wing=0) {
     if(alpha<=0 || cursor+stride>count)return
     const c=cos(heading), s=sin(heading), colour=dark?shadow:highlight
     for(let i=0;i<=segments;i++){
       const a=turn*i/segments, dx=w*sin(a), dz=d*cos(a)
       const u=c*dx+s*dz, v=c*dz-s*dx
-      const light=dark?1:.52+.29*cos(3*a+.2)+.19*sin(7*a+.8)
+      // Fast wing wakes show the outward crest, with the inside of
+      // the arc falling back into the reflection.
+      const crest=wing ? max(0,wing*sin(a))**3 : 1
+      const light=dark?1:crest*(.52+.29*cos(3*a+.2)+.19*sin(7*a+.8))
       const k=dark?0:1-width*light
       xyz.setXYZ(cursor,x+u,y+.006,z+v)
       xyz.setXYZ(cursor+1,x+u*k,y+.006,z+v*k)
@@ -161,8 +165,10 @@ function makeReed(parent,material,site,ring) {
   }
 }
 
-function makeFamily(parent,models,centre,rx,rz,phase,ring) {
+function makeFamily(parent,models,centre,rx,rz,phase,ring,backs) {
   const family=new T.Group()
+  const back=new T.Vector3()
+  backs.push(back)
   family.name='Duck family'
   const ducks=models.map(m=>m.clone())
   family.add(...ducks)
@@ -191,6 +197,7 @@ function makeFamily(parent,models,centre,rx,rz,phase,ring) {
       if(i)duck.scale.set(r,r*1.1,r*.88)
       duck.position.set(u,surface+.006*r*bob,v)
       duck.rotation.set(.037*bob+.08*scatter,yaw+.04*bob,.037*sin(time*2.48+i),'YXZ')
+      if(!i)duck.localToWorld(back.set(0,.186,-.056))
       const response=(1-ease(callAge/2))*(1-ease(hypot(game.x-u,game.z-v)/11))
       const forage=(time+i*2.3+phase)%13
       const nibble=ease((forage-10)/.71)*ease((12.6-forage)/.88)*(1-response)*(1-scatter)
@@ -321,11 +328,13 @@ export function makeWildlife({scene,sites,gardens}) {
   const ducks=[mother,little,little,little,little]
   const carp=fishModel(material)
   const {height}=gardens
+  const trail=skimTrail(ring)
+  const backs=[]
   const updates=[
     makeReed(root,material,sites.lake,ring),
-    makeFamily(root,ducks,point(1440,131),6.8,3.4,1.85,ring),
-    makeFamily(root,ducks,point(213,571),5.7,3.8,.12,ring),
-    makeFamily(root,ducks,point(797,574),2.95,1.65,.63,ring),
+    makeFamily(root,ducks,point(1440,131),6.8,3.4,1.85,ring,backs),
+    makeFamily(root,ducks,point(213,571),5.7,3.8,.12,ring,backs),
+    makeFamily(root,ducks,point(797,574),2.95,1.65,.63,ring,backs),
     makeSchool(root,carp,point(1333,120),2.75,ring),
     makeSchool(root,carp,point(274,572),.63,ring),
     makeSchool(root,carp,point(816,566),.16,ring),
@@ -353,8 +362,9 @@ export function makeWildlife({scene,sites,gardens}) {
   function update(f) {
     root.visible=!f.aerial && !f.editing
     if(!root.visible)return
+    trail(f)
     for(const run of updates)run(f)
     flush()
   }
-  return {update}
+  return {update,backs}
 }

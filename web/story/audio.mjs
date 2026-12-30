@@ -174,10 +174,73 @@ function makeMix(ac,noise,ctx) {
     const x=position ? side(f,position) : 0
     const gain=position ? .45+.55*near(f.game,position,26) : 1
     switch(name){
-      case 'call': return call('Pip',.13*gain,x)
-      case 'reply': return call('Gardener',.13*gain,x)
+      case 'call':
+        chirp(0,2180,.115,[.72,1,1.12,.91],.115*gain,x)
+        return chirp(.10,2740,.089,[1.05,1,.92,.81],.071*gain,x)
+      case 'reply':
+        chirp(.06,1740,.16,[1.08,1,.88,.86,1.04],.091*gain,x)
+        return chirp(.215,1815,.093,[1,.89,.79],.071*gain,x)
+      case 'echo':
+        chirp(.12,1670,.18,[.86,1.02,1,.92],.095*gain,x)
+        return chirp(.37,2151,.235,[.82,1,1,.97,.76],.078*gain,x)
+      case 'dew':
+        brush(0,846,.157,.034*gain,x,.012,.7,1466)
+        return ring(.026,932,.091,.014*gain,x,1588)
+      case 'tap':
+        wood(0,.034,715,x)
+        return ring(.017,1884,.323,.045,x,1492)
+      case 'swing':
+        // A dry pivot and a lighter scrape on the way back.
+        wood(.12,.023*gain,414,x)
+        brush(.14,836,.24,.104*gain,x,.038,9,1528)
+        brush(.18,1752,.134,.041*gain,x,.018,14,2340)
+        return brush(1.13,1301,.21,.078*gain,x,.027,11,819)
+      case 'bronze': {
+        const f=voice==='small'?1953:voice==='large'?1269:1577
+        wood(0,.048*gain,617,x)
+        for(const [partial,volume,length] of [[1,1,1.85],[1.013,.45,1.427],[2.408,.394,.89],[3.167,.27,.547],[4.59,.11,.372]])
+          ring(.002,f*partial,length,.076*volume*gain,x)
+        return
+      }
+      case 'mimic': {
+        const f=voice==='small'?1953:voice==='large'?1269:1577
+        chirp(0,f,.232,[.86,1,1.032,.974,.99,1.02,.89],.126*gain,x)
+        return chirp(.042,f*2.142,.122,[.991,1.019,.971,.949],.031*gain,x)
+      }
+      case 'pin':
+        wood(0,.102,502,x)
+        ring(.064,1280,.56,.032,x)
+        return brush(.086,510,.58,.113,x,.035,1,310)
+      case 'cheep':
+        chirp(0,2850,.096,[.81,1,1.19,1,.78],.083*gain,x)
+        return chirp(.17,2510,.111,[.69,.96,1,1.09,.87],.097*gain,x)
+      case 'duck':
+        for(const t of [0,.324]){
+          brush(t,964,.168,.088*gain,x,.026,1,674)
+          for(let i=1;i<5;i++)ring(t,238*i,.237,.052*gain/i,x,173*i)
+        }
+        return
+      case 'croak': {
+        const hz=voice==='treble'?802:561
+        for(let i=0;i<6;i++){
+          const t=i*.025,base=hz*(1+.067*Math.sin(i*.73))
+          ring(t,base,.043,.04*gain,x,base*.93)
+          ring(t,base*1.94,.032,.013*gain,x,base*2.15)
+        }
+        return brush(0,hz*1.67,.163,.064*gain,x,.015,1,hz)
+      }
+      case 'paddle':
+        brush(0,425,.76,.125*gain,x,.07,.72,1180)
+        return brush(.32,1340,.43,.061*gain,x,.084,1.3,640)
+      case 'footfall':
+        brush(0,120,.49,.27*gain,x,.034,.6,68)
+        return brush(.01,820,.48,.091*gain,x,.017,.72,340)
       case 'pair': return call(voice??'Pip',.14*gain,x,false,true)
+      case 'imitate':
+        chirp(0,1961,.154,[.62,1.09,.89,.98,1.02,.85],.092*gain,x)
+        return chirp(.224,2553,.19,[.77,1.11,.93,1.05,.86],.093*gain,x)
       case 'last':
+        if(voice==='First bird')return chirp(0,1987,.415,[.92,1.006,1.02,.997,1,.926,.89],.148*gain,x)
         if(voice==='Pip')return chirp(0,2330,.25,[.95,1.025,1,.99,.995,.98,.91],.14*gain,x)
         return chirp(0,1125,.42,[.94,1.02,1,.99,.97,.9],.14*gain,x,true)
       case 'whisper': return chirp(0,1770,.44,[.87,1,.94,1.08,.88],.065,x)
@@ -335,6 +398,7 @@ function makeMix(ac,noise,ctx) {
     const called = callAge < .2 && (prev == null || callAge < prev.callAge)
     if (!id && step===18 && prev && time%5<prev.time%5)call('Kayal',.105,side(f,kayal))
     if (!id && f.question!=null && prev?.question==null)call('Kayal',.13,.15,false,true)
+    if (f.shoreCue) cue(f,f.shoreCue)
     if (f.cues) for(const sound of f.cues)cue(f,sound)
     if (called && !f.cues) {
       if(id==='launch')chirp(0,2090*1.115,.27,[.95,1.025,1,.99,.995,.98,.91],.132,0)

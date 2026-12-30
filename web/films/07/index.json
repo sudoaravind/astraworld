@@ -1,12 +1,18 @@
 [
   {
-    "sequence": "[\"\",[\"Guard\",\"Two men for one gardener. What do they think he’ll do? Plant something?\"],[\"Guard\",\"A sunbird followed him across. Keep the lamps low. Watch the carpet.\"],[\"Pip\",\"Somebody’s calling from the other end of the hall.\"]]",
+    "sequence": "[\"garden-3/\",[\"\",\"\",2.477]]",
     "starts": [
-      0,
-      5.533333333333333,
-      10.866666666666667
+      0
     ],
-    "file": "8c4299aae3c0c4c0.mp4",
-    "duration": 15.033333333333333
+    "file": "29dd3e864e3c0684.mp4",
+    "duration": 2.4833333333333334
+  },
+  {
+    "sequence": "[\"garden-3/echo\",[\"\",\"\",1.793]]",
+    "starts": [
+      0
+    ],
+    "file": "7c417068f985534f.mp4",
+    "duration": 1.8
   }
 ]

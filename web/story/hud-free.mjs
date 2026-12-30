@@ -12,7 +12,7 @@ const places={
   field:'Rice fields',cloth:'Village',market:'River market'
 }
 const chapterNames=['I','II','III','IV','V']
-export function makeHud({sites},story,{action,choose,watch,point}) {
+export function makeHud({sites},story,{action,choose,watch,point,sun}) {
   const hud=$('hud'), mission=$('mission'), marker=$('destination'), cover=$('cinematic')
   const v=new Vector3(), pointer=marker.querySelector('.pointer')
   const anchors=[]
@@ -48,8 +48,8 @@ export function makeHud({sites},story,{action,choose,watch,point}) {
   $('cycle-label').lastElementChild.textContent=times.length*periodSeconds/60+' min'
   $('cycle').onchange=()=>choose('cycle',$('cycle').checked)
   function showSky(){
-    write($('sun').lastElementChild,periods[story.sun].name)
-    for(const b of $('periods').children)b.setAttribute('aria-pressed',b.value===story.sun)
+    write($('sun').lastElementChild,periods[sun()].name)
+    for(const b of $('periods').children)b.setAttribute('aria-pressed',b.value===sun())
     for(const b of $('mist').children)b.setAttribute('aria-pressed',b.value===story.mist)
     $('cycle').checked=story.cycle
   }

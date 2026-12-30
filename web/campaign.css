@@ -103,4 +103,8 @@ body.clean-take #cinematic { display:none !important }
 .note-mode > #stick.boosting{border:3px double #ffde95;background:#e7af3c33}
 .note-mode > #stick.braking{border:2px dashed #d4fff9;background:#1a505a88}
 .note-take #note-ui :is(.note-top,.note-read,.note-flight),.note-take.clean-take #note-ui{display:none!important}
-.note-take #note-ui{background:none!important}
+.note-take #note-ui:not(.intertitle){background:none!important}
+.note-take::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:3;
+  background:#021319;opacity:var(--closing,0);
+}

@@ -11,13 +11,20 @@ export function filmTime(clip,index,elapsed,autoplay=false){
   return {time:Math.min(start+elapsed,end-.05),hold:elapsed>=end-start-.05}
 }
 
-export function makeFilms(canvas,options){
+// A 16:9 master can lose a face on a tall display and letterboxing
+// would shrink the bird to a few pixels. Use the responsive lens there.
+export function fitsFilm(aspect){
+  return aspect>=1.5&&aspect<=2
+}
+
+export function makeFilms(canvas,options,first){
   if(['capture','live','castDemo'].some(k=>options.has(k)) || options.get('paint')==='off' ||
     readPalette().some((colour,i)=>colour!==swatches.Native[i]))return ()=>false
 
   const cast=options.get('cast')
   const root=new URL('../films/'+(cast?'cast/'+cast+'/':''),import.meta.url)
   let folder,scene,clips=[],active,video,line,request,blocked=false
+  let showing,waiting
   function close(){
     if(!video)return
     request.abort()
@@ -27,13 +34,16 @@ export function makeFilms(canvas,options){
     video.load()
     video.remove()
     video=active=line=null
+    showing=waiting=undefined
   }
   function open(clip){
+    blocked=false
     const player=document.createElement('video')
     player.muted=player.playsInline=true
     player.className='note-film'
     player.setAttribute('aria-hidden','true')
     player.hidden=true
+    player.preload='auto'
     // A blob remains seekable even on a static server without byte ranges.
     request=new AbortController()
     fetch(new URL(clip.file,folder),{signal:request.signal})
@@ -48,18 +58,29 @@ export function makeFilms(canvas,options){
     active=clip
     video=player
   }
-  return (c,paused,autoplay)=>{
-    if(scene!==c.id){
-      close()
-      scene=c.id
-      clips=[]
-      const url=folder=new URL(String(scene).padStart(2,'0')+'/',root)
-      fetch(new URL('index.json',url),{cache:'no-cache'})
-        .then(r=>r.ok?r.json():[])
-        .then(list=>{if(folder===url && Array.isArray(list))clips=list})
-        .catch(()=>{}) // A scene can be developed before its first take.
-    }
-    const clip=c.line && clips.find(shot=>shot.sequence===c.line.sequence)
+  function prepare(c){
+    if(scene===c.id)return
+    close()
+    scene=c.id
+    clips=[]
+    const url=folder=new URL(String(scene).padStart(2,'0')+'/',root)
+    fetch(new URL('index.json',url),{cache:'no-cache'})
+      .then(r=>r.ok?r.json():[])
+      .then(list=>{
+        if(folder!==url||!Array.isArray(list))return
+        clips=list
+        const clip=select(c)
+        if(clip&&!video)open(clip)
+      })
+      .catch(()=>{}) // A scene can be developed before its first take.
+  }
+  function select(c){
+    return c.line&&fitsFilm(c.camera.aspect)&&clips.find(shot=>shot.sequence===c.line.sequence)
+  }
+  if(first)prepare(first)
+  function play(c,paused,autoplay){
+    prepare(c)
+    const clip=select(c)
     if(clip!==active){close();blocked=false}
     if(!clip)return false
     if(!video)open(clip)
@@ -69,23 +90,46 @@ export function makeFilms(canvas,options){
       video.pause()
       return false
     }
+    if(paused){
+      video.pause()
+      return !video.hidden && video.style.opacity===''
+    }
     if(video.readyState<1)return false
-    const drift=Math.abs(video.currentTime-clock.time)
-    // Distinguish a deliberate jump from a continuous cut. Never spin the
-    // decoder back up for a frame or two of ordinary clock difference.
-    const tolerance=clock.hold || (!autoplay && line!==c.line.index) ? .045 : .16
-    if(!video.seeking && drift>tolerance){
+    const drift=clock.time-video.currentTime
+    const hold=clock.hold
+    const jump=line!==c.line.index && Math.abs(drift)>.061
+    if(hold)video.pause()
+    const tolerance=hold?.033:showing===undefined?.081:.144
+    if(!video.seeking && (jump||Math.abs(drift)>tolerance)){
       video.currentTime=clock.time
     }
     line=c.line.index
-    if(paused||clock.hold)video.pause()
-    else if(video.paused && !video.ended){
+    if(!hold && video.paused && !video.ended){
       const player=video
       player.play().catch(err=>{
         if(video===player && err.name!=='AbortError')blocked=true
       })
     }
-    video.hidden=video.readyState<2 || video.seeking
-    return !video.hidden
+    // A seek keeps the last decoded image on screen. A decoder that
+    // actually stalls yields to the matching performance in the world.
+    if(video.seeking||video.readyState<2){
+      waiting??=c.time
+      if(c.time-waiting>.2){video.hidden=true;showing=undefined}
+      return !video.hidden
+    }
+    waiting=undefined
+    // On a slow connection keep the live shot through to the next edit.
+    // Blend the first few decoded frames over that same camera move.
+    if(showing===undefined){
+      if(c.elapsed>.36)return false
+      showing=c.time
+    }
+    const t=Math.min(1,Math.max(0,(c.time-showing)/.146))
+    video.hidden=false
+    video.style.opacity=t===1?'':String(t*t*(3-2*t))
+    return t===1
   }
+  // Background tabs can lose their next animation frame immediately.
+  play.pause=()=>video?.pause()
+  return play
 }

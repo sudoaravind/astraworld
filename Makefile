@@ -58,7 +58,10 @@ gardens: crossings temple market village palace pavilion
 	cp assets/pink-tree/Kadali.glb web/models/kadali.glb
 	$(MAKE) test
 
-.PHONY: record
+.PHONY: record journey
+journey: tools/node_modules/playwright/package.json
+	node tools/record.cjs --journey --width $(or $(WIDTH),1920) $(RECORD_FLAGS)
+
 record: tools/node_modules/playwright/package.json
 	node tools/record.cjs --note $(or $(SCENES),1) $(RECORD_FLAGS)
 
@@ -71,15 +74,21 @@ movie:
 
 .PHONY: films check-films
 films: tools/node_modules/playwright/package.json
-	node tools/record.cjs --films $(or $(SCENES),all) --width $(or $(WIDTH),1280) $(RECORD_FLAGS)
+	node tools/record.cjs --films $(or $(SCENES),all) --width $(or $(WIDTH),1920) $(RECORD_FLAGS)
 
 check-films:
-	NOTE_CHECK_FILMS=1 node --test --test-name-pattern='published films' tests/note-campaign.test.mjs
+	NOTE_CHECK_FILMS=1 node --test --test-name-pattern='published films|a fresh save|the quiet route' tests/note-campaign.test.mjs
 
 # Export the artist's saved edits. Regeneration from source is separate
 # because it would replace those edits in the .blend files.
 BLENDER ?= $(if $(wildcard /Applications/Blender.app/Contents/MacOS/Blender),/Applications/Blender.app/Contents/MacOS/Blender,blender)
-SETS ?= workshop aviary cavern
+MULLAI := assets/story/mullai-b
+.PHONY: cast
+cast:
+	"$(BLENDER)" --factory-startup --background "$(MULLAI)/Mullai-B-greeting.blend" \
+		--python-exit-code 1 --python "$(MULLAI)/export_cast.py"
+
+SETS ?= workshop cavern
 .PHONY: sets
 sets:
 	@set -e; for set in $(SETS); do \

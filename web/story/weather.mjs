@@ -100,9 +100,11 @@ export function makeWeather({scene,sites,gardens}) {
     // Entering a new chapter brings its weather in over a few seconds.
     // The last shower carries through the fall of the old tree.
     const clearing=step===24 ? ease(age,2,7) : Number(step>24)
-    const storm=hidden ? 0 : free ? squall : step===24 ? 1-clearing :
+    // The Third Note carries its weather across the chapter boundary.
+    // Only the flood campaign needs the previous numbered step's preset.
+    const storm=hidden ? 0 : free ? squall : f.mode==='note' ? f.storm : step===24 ? 1-clearing :
       T.MathUtils.lerp(priorStorm[step] ?? f.storm,f.storm,ease(age,0,2.6))
-    const lamps=lighting(free ? f : null,storm,clearing,hidden)
+    const lamps=lighting(free || f.mode==='note' && f.timedLight ? f : null,storm,clearing,hidden)
     gardens.setLamplight(lamps)
     uniforms.clock.value=time
     uniforms.storm.value=storm

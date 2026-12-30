@@ -1,10 +1,15 @@
+import {draft,homebound,listenFor,orient} from './crosswind.mjs'
+import {cradle,offerPalm,raise} from './first-touch.mjs'
+import {carry,hold,compose} from './direction.mjs'
+import {village} from './village.mjs'
+import {evening} from './dusk.mjs'
 import {paceBird,practiceTarget,raceCourse} from './race.mjs'
 import {MathUtils,Vector3} from '../vendor/three.js'
-import {aim} from '../story/flight.mjs'
-import {cascadePools} from '../story/sites.mjs'
-import {binding, butterflies, lamplight, newBasket, sickbed, swallows, wingFlash} from './home-art.mjs'
+import {aim,glidePath} from '../story/flight.mjs'
+import {waterfall} from './falls.mjs'
+import {butterflies, lamplight, newBasket, sickbed, raceTime, swallows} from './home-art.mjs'
 
-const {sin,cos,abs,atan2,hypot}=Math
+const {sin,cos,abs,atan2,hypot,PI}=Math
 const {smoothstep,lerp}=MathUtils
 const plus=(p,x=0,y=0,z=0)=>({x:p.x+x,y:p.y+y,z:p.z+z})
 const flat=(a,b)=>hypot(a.x-b.x,a.z-b.z)
@@ -67,8 +72,8 @@ function teach(c){
   s.phase='listen'
   s.taught=c.time
   c.sound('pair',s.man,'Gardener')
-  c.hint('Two notes. The third is yours.')
-  c.prompt('Peep','Listen again')
+  c.hint('Two notes, then a gap.')
+  c.prompt('Sing back','Listen again')
 }
 function release(c){
   const s=c.local,b=c.sites.basket
@@ -78,18 +83,19 @@ function release(c){
   const perch=plus(b,0,.027), sky=plus(b,6,0,5)
   c.spawn(perch,s.man,true)
   const grown=frame(plus(b,0,.021,.012),-.132,.042,.09,35)
-  const scarf=frame(plus(b,-.014,.019,.005),-.205,.198,.15,36)
+  const scarf=frame(plus(b,-.006,.021,.008),-.156,.107,.15,36)
+  const morning=take(grown,scarf,.16,.94)
   const wings=c=>{
     const stretch=beat(c,.12,.54)-beat(c,.65,.98)
-    return track(frame(plus(c.g,0,-.003),-.12,.046,.17,40),
-      frame(plus(c.g,0,-.005,.01),-.077,-.023,.218,41),stretch)
+    const start=frame(plus(c.g,-.006,-.006,.008),-.156,.107,.15,36)
+    return track(start,frame(plus(c.g,0,-.005,.01),-.077,-.023,.218,41),stretch)
   }
   const farewell=take(frame(plus(b,.13,.145,.35),-.86,.02,.37,46),
     frame(plus(b,.11,.11,.26),-1.43,.22,.55,43),.04,.96)
   c.say([
-    ['Gardener','Three weeks. You’ve worn a hole in my best scarf.',take(grown,scarf,.12,.94)],
-    ['Gardener','Let me see that wing. All the way up… there!',wings],
-    ['Gardener','Go on, Pip. The window stays open.',farewell],
+    ['Mullai','Three weeks in my good scarf.',c=>({...morning(c),shade:1-smoothstep(c.elapsed,0,.578)})],
+    hold(2.73,wings),
+    ['Mullai','Go on. I’ll leave it open.',compose(farewell,1.33,.035)],
   ],()=>{
     c.spawn(perch,sky,true)
     c.lock=false
@@ -104,28 +110,78 @@ function nursery(c){
   const s=c.local,b=c.sites.basket
   windowSeat(c)
   s.phase='nurse'
+  c.freePoint=null
   c.storm=.32
-  const head=plus(s.man,0,1.44)
-  const eye=frame(plus(b,.001,.05,.021),-.117,.028,.084,36)
-  const bound=frame(plus(b,-.016,.033,-.008),-.11,.067,.027,36)
-  const mouth=frame(plus(b,.005,.059,.037),-.098,.014,.057,37)
-  s.face=take(frame(head,-.81,-.09,-.45,38),frame(plus(head,-.018,.018,-.04),-.48,-.105,-.39,37))
-  s.pip=take(eye,mouth,.09,.78)
-  s.both=take(frame(plus(b,.105,.136,.34),-1.1,.08,.38,43),
-    frame(plus(b,.119,.132,.34),-.92,.025,.33,46))
+  const head=plus(s.man,-.05,1.466,-.109)
+  const eye=frame(plus(b,.001,.024,.012),-.083,.021,.057,36)
+  const bound=frame(plus(b,-.004,.015,-.002),-.081,.039,.022,36)
+  const mouth=frame(plus(b,.001,.026,.024),-.083,.008,.021,37)
+  s.face=take(frame(plus(head,0,-.049),-.52,-.044,-.451,37),
+    frame(plus(head,-.015,-.034,-.031),-.414,-.036,-.353,37))
+  s.pip=compose(take(eye,mouth,.09,.78),.974,-.038)
+  s.both=compose(take(frame(plus(b,.105,.136,.34),-1.1,.08,.38,43),
+    frame(plus(b,.119,.132,.34),-.92,.025,.33,46)),1.278,.034)
   s.lesson=take(frame(plus(head,-.039,-.012,-.043),-.591,-.069,-.328,39),
     frame(plus(b,.12,.136,.34),-1.11,.082,.31,43),.24,.91)
-  s.answer=take(eye,frame(plus(b,.002,.044,.014),-.132,.042,.09,35),.3,.96)
+  s.answer=take(eye,frame(plus(b,.002,.024,.011),-.132,.042,.09,35),.3,.96)
   c.say([
-    ['Gardener','Easy, little one. I’ve bound the wing. Can you open your eyes?',take(bound,eye,.13,.78)],
-    ['Gardener','I’m the gardener. That’s how I know which flowers you like.',s.face],
-    ['Gardener','Try a drop. I saved it from the very last trumpet flower.',s.pip,'Sip nectar'],
+    hold(2.47,take(bound,eye,.05,.92)),
+    ['Mullai','Last trumpet flower in the garden.',s.face],
+    ['Mullai','Here. Just a drop.',s.pip,'Sip nectar'],
   ],()=>{
     c.shot=s.pip(c)
     c.hint('A bead of nectar hangs from the leaf.')
     c.prompt('Sip nectar')
   })
 }
+// First flight is a free run up the river. The fork-tails cross the
+// lip of the garden, bank past the hill and let Pip try their wake.
+function practice(c){
+  const s=c.local
+  s.launched=true
+  s.flock=homebound(c,[
+    [51.51,5.24,40.197],[55.31,5.927,43.77],[62.64,6.43,50.43],[69.13,5.639,54.427],
+    [86.16,3.86,57.87],[117.118,2.84,63.687],[130.372,4.128,76.64],
+    [138.756,5.68,87.712],[155.61,6.321,95.076],[168.001,11.17,102.109],
+  ])
+  s.started=c.t
+  c.sound('wing')
+  c.prompt('')
+}
+function firstSpring(c){
+  const s=c.local,g=c.g,b=c.sites.basket
+  if(!s.launched){
+    if(c.distance(b)>.68)practice(c)
+    else if(c.t-s.free>4)c.hint(c.touch?'Drag up to clear the sill.':'Hold W to fly. A and D turn. Space lifts you over the sill.')
+    return
+  }
+  const t=c.t-s.started,f=c.sites.falls
+  if(flat(g,f)<14.71&&g.y>3.11&&g.y<25){
+    c.flags.firstFlight=true
+    c.sound('water',f)
+    c.next()
+    return
+  }
+  if(t>2.4&&!s.joined){
+    s.joined=true
+    c.sound('reply',s.flock.bearing())
+  }
+  const home=c.distance(b)<3.1
+  const aimAt=flat(g,f)<35?f:s.flock.bearing()
+  const dir=turn(c,aimAt)
+  c.prompt(t>5.43?'Face the flock':'',home&&t>7?'Rest at the window':'')
+  if(t<1.481)c.hint(c.touch?'Drag upwards to rise.':'Space lifts you over the trees.')
+  else if(t<5.68)c.hint(c.touch?'Steer behind the swallows.':'Follow the swallows over the water. A and D turn.')
+  else if(c.t<s.carry)c.hint('')
+  else if(s.drafting&&!c.flags.firstDraft)c.hint(c.touch?'Drag beyond the circle to catch their wake.':'Tap B in their wake for a longer glide.')
+  else if(home)c.hint('You can rest here or fly out to the falls.')
+  else if(t>11&&g.x<125&&g.y>14)c.hint('The swallows are down by the river.')
+  else if(g.x>130)c.hint(g.y<4?'Climb above the white water.':'Fly over the white falls.')
+  else if(dir)c.hint(dir+' toward the falls.')
+  else c.hint(c.touch?'Fly toward the falling water.':'Fly toward the falls. B gives a burst of speed.')
+  if(t>16&&!s.bearing)c.marker=f
+}
+
 const prologue={
   title:'A hole in the silk',
   setup(c){
@@ -133,35 +189,56 @@ const prologue={
     c.hidePip=c.lock=true
     c.storm=.84
     s.phase='rain'
-    const chick=plus(ground(c,c.sites.basket,2.03,.9),0,.01)
+    const chick=plus(ground(c,c.sites.basket,2.03,.9),0,.084)
     s.man=ground(c,chick,.32,.65)
     c.spawn(chick,s.man,true)
+    // The chick fits under the leaf. An adult taking off here needs air
+    // above it, level with the basket on the sill.
+    c.freePoint={...chick,y:c.sites.basket.y+.025,heading:aim(chick,c.sites.basket)}
     s.bed=sickbed(c)
-    const hush=frame(plus(chick,-.009,.041,.006),-.129,.06,.115,37)
-    const head=plus(s.man,-.078,.91,-.194)
-    const search=take(frame(head,-.61,-.036,-.55,44),
-      frame(plus(head,-.018,-.015,-.02),-.31,-.119,-.49,43),0,.64)
-    const shelter=take(frame(plus(chick,.094,.154,.2),-.76,.297,.506,48),
-      frame(plus(chick,.067,.12,.148),-.632,.209,.395,48),.62,1)
-    s.chick=take(frame(plus(chick,.014,.026,-.009),-.234,.231,.168,39),hush,.04,.92)
-    s.discovery=take(hush,frame(plus(chick,-.044,.023,.009),-.067,.114,.076,38),.21,.78)
+    const hush=frame(plus(chick,-.01,.026,.007),-.082,.031,.083,36)
+    const head=plus(s.man,-.158,.93,-.309)
+    const search=take(frame(plus(head,-.031,.019,-.04),-.619,-.133,-.669,41),
+      frame(plus(head,-.018,.015,-.02),-.408,-.109,-.474,39),.04,.93)
+    s.chick=compose(take(frame(plus(chick,-.021,.021,.002),-.16,.076,.16,42),hush,.07,.93),.973,-.053)
+    s.discovery=compose(take(frame(plus(chick,-.009,.027,.007),-.098,.029,.071,36),
+      frame(plus(chick,-.022,.021,.011),-.106,.048,.067,38),.21,.91),.986,-.046)
     c.say([
-      ['Gardener','There was a little voice here a moment ago.',s.chick],
-      ['Gardener','I can hardly hear you over the rain.',c=>c.elapsed<2.04?search(c):shelter(c),'Peep'],
+      hold(2.98,s.chick),
+      ['Mullai','Where are you?',search,'Peep'],
     ],()=>{
       c.shot=s.chick(c)
-      c.hint('Call through the rain so he can find you.')
+      c.hint('She’s listening.')
       c.prompt('Peep')
     })
   },
+  before(c,dt,input){
+    if(!c.local.launched)return
+    orient(c,input)
+    draft(c,dt,input)
+  },
   action(c,key){
     const s=c.local
+    if(s.phase==='fly'&&s.launched){
+      if(key==='main'||key==='call')listenFor(c,s.flock.bearing(),'reply')
+      else if(key==='alt'&&c.distance(c.sites.basket)<3.1&&c.t-s.started>7)c.next()
+      return
+    }
+    if(s.ready){
+      if(key==='main'||key==='call')s.help=true
+      return true
+    }
     if(s.phase==='rain' && (key==='main'||key==='call')){
       c.callAge=0
       c.sound('whisper')
       c.prompt('')
       c.hint('')
-      c.say([['Gardener','There you are. Oh, that wing…',s.discovery]],()=>nursery(c))
+      s.found=c.time
+      c.say([
+        hold(1.84,s.discovery),
+        ['Mullai','Oh, no.',take(frame(plus(s.man,-.156,.95,-.281),-.41,-.068,-.451,38),
+          frame(plus(s.man,-.156,.931,-.312),-.352,-.08,-.375,37))],
+      ],()=>offerPalm(c))
     }else if(s.phase==='nurse' && (key==='main'||key==='call')){
       s.sip=c.time
       s.phase='fed'
@@ -169,9 +246,9 @@ const prologue={
       c.prompt('')
       c.hint('')
       c.say([
-        ['Gardener','Pip. That’s the sound you make with your mouth full.',take(s.pip(c),
-          frame(plus(c.sites.basket,0,.047,.019),-.163,.054,.124,36),.13,.88)],
-        ['Gardener','I whistle while I weed. Two notes from me. Can you sing the third?',s.lesson,'Sing back',.62],
+        hold(1.44,compose(take(s.pip(c),frame(plus(c.sites.basket,0,.026,.012),-.11,.023,.068,36),.13,.88),.974,-.038)),
+        ['Mullai','Pip?',s.face],
+        ['Mullai','Pip, then.',compose(s.lesson,1.241,.023),'Sing back',.67],
       ],()=>teach(c))
     }else if(s.phase==='listen'){
       if(key==='alt')teach(c)
@@ -181,7 +258,8 @@ const prologue={
         c.prompt('')
         c.hint('')
         s.phase='answer'
-        c.say([['Gardener','There it is! Now I’ll know you anywhere.',s.answer]],()=>release(c))
+        // Let the same window go dark and reopen on the healed wing.
+        c.say([hold(1.92,c=>({...s.answer(c),shade:beat(c,.721,.99)}))],()=>release(c))
       }
     }else if(s.phase==='fly' && key==='main' && !s.launched){
       c.perched=false
@@ -191,28 +269,21 @@ const prologue={
     }
     return c.lock
   },
-  update(c){
-    const s=c.local,b=c.sites.basket
-    if(s.phase!=='fly')return
-    const distance=c.distance(b)
-    if(distance>6){c.next();return}
-    if(distance>.68 && !s.launched){
-      c.sound('wing')
-      c.prompt('')
-      s.launched=true
-      c.hint(c.touch?'Drag up to rise.':'Rise with Space.')
-    }
-    if(distance<.45 && c.t-s.free>4)c.hint(c.touch?'Hold your finger on the sky. Drag up to clear the sill.':'Hold W to fly. A and D turn. Space lifts you over the sill.')
+  update(c,dt,input){
+    if(c.local.ready)raise(c,dt,input,nursery)
+    if(c.local.phase==='fly')firstSpring(c)
   },
-  draw(c){
+  draw(c,dt){
     const s=c.local,b=c.sites.basket
+    const hands=s.phase==='rain'&&s.found!=null?cradle(c):undefined
     s.bed()
+    s.flock?.(dt)
     c.focusRadius=s.phase==='rain'?.68:0
     const whistle=c.time-s.taught<1.1
     let pose='idle',amount=1,yaw=face(s.man,c.g)
     if(s.phase==='rain'){
       pose='kneel'
-      if(c.line?.index===1)yaw+=.61*(1-beat(c,.17,.87))
+      if(s.found==null&&c.line?.index===1)yaw+=.39*(1-beat(c,.12,.81))
     }else if(s.phase==='release'){
       const wing=c.line.index===1, goodbye=c.line.index===2
       const stretch=wing?beat(c,.23,.45)-beat(c,.65,.88):0
@@ -224,129 +295,51 @@ const prologue={
     }else if(whistle)pose='whistle'
     else if(s.launched)pose='wave'
     else if(s.phase==='nurse')pose='reach'
-    c.actor('Gardener',s.man,yaw,pose,amount)
+    if(s.sip!=null && !s.peep && c.time-s.sip>.61){
+      s.peep=true
+      c.callAge=0
+      c.sound('whisper')
+    }
+    const worried=s.phase==='rain'
+    const touch=worried&&s.found!=null?smoothstep(c.time-s.found,.43,2.03):0
+    c.actor('Gardener',s.man,yaw,pose,amount,{
+      look:plus(s.chickAt||c.g,0,worried?.038:.017),sad:worried,lean:worried?(.119+.181*(s.wing||0))*touch:.049,
+      smile:worried?-.58:s.sip!=null?.45:.18,
+      hands:hands??(s.spoon?[{mark:s.spoon,weight:1,tip:true,tilt:.067,twist:.9}]:undefined),
+    })
     if(!c.line && s.phase==='nurse')c.shot=s.pip(c)
     if(!c.line && s.phase==='listen')c.shot=(whistle?s.both:s.pip)(c)
   },
 }
 
-const waterfall={
-  title:'Three years later',
-  setup(c){
-    const s=c.local,f=c.sites.falls,b=c.sites.basket
-    newBasket(c)
-    s.top=plus(cascadePools[0],0,2.5)
-    c.spawn(s.top,f)
-    s.flash=wingFlash(c)
-    s.scout=ground(c,f,-5,3.38)
-    s.aide=ground(c,s.scout,.32,.78)
-    // Leave room in the frame for the bird who isn't there. Cut from
-    // the single feather at the sill to the whole height of the falls.
-    const empty=take(frame(plus(b,0,.02,0),-.205,.198,.15,36),
-      frame(plus(b,.071,.087,.18),-.135,.036,-.19,41),.03,.83)
-    const falls=take(frame(plus(f,1,.75,1),-16,9,-15,48),frame(plus(f,6,3.4,6),-13,5,-12,47),0,.32)
-    const returnFlight=c=>{
-      if(c.elapsed<1.64)return falls(c)
-      return track(frame(plus(c.g,-.058,0,-.055),-.39,-.11,-.42,43),
-        frame(plus(c.g,-.014,-.003,-.013),-.172,-.023,.088,38),beat(c,.31,.91))
+// Join a close take at its actual first mark. Fly the last few metres
+// under the player's chase camera, including the turn onto the sill.
+// Refuse a shortcut through the cottage or through a low-hanging branch.
+function approach(c,to,end,then){
+  const s=c.local,g=c.g
+  const flight=()=>glidePath(g,to,{height:c.height},true,aim(to,end))
+  const preview=flight(),p={...g}
+  let complete=false
+  while(!complete){
+    complete=preview(p,1/120)
+    if(c.blocked(p.x,p.y,p.z,.053)){
+      c.toast('Come round to the river side.')
+      return false
     }
-    c.say([
-      ['Intertitle','Three years later',empty],
-      ['Pip','Three monsoons away. I wonder if he still whistles while he weeds.',returnFlight],
-      ['Pip','Down the falls. Then the pink trees and his red roof.',c=>{
-        const t=beat(c,.02,.91), angle=-.98+1.77*t
-        const focus=plus(c.g,-.045*t,.018*t,-.044*t)
-        return {...frame(focus,.36*sin(angle),.019+.185*t,.36*cos(angle),44+10*t),directed:true}
-      }],
-    ],()=>{
-      c.spawn(s.top,f)
-      c.hint(c.touch?'Drag down to dive through the spray.':'Fly down the falls. Dive with W and Shift.')
-    })
-  },
-  before(c,dt,input){
-    // Spray catches a low dive. Keep enough authority to dive through it.
-    if(c.perched || !input.thrust || flat(c.g,c.sites.falls)>22)return
-    const clearance=c.g.y-c.height(c.g.x,c.g.z)
-    const lift=1-smoothstep(clearance,1,3)
-    if(!lift)return
-    input.lift=Math.min(1,(input.lift||0)+lift*.69)
-    if(!c.local.riding){
-      c.local.riding=true
-      c.sound('wind')
-      c.toast('The spray lifts you. Let go of dive to ride it.')
-    }
-  },
-  update(c){
-    const f=c.sites.falls,s=c.local
-    if(flat(c.g,f)<5.45 && c.g.y>3.15 && c.g.y<16){
-      c.sound('water',f)
-      c.hint('')
-      const {x,y,z,heading,bank,pitch,climb}=c.g
-      s.seen={x,y,z,heading,bank,pitch,climb}
-      const head=plus(s.scout,0,1.47), partner=plus(s.aide,0,1.44)
-      const recognition=take(frame(plus(head,.036,0,-.024),.509,.016,-.421,40),
-        frame(plus(head,.15,-.059,-.045),.93,.076,-.85,42),.6,.96)
-      c.say([
-        ['Scout','Gold under her wing. Look!',c=>c.elapsed<1.14?track(
-          frame(c.g,-.175,-.096,.036,40),
-          frame(plus(c.g,-.018,.003,.011),-.091,-.079,.036,39),beat(c,0,.39)):recognition(c)],
-        ['Scout','Just like the one at the palace.',c=>track(
-          frame(plus(c.g,-.024,0,-.015),-.264,-.134,.135,39),
-          frame(plus(c.g,-.012,0,-.014),-.132,-.075,.084,41),beat(c))],
-        ['Scout','Keep her in sight. I’ll fetch the Captain.',take(frame(plus(head,.16,.01,-.05),1.27,.13,-.8,41),
-          frame(between(head,partner,.42),1.83,.28,-.52,43),.12,.86)],
-      ],()=>{
-        Object.assign(c.g,s.seen)
-        c.next()
-      })
-      return
-    }
-    const dir=turn(c,f)
-    if(flat(c.g,f)<6){
-      if(c.touch)c.hint(c.g.y>10?'Drag down toward the white water.':'Drag up through the spray.')
-      else c.hint(c.g.y>10?'Drop toward the white water with Shift.':'Climb through the spray with Space.')
-    }
-    else if(dir)c.hint(dir+' toward the white falls. '+(c.touch?'Drag sideways to turn.':'Steer with A and D.'))
-    else if(s.riding)c.hint(c.touch?'Follow the falls. Drag up to rise.':'Follow the falls downstream. Space lifts you higher.')
-    else c.hint(c.touch?'Drag down to dive through the spray.':'Fly down the falls. Dive with W and Shift.')
-  },
-  draw(c){
-    const s=c.local
-    c.focusRadius=s.seen?1.08:0
-    if(!s.seen && c.line){
-      const approach=c.line.index===1
-      const t=approach?beat(c,0,1):1, arc=sin(Math.PI*t)
-      const p=plus(s.top,4.4*(1-t)-arc,4.5*(1-t)+arc*.86,4.3*(1-t)+arc)
-      Object.assign(c.g,p)
-      c.g.bank=-.45*arc+.24*sin(Math.PI*2*t)
-      c.g.pitch=-.41*arc
-    }
-    const discovery=s.seen && c.line?.index===0
-    const order=s.seen && c.line?.index===2
-    if(s.seen && c.line){
-      const t=discovery?.32*beat(c,0,.54):order?1:.32+.68*beat(c)
-      const arc=sin(Math.PI*t)
-      Object.assign(c.g,plus(s.seen,-1.6*t,.26*arc,-1.42*t))
-      c.g.heading=aim(s.top,c.sites.falls)
-      c.g.climb=-2.6
-      c.g.bank=.74*arc
-      c.g.pitch=.15*arc
-    }
-    const flash=discovery?beat(c,.035,.17)-beat(c,.28,.43):
-      s.seen && c.line?.index===1?.59*(beat(c,0,.22)-beat(c,.42,.86)):0
-    s.flash(flash)
-    const pivot=order?beat(c,.11,.49):0
-    const leave=order?beat(c,.61,1):0
-    const scout=ground(c,s.scout,-1.54*leave,-.69*leave)
-    let yaw=turnTo(face(scout,c.g),face(s.scout,s.aide),pivot)
-    if(discovery)yaw=turnTo(face(scout,s.aide),yaw,beat(c,.36,.56))
-    yaw=turnTo(yaw,-2,order?beat(c,.46,.68):0)
-    const point=s.seen && !leave
-    const amount=point?(discovery?beat(c,.56,.79):1-pivot):1
-    c.actor('Scout',scout,yaw,point?'point':leave?'walk':'idle',amount)
-    c.actor('Guard',s.aide,turnTo(face(s.aide,s.scout),face(s.aide,c.g),
-      !s.seen?0:discovery?beat(c,.62,.92):1))
-  },
+  }
+  c.hint('')
+  c.prompt('')
+  c.marker=null
+  c.perched=false
+  c.coasting=true
+  const glide=flight()
+  s.arriving=dt=>{
+    if(!glide(g,dt))return
+    c.coasting=false
+    s.arriving=null
+    then(c)
+  }
+  return true
 }
 
 function checkWindow(c){
@@ -355,141 +348,157 @@ function checkWindow(c){
   c.hint('')
   c.prompt('')
   s.perch=plus(b,0,.026)
-  c.spawn(s.perch,s.man,true)
   c.say([
-    ['Pip','He left the window open.',take(frame(plus(b,.15,.37,.17),1.77,.29,1.69,45),
+    ['Pip','Still open.',take(frame(plus(b,.15,.31,.17),1.77,.29,1.69,45),
       frame(plus(b,0,.099,.016),.47,.19,.85,39))],
-    ['Pip','Wait. That’s a different basket.',take(frame(plus(b,0,.019,.005),-.205,.198,.15,36),
+    ['Pip','This isn’t my basket.',take(frame(plus(b,0,.019,.005),-.205,.198,.15,36),
       frame(plus(b,-.014,.022,.004),-.069,.059,.151,38),.08,.91)],
   ],()=>{
     c.spawn(s.perch,s.man,true)
-    c.sound('reply',s.man)
     s.singing=c.time
-    c.hint('His whistle! Fly along the bank toward the next pink tree.')
+    c.sound('pair',s.man,'Mullai')
+    c.hint('Two notes from the next pink tree.')
   })
 }
 function listen(c){
   const s=c.local
   s.singing=c.time
-  c.sound('pair',s.man,'Gardener')
+  c.sound('pair',s.man,'Mullai')
   c.lock=true
   c.shot=s.both(c)
-  c.prompt('Sing the third note','Listen again')
-  c.hint('Two notes. The same little gap.')
+  c.prompt('Finish the whistle','Listen again')
+  c.hint('')
 }
+
+const overFlowers=(p,x,y,z)=>plus(p,.707*(x+z),y,.707*(z-x))
+const eyeLevel=s=>plus(s.man,.042,1.467,.027)
+const waitingAt=p=>overFlowers(p,.411,.009,.165)
+const flyIn=p=>plus(p,.53,.448,-.261)
 function reunion(c){
-  const s=c.local
-  const head=plus(s.man,0,1.46)
+  const s=c.local,head=eyeLevel(s)
   c.hint('')
   c.prompt('')
+  c.marker=null
   s.phase='duet'
-  s.hover=plus(head,.392,.019,.185)
+  const around=overFlowers
+  const angle=(p,x,y,z,fov)=>({eye:around(p,x,y,z),target:p,fov})
+  s.hover=waitingAt(head)
   s.palm=new Vector3()
   s.yaw=face(s.man,s.hover)
-  const close=frame(plus(head,.042,-.025,.025),.256,-.058,.47,38)
-  const two=frame(plus(head,.204,-.027,.082),.003,.023,.594,40)
-  const reply=frame(plus(s.hover,-.013,0,0),-.064,.013,.168,37)
-  s.pip=take(reply,two,.16,.83)
-  s.face=take(close,frame(plus(head,.179,-.034,.07),.055,.018,.65,39),.22,.97)
-  s.both=take(two,frame(plus(head,.204,-.052,.10),-.042,.018,.726,42))
-  s.fingers=c=>track(s.both(c),frame(plus(c.g,-.033,-.016,0),-.09,.081,.232,39),beat(c,.42,.96))
-  c.spawn(plus(head,1.56,.82,.43),head)
+  const two=angle(around(head,.185,-.023,.064),.037,.043,.699,39)
+  const pip=angle(around(s.hover,-.005,0,.008),-.087,.024,.187,38)
+  const close=angle(head,.293,-.024,.477,37)
+  s.pip=take(pip,angle(around(s.hover,-.02,-.006,.012),-.09,.015,.201,38),.15,.84)
+  s.both=compose(take(two,angle(around(head,.181,-.031,.075),.01,.032,.684,39)),1.34,.029)
+  s.face=take(close,angle(around(head,.031,-.006,.015),.269,-.025,.432,37),.26,.94)
+  s.fingers=c=>track(angle(around(head,.18,-.155,.116),.12,.042,.923,42),
+    angle(around(c.g,-.016,-.019,0),-.061,.072,.234,39),beat(c,.39,.93))
+  c.spawn(flyIn(s.hover),head)
   c.say([
-    ['Gardener','Pip?',take(frame(plus(head,0,-.39,.03),1.28,.5,.63,44),close,.03,.87)],
-    ['Gardener','Wait. I’ve been practising.',take(frame(plus(head,.37,.019,.16),.146,.06,.88,42),
-      two,.03,.89)],
+    hold(2.58,take(angle(around(head,.061,-.411,.09),1.48,.443,.84,41),
+      angle(around(head,.216,-.025,.093),.126,.063,.893,42),.07,.93)),
+    ['Mullai','Wait a minute.',s.both,'Finish the whistle',.62],
   ],()=>{
     c.spawn(s.hover,head)
     listen(c)
   })
 }
-// Pip holds at eye height through the missing note. Only after he knows
-// her does he offer a hand, and she crosses the last few inches herself.
+
+// Hold the distance until Pip chooses to cross it. Take the perch from
+// the right index finger of the posed rig, including the weight shift.
 function duet(c){
-  const s=c.local, line=c.line?.index, t=beat(c)
-  const singing=c.time-s.singing<1.12
+  const s=c.local,line=c.line?.index,t=beat(c)
+  const singing=c.time-s.singing<.92
   const first=!s.remembered && line===0
-  const reach=s.remembered && (line===2||!c.line)?beat(c,0,.46):0
-  const pose=first?'kneel':singing?'whistle':reach?'reach':s.remembered?'heart':'idle'
-  const amount=first?1-beat(c,0,.48):reach||1
-  const gardener=c.actor('Gardener',s.man,s.yaw,pose,amount)
-  let p=plus(s.hover,0,.018*sin(c.time*4),.013*cos(c.time*3))
-  if(!s.remembered && c.line){
-    const left=first?1-.76*t:.24*(1-t)
-    p=plus(s.hover,1.17*left,.8*left,.245*left)
+  const reach=s.remembered && (line===2||!c.line)?beat(c,0,.43):0
+  const pose=first?'kneel':singing?'whistle':reach?'offer':s.remembered?'heart':'idle'
+  const amount=first?1-beat(c,0,.63):reach||1
+  let p=plus(s.hover,0,.009*sin(c.time*4),.006*cos(c.time*3))
+  if(first){
+    p=between(flyIn(s.hover),s.hover,t)
   }
+  const gardener=c.actor('Gardener',s.man,s.yaw,pose,amount,{
+    look:p,smile:s.remembered?.78:.075,basket:true,
+  })
   if(reach){
-    s.hand??=gardener?.getObjectByName?.('Spine')?.children.filter(o=>o.name==='Wrist').at(-1)
-    const perch=s.hand?s.hand.localToWorld(s.palm.set(0,-104,0)):plus(s.man,.56,1.15,.16)
-    const land=beat(c,.49,.85)
-    p=between(p,plus(perch,0,.067),land)
-    p.y+=.031*sin(Math.PI*land)
-    c.perched=land>.82
+    s.hand??=gardener?.getObjectByName?.('Right fingers')
+    const perch=s.hand?s.hand.getWorldPosition(s.palm):plus(s.man,.54,1.15,.23)
+    const land=beat(c,.48,.82)
+    p=between(p,plus(perch,-.023,.04,.014),land)
+    p.y+=.044*sin(PI*land)
+    c.perched=land>.78
   }
   Object.assign(c.g,p)
   c.g.heading=aim(p,s.man)
   if(!c.line)c.shot=s.remembered?s.fingers(c):s.both(c)
 }
-function findGardener(c){
-  const s=c.local,p=s.man
-  const d=flat(c.g,p)
-  const dir=turn(c,p)
-  if(s.reply!=null && s.reply<=c.t){
-    s.reply=null
-    s.singing=c.time
-    c.sound('reply',p)
-  }
-  if(s.heard && d<6.4 && abs(c.g.y-p.y)<7){reunion(c);return}
-  const near=d<10 && abs(c.g.y-p.y)<8
-  c.prompt(near&&!s.heard?'Call to him':'')
-  if(d<12 && c.g.y>p.y+6)c.hint(c.touch?'Drag down to drop below the canopy.':'Drop below the canopy with Shift.')
-  else if(near&&!s.heard)c.hint('A straw hat among the flowers. Call to him.')
-  else if(dir)c.hint(dir+' toward his whistle. Call to hear it again.')
-  else c.hint(s.heard?'He’s waving! Fly to his straw hat.':'Fly along the bank to the next pink tree. Call and listen.')
-}
-// At full speed give the player a little over a second to choose the sill.
-const windowReach=12.5
+
+const windowReach=10
 const homecoming={
   title:'The open window',
   setup(c){
     const s=c.local,b=c.sites.basket
     newBasket(c)
     s.phase='cottage'
-    c.spawn(c.fresh?c.sites.falls:c.g,b)
+    s.light=c.arrival?.firstLight??.92
+    // A dive flows straight into the return flight. The heading and speed
+    // of a live approach belong to the player.
+    if(c.fresh)c.spawn(c.sites.falls,b)
     s.man=ground(c,c.sites.mullai,0,0)
-    c.hint(c.touch?'Look for a red roof under the pink trees. Drag past the circle to sprint.':'Find the red roof under the pink trees. Hold B with W to fly fast.')
+    c.hint('The red roof under the pink trees.')
   },
-  update(c){
+  update(c,dt){
     const s=c.local,b=c.sites.basket,d=c.distance(b)
+    if(s.arriving)return s.arriving(dt)
     if(s.phase==='duet')return
-    if(s.phase==='garden'){findGardener(c);return}
-    const dir=turn(c,b)
-    c.prompt(d<windowReach?'Visit the window':'')
-    if(d<windowReach)c.hint('The green shutters are open. Perch on the sill.')
-    else if(flat(c.g,b)<20 && c.g.y>b.y+5)c.hint(c.touch?'Drag down toward the cottage.':'Descend to the cottage with Shift.')
-    else if(c.g.y<4.6 && d<42)c.hint(c.touch?'Drag up over the bank. Look for the red roof.':'Climb above the bank with Space. Look for the red roof.')
-    else if(dir)c.hint(dir+' toward the pink trees. '+(c.touch?'Drag sideways to turn.':'Steer with A and D.'))
-    else if(d<=55)c.hint('The cottage sits under the pink trees. Slow down near the bank.')
-    else c.hint(c.touch?'Fly toward the pink trees. Drag past the circle to sprint.':'Fly toward the pink trees. Hold W and B to fly fast.')
+    const m=c.distance(plus(s.man,0,1.37)),window=s.phase==='cottage'&&d<windowReach
+    if(s.reply!=null&&c.t>=s.reply){
+      s.reply=null
+      s.singing=c.time
+      c.sound('pair',s.man,'Mullai')
+    }
+    if(m<6.6 && s.heard){
+      const head=eyeLevel(s)
+      if(!approach(c,flyIn(waitingAt(head)),head,reunion))s.heard=false
+      return
+    }
+    if(m<12 && s.singing==null){
+      s.singing=c.time
+      c.sound('pair',s.man,'Mullai')
+    }
+    const nearby=m<11
+    c.prompt(nearby?'Call to Mullai':window?'Visit the sill':'')
+    const p=s.phase==='cottage'&&!nearby?b:s.man
+    const dir=turn(c,p)
+    c.marker=s.locate>c.t||c.t>32&&!nearby&&d>13?p:null
+    if(nearby)c.hint(s.heard?'She heard you. Come closer.':'A flash of teal under the blossom.')
+    else if(window)c.hint('The shutters are open.')
+    else if(flat(c.g,p)<19&&c.g.y>p.y+5)c.hint('Drop below the canopy.')
+    else if(s.phase==='garden')c.hint(dir?dir+' toward the whistle.':'Follow the bank to the next pink tree.')
+    else if(c.t>4&&dir)c.hint(dir+' toward the pink trees.')
+    else if(d<45)c.hint('The red roof under the pink trees. Slow down near the bank.')
+    else if(c.t>3)c.hint(c.touch?'Drag past the circle for a burst of speed.':'Use B for a burst of speed. Let go to glide.')
   },
   action(c,key){
     const s=c.local
-    if(s.phase==='cottage'){
-      if(c.distance(c.sites.basket)<windowReach && ['main','call','land'].includes(key)){
-        checkWindow(c)
+    if(s.arriving)return true
+    if(s.phase!=='duet'){
+      if(c.distance(plus(s.man,0,1.37))<11 && ['call','main'].includes(key)){
+        chirp(c,key)
+        s.heard=true
+        s.reply??=c.t+.54
         return true
       }
-      if(key==='call')c.toast('No answer. Look for his red roof.')
-      return
-    }
-    if(s.phase==='garden'){
-      if(key==='call'||(key==='main'&&flat(c.g,s.man)<10)){
-        chirp(c,key)
-        if(c.distance(s.man)<13){
-          s.heard=true
-          c.toast('He turns at the sound of your voice.')
-        }
-        s.reply??=c.t+.63
+      if(s.phase==='cottage'&&c.distance(c.sites.basket)<windowReach&&['main','land'].includes(key)){
+        c.marker=null
+        const b=c.sites.basket
+        approach(c,plus(b,1.02,.456,.84),b,checkWindow)
+        return true
+      }
+      if(key==='call'){
+        s.locate=c.t+3
+        if(flat(c.g,s.man)<41)s.reply??=c.t+.69
+        else c.toast('Above the pink trees, across the water.')
       }
       return
     }
@@ -501,57 +510,102 @@ const homecoming={
       c.hint('')
       s.remembered=true
       c.say([
-        ['Gardener','You remembered.',s.pip],
-        ['Gardener','I gave that basket to a pair of wrens last spring. Had to make you a new one.',s.face],
-        ['Gardener','They had six. You’d have hated sharing.',s.fingers],
-      ],()=>c.next())
+        ['Mullai','Pip.',s.pip],
+        ['Mullai','A pair of wrens moved into your basket.',s.face],
+        ['Mullai','Six little ones. I couldn’t turn them out.',compose(s.fingers,1.12),null,null,4.52],
+      ],()=>{
+        c.relay={hand:true,yaw:s.yaw}
+        c.next()
+      })
     }
     return true
   },
   draw(c){
     const s=c.local
-    if(s.phase==='duet'){
-      c.focusRadius=.44
-      duet(c)
-      return
-    }
-    if(s.phase==='garden' && c.line){
+    const early=s.phase==='cottage'?2-smoothstep(c.distance(c.sites.basket),15,85):2
+    s.light+=Math.min(Math.max(0,early-s.light),c.dt*.226)
+    c.sun=s.light<1?'dawn':'morning'
+    c.dayPhase=s.light<1?s.light:s.light-1
+    if(s.phase==='duet'){c.focusRadius=.5;duet(c);return}
+    if(s.phase==='garden'&&c.line){
       const land=c.line.index===0?beat(c,.02,.71):1
-      const p=plus(s.perch,1.02*(1-land),.43*(1-land)+.068*sin(Math.PI*land),.84*(1-land))
-      Object.assign(c.g,p)
+      Object.assign(c.g,plus(s.perch,1.02*(1-land),.43*(1-land)+.068*sin(PI*land),.84*(1-land)))
       c.perched=land>.89
       c.g.heading=turnTo(2.26,aim(s.perch,s.man),c.line.index===1?beat(c,.17,.65):0)
     }
-    const singing=c.time-s.singing<1.12
+    const singing=c.time-s.singing<1.09
     const to=s.heard||singing?c.g:c.sites.sapling
-    c.actor('Gardener',s.man,face(s.man,to),singing?'whistle':s.heard?'wave':'kneel')
+    c.actor('Gardener',s.man,face(s.man,to),singing?'whistle':s.heard?'wave':'kneel',
+      1,{basket:true,look:to})
   },
 }
 
-// The first call scatters the butterflies. A patient Pip can let one
-// settle first. Both ways lead to the race, and a loss is a real ending.
 function letFly(c,key){
-  const s=c.local,b=c.sites.basket
-  chirp(c,key)
+  const s=c.local
+  if(key)chirp(c,key)
   s.lift=c.time
-  s.phase='scatter'
-  c.prompt('')
-  c.hint('')
-  c.sound('rustle',b)
-  c.say([
-    ['Gardener',c.t>1.9?'Seven! One on the tip of your tail. That counts.':'Off they go! You never could keep still.',
-      portrait(plus(b,0,.095,.09),-.37,.15,.38,45)],
-    ['Gardener','Through all three garlands, Pip! Beat the swallows to my hat on the bank.',s.face],
-  ],()=>race(c))
+  s.phase='approach'
+  c.shot=null
+  c.perched=false
+  c.g.heading=c.g.chase=aim(c.g,s.start)
+  c.g.climb=1.12
+  c.g.speed=2.47
+  c.sound('wing')
+  c.prompt('Face the swallows','Explore','Let the days pass')
+  c.hint('Join the swallows above the inlet.')
+  s.arrivals=homebound(c,[
+    [37.09,3.682,41.218],[40.44,5.22,44.7],[48.361,5.421,50.31],
+    [52.46,5.18,54.108],[53.58,5.18,54.48],
+  ])
+}
+function approachRace(c,dt){
+  const s=c.local,g=c.g
+  if(s.coast){
+    const arrived=s.coast(g,dt)
+    // Roll onto the starting bearing during the glide. A late snap
+    // from the garden heading would whip the lens past the first ring.
+    const u=(c.t-s.bankStart)/s.bankTime
+    g.heading=turnTo(s.startHeading,s.lineUp,smoothstep(u,0,.91))
+    g.chase=turnTo(s.startView,s.lineUp,smoothstep(u,.07,1))
+    s.lens=smoothstep(u,.27,1)
+    if(arrived){
+      s.coast=null
+      c.coasting=false
+      race(c)
+    }
+    return
+  }
+  const d=c.distance(s.start)
+  if(d<3.54){
+    c.coasting=true
+    c.marker=null
+    c.hint('')
+    c.prompt('')
+    s.bankStart=c.t
+    s.bankTime=Math.max(.32,.3+d/8)
+    s.startHeading=g.heading
+    s.startView=g.chase
+    s.lineUp=aim(s.start,s.bend)
+    s.coast=glidePath(g,s.start,{height:c.height,blocked:c.gardens.blocked},true,s.lineUp)
+    return
+  }
+  const dir=turn(c,s.start)
+  const altitude=g.y-s.start.y
+  c.marker=d>7||abs(altitude)>2.2?s.start:null
+  if(dir)c.hint(dir+' toward the swallows.')
+  else if(abs(altitude)>2.2)c.hint(altitude>0?'Dive toward the swallows.':'Climb to meet them.')
+  else c.hint('Join the swallows above the inlet.')
 }
 function race(c,high=false){
   const s=c.local
   s.phase='ready'
+  c.broadside=c.wakeRange=0
   c.toast('')
   s.start=plus(c.sites.basket,2.6,.22,14.92)
   s.bend=plus(c.sites.gate,0,2,4.74)
   s.end=c.sites.berm
-  s.man=ground(c,s.end,-1,1.7)
+  s.arrivals?.hide()
+  s.bearing=c.marker=null
   if(!s.course || s.high!==high){
     s.course?.hide()
     s.flock?.hide()
@@ -581,7 +635,7 @@ function race(c,high=false){
   c.race=s
   c.progress(0)
   s.whistled=null
-  c.prompt('')
+  c.prompt('',s.unlocked?(high?'Switch to inlet':'Switch to high course'):'',c.activity?'Return to the garden':'Leave the race')
   c.spawn(s.start,s.bend)
   c.shot=null
   c.lock=false
@@ -609,6 +663,7 @@ function photoFinish(c,win){
     draw(){
       if(c.line.index!==0||c.elapsed>=1.12)return this.end()
       const t=c.elapsed/1.12
+      gate.fly(c.time-c.elapsed*.77,.142*t,true)
       const reach=smoothstep(t,.09,.98)
       const lead=(win?1:-1)*(.071+.032*gap+(.098+.067*gap)*reach)
       const along=(s.high?2.36:2.66)*t-1.33
@@ -634,7 +689,7 @@ function finish(c){
   s.course.hide()
   c.progress(null)
   const path=s.high?s.ghost.finish(s.seconds):undefined
-  c.sound('reply',s.man)
+  c.sound('wing')
   const returnToVillage=()=>{
     s.photo?.end()
     c.shot=null
@@ -645,8 +700,7 @@ function finish(c){
     c.toast(s.recovered?'Practice complete · '+s.practiceResult:
       'Pip '+s.seconds.toFixed(2)+' s   ·   Swallows '+s.flock.duration.toFixed(2)+' s'+
       (best?'   ·   Best '+best.toFixed(2)+' s':''))
-    c.hint('Explore the village across the river, or head home.')
-    c.prompt('Go home together',s.unlocked?'High course · 5 gates':'Race again',s.unlocked?'Race inlet again':'')
+    s.village.show()
   }
   // A gate retry starts on a shorter approach. Only a full lap can
   // decide the winner, unlock a course or earn a photo finish.
@@ -656,87 +710,83 @@ function finish(c){
   c.flags.homeWonRace=win
   s.unlocked=s.high||win||!!s.unlocked||c.flags.inletRace?.time<s.flock.duration
   if(!(c.flags[s.best]?.time<=s.seconds)){
-    c.flags[s.best]={time:s.seconds,splits:s.splits,path}
-    c.save()
+    c.raceResult(s.best,{time:s.seconds,splits:s.splits,path})
   }
   c.variant=s.high?'high':''
   c.hint('')
   c.prompt('')
-  const eyes=plus(s.man,0,1.32)
-  const hat=c=>track(frame(eyes,.63,-.07,.77,43),frame(eyes,.43,-.04,.64,42),
-    c.line?.index===1 ? .6+.4*beat(c,0,.91) : .6*beat(c,.39,1))
+  const eyes=plus(s.man,0,1.466)
+  const judge=take(frame(eyes,-.648,.067,-.467,41),frame(eyes,-.636,-.011,-.187,40))
   s.photo=photoFinish(c,win)
-  const crossing=c=>s.photo?.view??hat(c)
-  c.shot=hat(c)
+  const crossing=c=>s.photo?.view??judge(c)
+  c.shot=judge(c)
   c.say([
-    ['Gardener',win?'Pip by a beak! I owe you a flower.':'The little fork-tail got here first. He’s showing off now.',crossing],
-    ['Gardener',win?(s.high?'Five garlands! You’ve flown the petals off my best marigolds.':'See them climbing? They want to try the high course.'):'Once more? I promise to watch with both eyes this time.',hat],
+    hold(1.12,crossing),
+    ['Mullai',win?(s.high?'Again? You’ll wear me out just watching.':'Pip. By a beak.'):'That fork-tail’s quick.',judge],
   ],returnToVillage)
 }
-// The south bank is optional. Children at the ferry know a different
-// game with the same whistle, and remember Pip on another visit.
-function village(c){
-  const s=c.local,p=s.child
-  if(s.story)return
-  if(c.distance(p)<19){
-    c.hint('A child is whistling by the village landing. Call back.')
-    if(!s.greeted){
-      s.greeted=true
-      c.sound('pair',p,'Child')
-    }
-  }else{
-    const dir=turn(c,p)
-    c.hint(dir?dir+' toward the village, or head home.':'Explore the village across the river, or head home.')
-  }
-}
-function childStory(c){
-  const s=c.local,p=s.child
-  s.story=true
-  c.flags.homeVillage=true
-  const close=portrait(plus(p,0,.94),.48,.09,1.07,42)
-  c.say([
-    ['Child','You know it too!',close],
-    ['Child','The man in the straw hat whistles it here every week.',portrait(plus(p,0,.78),1.57,.35,2.24,47)],
-    ['Child','We tried to finish it for him. He said he’d promised that bit to someone.',close],
-  ],()=>c.hint('Stay and fly, or head home to the gardener.'))
+function wander(c){
+  const s=c.local
+  s.phase='rest'
+  s.arrivals?.hide()
+  s.bearing=c.marker=null
+  s.course?.hide()
+  s.flock?.hide()
+  s.ghost?.draw(999)
+  s.seconds=0
+  c.lock=c.perched=false
+  c.race=c.shot=null
+  c.progress(null)
+  c.sound('wing')
+  c.g.climb=1.82
+  listenFor(c,s.village.top,'pair')
+  s.village.show()
 }
 const play={
   title:'By a beak',
+  blocked(c,...args){return c.local.village?.blocked(...args)},
   setup(c){
     const s=c.local
     newBasket(c)
-    windowSeat(c)
-    s.cloud=butterflies(c)
-    s.child=ground(c,c.sites.landing,0,-2.3)
+    s.man=ground(c,c.sites.mullai,0,0)
+    s.yaw=c.arrival?.yaw??1.244
+    s.palm=new Vector3()
+    s.held=plus(s.man,.52,1.18,-.042)
+    s.cloud=butterflies(c,s.held)
+    s.start=plus(c.sites.basket,2.6,.22,14.92)
+    s.bend=plus(c.sites.gate,0,2,4.74)
+    s.village=village(c)
     s.phase='butterflies'
-    c.lock=true
-    c.say([
-      ['Gardener','They’ve found the drop of nectar on your beak.',s.both],
-      ['Gardener','How many can we get on the basket before you sneeze?',s.pip],
-    ],()=>{
-      c.hint('Stay still for the butterflies. Call to send them dancing.')
-      c.prompt('Scatter the butterflies')
-    })
+    c.spawn(s.held,s.man,true)
+    s.seconds=0
+    s.unlocked=!!c.flags.highRace||c.flags.inletRace?.time<raceTime(false)
+    if(c.activity)return race(c,s.unlocked)
+    c.hint('The swallows are racing down the inlet.')
+    c.prompt('Join the swallows','Explore','Let the days pass')
+  },
+  before(c,dt,input){
+    const s=c.local
+    if(s.phase==='butterflies'&&(input.thrust||input.lift||input.boost))letFly(c)
+    if(s.phase==='approach'&&!s.coast)orient(c,input)
+    if(s.phase==='rest')s.village.before(dt,input)
   },
   update(c,dt,input){
     const s=c.local
-    if(s.phase==='butterflies'){
-      if(input.thrust||input.lift)letFly(c,'main')
-      return
-    }
-    if(s.phase==='rest'){s.seconds+=dt;village(c);return}
+    if(s.phase==='butterflies')return
+    if(s.phase==='approach')return approachRace(c,dt)
+    if(s.phase==='rest'){s.seconds+=dt;s.village.update();return}
     if(s.phase==='ready'){
       if(!input.thrust && c.distance(s.start)<1)return
       s.phase='race'
       c.sound('wing')
-      c.prompt('Restart race')
+      c.prompt('Restart race','','Leave the race')
     }
     if(s.phase!=='race')return
     s.seconds+=dt
     if(s.high)s.ghost.record(s.seconds,dt,c.g)
     if(s.course.cross(s.gate)){
       s.missed=false
-      c.prompt('Restart race')
+      c.prompt('Restart race','','Leave the race')
       const rival=s.flock.splits[s.gate]
       if(s.recovered){
         const split=s.seconds-Math.max(s.retryAt,s.splits.at(-1)??0)
@@ -758,7 +808,7 @@ const play={
       s.missed=true
       s.pacePath=null
       c.toast('')
-      c.prompt('Restart race',s.gate?'Retry gate '+(s.gate+1):'',s.high?'Go home':'')
+      c.prompt('Restart race',s.gate?'Retry gate '+(s.gate+1):'','Leave the race')
     }
     if(s.missed){
       c.hint('Missed gate '+(s.gate+1)+' of '+s.course.gates.length+' · '+(s.gate?'Retry to practice':'Restart race'))
@@ -782,7 +832,22 @@ const play={
   },
   action(c,key){
     const s=c.local
-    if(s.phase==='butterflies' && (key==='main'||key==='call'||key==='land'))letFly(c,key)
+    if(s.phase==='butterflies'){
+      if(key==='main')letFly(c,key)
+      if(key==='call'){s.lift=c.time;c.sound('rustle')}
+      if(key==='land'||key==='alt')wander(c)
+      if(key==='extra')c.next()
+      return true
+    }
+    else if(s.phase==='approach'){
+      if(!s.coast){
+        if(key==='main'||key==='call')listenFor(c,s.start,'reply')
+        else if(key==='alt')wander(c)
+        else if(key==='extra')c.next()
+      }
+      return true
+    }
+    else if(s.phase==='ready'&&s.unlocked&&key==='alt')race(c,!s.high)
     else if(s.phase==='race'&&key==='main')race(c,s.high)
     else if(s.phase==='race' && s.missed && key==='alt' && s.gate){
       s.course.retry(s.gate)
@@ -790,183 +855,226 @@ const play={
       s.missed=false
       s.recovered=true
       s.retryAt=s.seconds
-      c.prompt('Restart race')
+      c.prompt('Restart race','','Leave the race')
       c.toast('Practice from gate '+(s.gate+1)+' · Your best time is safe.')
     }
-    else if(s.phase==='race' && s.missed && key==='extra' && s.high)c.next()
-    else if(s.phase==='rest'&&key==='alt')race(c,s.unlocked)
-    else if(s.phase==='rest'&&key==='extra'&&s.unlocked)race(c,false)
-    else if(s.phase==='rest'&&key==='main')c.next()
-    else if(s.phase==='rest'&&key==='call'&&c.distance(s.child)<19&&!s.story)childStory(c)
+    else if((s.phase==='ready'||s.phase==='race') && key==='extra')c.activity?c.next():wander(c)
+    else if(s.phase==='rest')return s.village.action(key,high=>race(c,high))
     else if(key==='call')c.sound('reply',s.man)
     return c.lock
   },
   draw(c){
     const s=c.local
     const quiet=s.phase==='butterflies'
-    if(quiet||s.phase==='scatter'){
+    if(quiet){
+      const actor=c.actor('Gardener',s.man,s.yaw,'offer',1,{look:s.held,basket:true,smile:.75})
+      const tip=actor.getObjectByName('Right fingers')
+      if(tip)Object.assign(s.held,plus(tip.getWorldPosition(s.palm),-.023,.04,.014))
+      Object.assign(c.g,s.held)
+      c.shot=frame(plus(s.held,-.016,-.019,0),.122,.072,.205,39)
       s.cloud(c.t,c.time-(s.lift??c.time))
-      if(quiet&&!c.line)c.shot=frame(plus(c.sites.basket,0,.055,.025),-.36,.18,.35,42)
+      return
+    }
+    if(s.phase==='approach'){
+      s.cloud(c.t,c.time-s.lift)
+      s.arrivals(c.dt)
     }else{
       s.cloud(0,5)
       s.photo?.draw()
-      if(!s.photo)s.flock.draw(s.seconds+(s.phase==='rest' && c.line ? c.elapsed : 0))
+      if(!s.photo)s.flock?.draw(s.seconds+(s.phase==='rest' && c.line ? c.elapsed : 0))
       if(s.high && s.phase==='race')s.ghost.draw(s.seconds,s.pacePath)
       if(s.phase!=='rest')s.course.draw(s.gate)
     }
-    if(s.phase==='rest')c.actor('Child',s.child,.29,s.greeted?'wave':'whistle')
+    s.village.draw()
     const pose=s.whistled!=null&&c.time-s.whistled<1?'whistle':s.phase==='race'?'wave':'idle'
-    c.actor('Gardener',s.man,face(s.man,c.g),pose)
+    const to=plus(c.g,0,-.86)
+    const leave=smoothstep(c.time-(s.lift??-1),0,.83)
+    const yaw=turnTo(s.yaw,face(s.man,c.g),leave)
+    c.actor('Gardener',s.man,yaw,leave<1?'offer':pose,leave<1?1-leave:1,{look:to,smile:.51,basket:true})
   },
 }
 
 function eavesdrop(c,roof){
-  c.variant=roof?'roof':'window'
   const s=c.local
+  c.variant=roof?'eaves':'window'
   c.prompt('')
   c.hint('')
+  c.shot=null
+  c.lock=true
+  s.phase='alighting'
+  s.perch=roof?s.eaves:plus(c.sites.basket,0,.027)
+  s.bearing=c.marker=null
+  s.approach=glidePath(c.g,s.perch,{height:c.height},true,aim(s.perch,s.post))
+  c.perched=false
+}
+
+function atWindow(c){
+  const s=c.local,roof=c.variant==='eaves'
   c.sound('rustle')
-  s.perch=roof?plus(c.sites.safe,1.03,-1.15,2.64):plus(c.sites.basket,0,.027)
   c.spawn(s.perch,s.post,true)
-  const p=s.perch, head=plus(s.man,0,1.45), captain=plus(s.post,0,1.46)
-  const close=roof?frame(p,-.131,.036,-.021,37):frame(p,-.129,.045,.099,37)
+  const p=s.perch,head=plus(s.man,.059,1.466,0),keeper=plus(s.post,-.06,1.563,.011)
   s.pip=take(roof?frame(plus(p,0,-.012,.023),-.26,.115,.045,42):
-    frame(plus(p,.032,.017,.022),-.245,.13,.217,40),close,.08,.86)
-  s.both=take(s.wide(c),frame(between(head,captain,.38),.28,roof?1.18:.41,2.03,48))
-  s.face=take(frame(plus(head,.075,-.043,0),.91,.069,.58,40),frame(head,.479,-.029,.456,39))
-  s.turn=take(frame(plus(captain,-.099,-.07,0),-.51,.02,1.02,42),
-    frame(captain,-.243,-.059,.56,39),.29,.8)
-  const arrive=c=>roof && c.elapsed<1.12?track(
-    frame(c.g,-.306,.089,-.031,43),frame(c.g,-.215,.068,-.024,42),smoothstep(c.elapsed,0,1.1)):s.captain(c)
+    frame(plus(p,.032,.017,.022),-.245,.13,.217,40),
+    roof?frame(p,-.139,.017,.063,36):frame(p,-.134,.031,.092,38),.18,.92)
+  const centre=between(head,keeper,.5)
+  s.both=take(frame(plus(centre,0,-.18),-.13,roof?.588:.16,2.19,43),
+    frame(plus(centre,0,-.135),-.31,.036,1.972,41))
+  s.face=take(frame(plus(head,.075,-.018,0),.736,.041,.627,36),frame(head,.514,.021,.454,36))
+  s.keeper=carry(frame(plus(keeper,-.095,-.032,.015),-.622,.024,.83,38),
+    frame(plus(keeper,-.03,-.006,.005),-.476,.019,.483,37),2,3,.06,.93)
   s.phase='order'
   c.say([
-    ['Captain','You caught His Majesty his first golden bird. We need that skill again.',arrive],
-    ['Captain','Three nights ago, my scout saw a second at the falls.',s.pip],
-    ['Gardener','The King already has one.',s.face],
-    ['Captain','And now he wants a pair. Catch her for him.',s.turn],
+    ['Keeper','I saw a second gold bird at the falls. Three nights ago.',compose(s.both,1.41)],
+    ['Mullai','How’s the first one?',s.face],
+    ['Keeper','Hasn’t sung since I moved him downstairs.',s.keeper],
+    ['Keeper','The king wants a pair.',s.keeper],
+    ['Mullai','You want me to catch her.',s.pip],
   ],()=>{
     s.phase='listen'
-    c.shot=s.both(c)
-    c.hint(roof?'He glances up at the tiles.':'He glances back at the window.')
-    c.prompt('Call to him','Stay quiet')
+    c.shot=s.pip(c)
+    c.hint('')
+    c.prompt('Call to Mullai','Keep quiet')
   })
 }
-function summons(c,answered){
+
+function refusal(c,answered){
   const s=c.local
+  c.flags.homeSpokeUp=answered
   s.phase='refusal'
   c.prompt('')
   c.hint('')
   c.shot=null
-  c.flags.homeSpokeUp=answered
-  const head=plus(s.man,0,1.44), captain=plus(s.post,0,1.44)
-  const silk=take(frame(plus(captain,-.07,-.04,.01),-.64,.008,.778,40),
-    frame(plus(captain,-.39,-.496,.29),-.43,.072,.588,40),.3,.76)
-  const refuse=take(frame(plus(head,.092,-.057,0),.697,.018,.509,39),
-    frame(plus(head,.038,0,.016),.39,-.063,.34,38),.04,.78)
-  const roof=c.variant==='roof'
-  const sendAway=take(frame(plus(head,.05,0,-.03),.621,.07,-.124,41),
-    frame(plus(head,.012,-.014,-.052),.134,roof?.45:.11,-.612,40),.02,.49)
-  const pip=take(frame(s.perch,-.147,.037,-.021,38),
-    frame(plus(s.perch,.01,-.002,.022),-.092,roof?.062:.032,-.154,40),.54,.99)
+  const head=plus(s.man,.061,1.466,.004),keeper=plus(s.post,-.061,1.558,.013)
+  const request=take(frame(plus(keeper,-.037,-.047,0),-.608,.012,.79,37),
+    frame(plus(keeper,-.026,.009,.012),-.433,.002,.58,37))
+  const no=take(frame(plus(head,.037,.013,0),.519,.008,.386,36),
+    frame(head,.429,-.034,.351,35),0,.85)
+  s.leave=take(frame(plus(head,.69,-.159,.01),-.74,.27,2.29,43),
+    frame(plus(head,.088,-.069,.01),-.98,.083,1.96,42),.1,.99)
+  const recognition=take(frame(plus(keeper,0,-.083,.023),-.76,.38,.645,42),
+    frame(plus(keeper,.012,.036,0),-.501,.317,.596,37),.05,.83)
+  const offer=answered?[
+    ['Keeper',c.flags.fallsWhistle?'I know that whistle.':'That’s her.',recognition],
+    ['Mullai','She came back on her own.',s.pip],
+    ['Keeper','Same price as the last one, Mullai.',request],
+  ]:[
+    ['Keeper','Remember what I paid you for him?',request],
+    ['Mullai','I remember.',s.pip],
+  ]
+  s.refuseAt=offer.length
   c.say([
-    ['Captain',answered?'That call. Your little friend could be worth a field of rice.':'My scout followed her here. Where is she?',s.captain],
-    ['Gardener','Her name is Pip. She comes and goes as she pleases.',s.face],
-    ['Captain','Then whistle her down. I’ve brought silk to wrap her wings.',silk],
-    ['Gardener','No. I won’t catch her. And I won’t give her to you.',refuse],
-    ['Captain','Then you’ll come to the capital and tell the King yourself.',take(s.both(c),
-      frame(plus(head,1,-.23,.22),1.27,.28,2.85,44))],
-    ['Gardener','Pip, wait till we’re gone. Fly somewhere he can’t follow.',c=>beat(c)<.54?sendAway(c):pip(c)],
+    ...offer,
+    ['Mullai','I don’t catch birds anymore.',no],
+    hold(3.71,compose(s.leave,1.316,.079)),
   ],()=>{
-    c.shot=pip(c)
+    c.relay={sill:true}
+    c.lock=false
     c.next()
   })
 }
 
-const soldiers={
+const visitor={
   title:'Three nights later',
   setup(c){
     const s=c.local,b=c.sites.basket
     newBasket(c)
     windowSeat(c)
     s.lamps=lamplight(c)
-    s.silk=binding(c)
-    c.sun='night'
-    c.lock=true
-    s.phase='arrival'
+    s.lights=new Float32Array([b.x-1.93,b.y+.93,b.z+.07,2.83,b.x+1.59,b.y+.93,b.z+.07,2.85])
     s.door=s.man
     s.man=ground(c,b,.64,1.39)
-    s.post=ground(c,b,2.29,1.16)
-    s.lead=ground(c,s.post,3.88,.31)
-    const captain=plus(s.post,0,1.44)
-    s.wide=take(frame(plus(b,1.75,-.34,.93),2.09,.86,3.46,44),
-      frame(plus(b,1.16,-.11,1.15),.227,.06,2.43,42),.07,.84)
-    s.captain=take(frame(plus(captain,-.16,-.16,.03),-.92,.083,1.37,42),
-      frame(plus(captain,-.043,0,.016),-.287,-.078,.679,41),.08,.92)
-    s.march=c=>track(frame(plus(s.lead,0,.94,0),-1.36,.081,1.82,48),
-      frame(plus(s.lead,-.085,1.43,0),-.97,-.13,.76,42),beat(c,0,.87))
-    c.say([
-      ['Captain','Gardener! A word, by order of the King.',s.march],
-      ['Gardener','Captain. It’s been a long time since you came up this path.',s.wide],
-    ],()=>{
+    s.post=ground(c,b,2.046,1.13)
+    s.eaves=plus(c.sites.safe,1.03,-1.15,2.64)
+    s.lead=ground(c,s.post,3.61,.17)
+    evening(c)
+  },
+  before(c,dt,input){
+    const s=c.local
+    if(s.phase==='bridge')s.bank(input)
+  },
+  update(c,dt,input){
+    const s=c.local
+    if(s.phase==='alighting'){
+      if(s.approach(c.g,dt))atWindow(c)
+      return
+    }
+    if(s.phase!=='perch'&&s.phase!=='bridge')return
+    if(s.phase==='bridge'){
+      if(!s.river(dt,input))return
       s.phase='perch'
-      c.shot=s.wide(c)
-      c.hint('Where will you listen?')
-      c.prompt('Stay in the window','Hop to the eaves')
-    })
+      c.sun='dusk'
+      s.bearing=c.marker=null
+      s.doorAt=c.t
+      c.sound('footfall',s.post)
+    }
+    c.dayPhase=Math.min(1,c.dayPhase+dt*.36)
+    const d=c.distance(s.eaves),b=c.distance(c.sites.basket)
+    if(d>11.2&&b>11.2){
+      s.phase='bridge'
+      return
+    }
+    c.hint('The palace keeper is at the door.')
+    c.prompt(d<b?'Listen from the eaves':'Listen at the sill',d<b?'Hop to the sill':'Fly to the eaves')
   },
   action(c,key){
-    if(c.local.phase==='perch' && ['main','alt','land'].includes(key))eavesdrop(c,key!=='main')
-    else if(c.local.phase==='listen' && ['main','call','alt'].includes(key)){
+    const s=c.local
+    if(s.phase==='bridge'){
+      if(key==='extra'){
+        c.spawn(plus(c.sites.basket,2.87,.653,3.614),s.post)
+        c.sun='dusk'
+        c.dayPhase=1
+        s.phase='perch'
+      }else if(key==='call'||key==='main')s.bearingHome()
+      else return false
+    }else if(s.phase==='perch'&&['main','alt','land'].includes(key)){
+      const near=c.distance(s.eaves)<c.distance(c.sites.basket)
+      eavesdrop(c,key==='alt'?!near:near)
+    }else if(s.phase==='listen'&&['main','call','alt'].includes(key)){
       if(key!=='alt')chirp(c,key)
-      summons(c,key!=='alt')
+      refusal(c,key!=='alt')
     }
     return true
   },
   draw(c){
     const s=c.local
+    s.evening()
+    if(s.clearing)return
+    const line=c.line?.index
+    c.lamps=s.lights
     s.lamps()
-    c.focusRadius=s.phase==='arrival'?1.3:.72
-    const refusal=s.phase==='refusal', line=c.line?.index??(refusal?5:null)
-    const approach=c.line?.shot===s.march
-    const step=s.phase==='arrival'?(approach?0:beat(c,0,.34)):1
+    const arrival=s.phase==='bridge'||s.phase==='perch'||s.phase==='alighting'
+    c.focusRadius=arrival?0:.77
+    const refusal=s.phase==='refusal'
+    const step=s.step=arrival?Math.max(s.step??0,smoothstep(25-c.distance(s.man),0,17)):1
     const man=between(s.door,s.man,step)
-    const glance=s.phase==='listen'?1:!refusal?0:
-      line===0?1-beat(c,.04,.46):line===5?beat(c,.03,.33):0
-    const yaw=turnTo(face(man,s.post),face(man,c.g),glance)
-    const guard=refusal && line>=4?(line===4?beat(c,.29,.86):1):0
-    const protest=refusal && line===3
-    c.actor('Gardener',man,yaw,step>0&&step<1?'walk':protest?'heart':glance?'reach':'idle',
-      protest?beat(c,.02,.41):glance?.48*glance:1)
-    if(s.perch){
-      if(c.variant==='roof'){
-        const hop=s.phase==='order' && line===0?1-smoothstep(c.elapsed,0,.79):0
-        Object.assign(c.g,plus(s.perch,-.33*hop,.138*hop+.096*sin(Math.PI*hop),.29*hop))
-        c.perched=hop<.16
-      }
-      const listen=s.phase==='order' && line===1?beat(c,.15,.53):0
-      const turn=refusal && line===5?beat(c,.04,.41):listen
-      c.g.heading=turnTo(aim(s.perch,s.post),aim(s.perch,s.man),turn)
-    }
-    for(let i=0;i<3;i++){
-      const k=approach?smoothstep(c.elapsed,.19*i,2.87+.22*i):1
-      const x=i===1?1.09-1.79*guard:i===2?1.57-2.59*guard:0
-      const z=i===1?-.6:i===2?.58+.38*sin(Math.PI*guard)+.32*guard:0
-      const p=ground(c,s.post,x+(i===2?3.16:3.88)*(1-k),z+(i===2?-.267:.31)*(1-k))
-      if(i){
-        const walk=k<1 || guard>0&&guard<1
-        c.actor('Guard'+i,p,face(p,man),walk?'walk':'idle')
-        continue
-      }
-      s.lead=p
-      const show=refusal && line===2
-      const point=refusal && line===4
-      const heed=refusal && line===0 && c.flags.homeSpokeUp?1-beat(c,.19,.68):0
-      const bearing=turnTo(face(p,man)+.4,face(p,c.g),heed)
-      const pose=k<1?'walk':show?'reach':point?'point':'idle'
-      const actor=c.actor('Captain',p,bearing,pose,show?beat(c,.21,.64):point?beat(c,0,.3):1)
-      s.silk(actor,show?beat(c,.32,.69):0)
+    const enter=s.enter=arrival?Math.max(s.enter??0,smoothstep(33-c.distance(s.post),0,25)):1
+    const end=refusal&&line>s.refuseAt
+    const leave=end?beat(c,.21,1):0
+    const at=between(s.lead,s.post,enter-leave)
+    at.y=c.height(at.x,at.z)
+    const turn=end?beat(c,0,.38):0
+    const glance=refusal&&c.flags.homeSpokeUp?
+      line===0?beat(c,0,.29):line===1?1-beat(c,.47,.96):0:0
+    const cast=turnTo(face(man,s.post),face(man,c.g),glance*.79)
+    const nod=refusal&&line===s.refuseAt?.044*sin(2*PI*beat(c)):0
+    const hesitates=refusal&&line===1
+    const look=glance?c.g:plus(at,0,1.566)
+    c.actor('Gardener',man,cast,step>0&&step<1?'walk':hesitates?'hesitate':'idle',
+      1,{look,smile:-.38,sad:refusal,nod,turn:-.06*glance,lean:hesitates?.047:0})
+    const walk=enter<1||leave>0&&leave<1
+    const yaw=turnTo(turnTo(face(s.post,man),face(s.post,c.g),glance*.77),face(s.post,s.lead),turn)
+    const keeper=c.actor('Keeper',at,yaw,walk?'walk':s.phase==='order'&&line===3?'offer':'idle',.93,{
+      look:turn>.36?plus(s.lead,.6,1.59,.08):between(plus(man,0,1.474),c.g,glance),
+      smile:-.42,lean:refusal?.053:0,nod:refusal&&line===s.refuseAt?.091*beat(c):0,
+    })
+    keeper.visible=leave<1
+    if(s.perch&&!arrival){
+      Object.assign(c.g,s.perch)
+      c.perched=true
+      const answer=refusal||s.phase==='listen'||s.phase==='order'&&line===4
+      c.g.heading=turnTo(aim(s.perch,s.post),aim(s.perch,s.man),answer?1:0)
     }
   },
 }
 
-export const scenes={1:prologue,2:waterfall,3:homecoming,4:play,5:soldiers}
+export const scenes={1:prologue,2:waterfall,3:homecoming,4:play,5:visitor}

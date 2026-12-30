@@ -32,7 +32,10 @@ function mandible(head) {
   const grip = new T.Group()
   grip.name = 'Bill_grip'
   grip.position.copy(centre(20)).sub(hinge).applyAxisAngle(new T.Vector3(1,0,0),.06).add(hinge)
-  bill.add(grip)
+  const point = new T.Group()
+  point.name = 'Bill_point'
+  point.position.copy(centre(30)).sub(hinge).applyAxisAngle(new T.Vector3(1,0,0),.06).add(hinge)
+  bill.add(grip, point)
   return {jaw, grip}
 }
 

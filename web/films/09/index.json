@@ -1,32 +1,12 @@
 [
   {
-    "sequence": "[\"\",[\"Pip\",\"Two notes. He’s waiting for me to finish.\"]]",
-    "starts": [
-      0
-    ],
-    "file": "3e76d71e99d1dfc2.mp4",
-    "duration": 3.6
-  },
-  {
-    "sequence": "[\"\",[\"Pip\",\"That’s his call. Where is he?\"],[\"Catcher\",\"Mind her wing. Hold the cord there.\"],[\"Gardener\",\"Stop! Where did you learn that whistle?\"],[\"Catcher\",\"You taught me that one yourself.\"],[\"Gardener\",\"Pip, I didn’t know he’d use it on you.\"],[\"Pip\",\"You said it was just ours.\"]]",
+    "sequence": "[\"garden-3/\",[\"Keeper\",\"Try it again.\"],[\"\",\"\",2.46],[\"\",\"\",2.51]]",
     "starts": [
       0,
-      2.816666666666667,
-      6.016666666666667,
-      9.483333333333333,
-      12.5,
-      15.9
+      2.1333333333333333,
+      4.6
     ],
-    "file": "fca15e8253eda872.mp4",
-    "duration": 18.566666666666666
-  },
-  {
-    "sequence": "[\"\",[\"Gardener\",\"Pip!\"],[\"Pip\",\"I heard him call again. I didn’t turn.\"]]",
-    "starts": [
-      0,
-      2.6666666666666665
-    ],
-    "file": "17313475870adc39.mp4",
-    "duration": 6.066666666666666
+    "file": "35d81af7b4aec9c2.mp4",
+    "duration": 7.116666666666666
   }
 ]

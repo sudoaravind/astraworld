@@ -275,91 +275,6 @@ export function reedModel(material) {
   return {root,body,head,bend,wings,legs}
 }
 
-export function duckModel(material,chick) {
-  const p=new Paint()
-  const back=chick?[0x9e5229,0xea9631,0xffd05d]:[0x402e32,0x854630,0xb4683a]
-  const breast=chick?[0xc06b2b,0xffd65b,cream]:[0x86473a,0xefad68,0xffdd98]
-  p.form([[-.304,.111,0,0],[-.23,.07,.043,.041],[-.159,.058,.085,.063],
-    [-.055,.047,.114,.084],[.054,.047,.109,.084],[.134,.056,.076,.069],
-    [.163,.057,.044,.044],[.174,.057,.027,.026],[.179,.057,0,0]],
-    breast)
-  p.oval(0,.089,-.051,.09,.065,.17,back)
-  p.oval(0,.12,.085,.066,.082,.071,breast)
-  for(const s of [-1,1]){
-    p.oval(.072*s,.08,-.036,.043,.054,.136,back)
-    for(let j=0;j<3;j++)for(let i=0;i<6;i++){
-      const a=.39*(i-2)+.14*(j%2), x=s*(.075+.043*cos(a)), y=.079+.055*sin(a)
-      const z=.084-.067*j+.009*sin(i*4.6+j)
-      const blue=!chick && j===2 && i>0
-      const shade=blue?0x102f43:chick?back[1]:j?0x543033:0x90492d
-      const sun=blue?(i===5?cream:0x1ead9c):chick?cream:j?0xb46c44:0xeeb66a
-      p.quill([x*.8,y*.91,z],[x*(.92-.142*j),y+.013-.005*j,z-.125-.024*j],
-        [s*.014*sin(a),-.017*cos(a),.007],[s*(.013+.008*j+.006*cos(a)),.015*sin(a),0],
-        shade,sun,i%3===1?cream:undefined)
-    }
-    for(let i=0;i<5;i++){
-      const x=.019*i, y=.159-.018*(i/4)**2
-      p.quill([s*x,.126,.066],[s*(x+.013),y-.051,-.245+.017*i],
-        [s*.02,-.005,.01],[s*.005,.038+.006*sin(i*4),.008],back[0],i%2?back[2]:back[1])
-      p.quill([s*x,.138,.053],[s*(x+.016),y-.006,-.094+.019*sin(i*5)],
-        [s*.013,-.004,.009],[s*.006,.021,0],back[1],chick?cream:0xe69b57)
-    }
-    if(!chick)p.quill([s*.119,.062,-.042],[s*.067,.124,-.169],[0,.007,0],
-      [s*.004,.01,0],0xe8ad65,cream)
-  }
-  const body=p.mesh(material,chick?'Duckling':'Spot-billed duck')
-  const h=new Paint()
-  h.oval(0,0,0,.064,.065,.075,breast,20)
-  h.oval(0,.037,-.009,.057,.036,.062,back,20)
-  for(const s of [-1,1]){
-    h.quill([s*.046,.012,.053],[s*.021,-.009,-.072],[0,.014,0],[s*.034,.007,0],
-      0x271c2c,0x533332)
-    h.quill([s*.039,.031,.047],[s*.024,.022,-.067],[0,.009,0],[s*.032,.012,0],0xf3c470,cream)
-    h.quill([s*.019,.052,.031],[s*.023,.041,-.058],[s*.014,0,0],[s*.004,.019,0],back[1],back[2])
-    h.eye(s,.06,.01,.021,.009)
-  }
-  h.form([[.048,-.009,.034,.02],[.081,-.016,.027,.014],[.113,-.022,.031,.011]],
-    chick?[0x913c22,0xf48325,gold]:[0x152837,0x263442,0x525052],12)
-  h.form([[.113,-.022,.031,.011],[.131,-.023,.022,.008],[.139,-.024,0,0]],
-    [0xc86729,gold,0xffdc6b],12)
-  const head=h.mesh(material,'Duck · brow and bill')
-  head.position.set(0,.196,.119)
-  body.add(head)
-  if(chick){
-    head.scale.setScalar(1.32)
-    head.position.y=.18
-    body.scale.set(.48,.53,.42)
-  }
-  return body
-}
-
-export function swallowModel(material) {
-  const p=new Paint()
-  p.form([[-.108,.005,0,0],[-.062,0,.019,.02],[0,0,.028,.025],
-    [.039,0,.024,.023],[.063,.009,.014,.012],[.082,.004,0,0]],
-    [0xffda9a,0x152747,0x14788e],12)
-  p.oval(0,.014,.042,.024,.023,.026,[0xce4723,ink,0x20537c])
-  p.oval(0,-.009,.043,.019,.012,.019,[0x942c24,0xe04822,0xff9b34],8)
-  p.form([[.059,.009,.014,.006],[.087,.007,0,0]],[ink,ink,0xc78445],8)
-  for(const s of [-1,1]){
-    p.eye(s,.022,.017,.049,.0034)
-    p.quill([s*.016,.025,.057],[s*.012,.029,.013],[s*.008,0,0],[s*.003,.01,0],0x1c4973,0x35bdc4)
-    for(let i=0;i<4;i++){
-      const x=.006*i
-      p.quill([s*x,.016,.022],[s*(x+.002),.009,-.078+.008*i],
-        [s*.006,0,.006],[s*.005,.012-.001*i,0],0x14325b,i===2?0x43e1c1:0x2199af)
-    }
-    for(let i=0;i<3;i++)p.quill([0,.003,-.046],[s*(.015+.02*i),.013,-.125-.017*i*i],
-      [.018,0,0],[0,-.008,0],ink,0x27607a,i===1?0xffedc5:undefined)
-  }
-  const body=p.mesh(material,'Swallow'), left=wing(material,false)
-  const right=left.clone()
-  left.scale.set(-.19,.19,.19)
-  right.scale.setScalar(.19)
-  body.add(left,right)
-  return body
-}
-
 function butterflyWing(material,blue) {
   const p=new Paint()
   const fire=blue?0x115892:0xc53319, sun=blue?0x68f0d0:0xffbb28
@@ -420,21 +335,6 @@ export function insectModel(material,kind) {
   left.scale.x=-1
   body.add(left,right)
   return body
-}
-
-export function fishModel(material) {
-  const p=new Paint()
-  p.form([[-.1,0,.006,.01],[-.062,0,.011,.024],[-.014,0,.023,.037],
-    [.026,.002,.022,.033],[.058,.002,.018,.024],[.085,0,0,0]],
-    [0xffdf97,0xe66b28,0xb83022],12)
-  for(const s of [-1,1]){
-    p.eye(s,.017,.009,.052,.0045)
-    for(let i=0;i<4;i++)p.quill([s*.021,-.004,.04-.022*i],[s*.014,.024,.016-.022*i],
-      [0,.009,.003],[s*.003,.002,0],0xc74425,0xffcf66)
-    p.quill([0,0,-.078],[0,s*.035,-.154],[.001,.015,0],[.003,0,0],0xb63a28,0xffae43)
-    p.quill([s*.019,0,.023],[s*.043,-.012,-.027],[0,.007,0],[0,.006,0],0xcb4628,0xffb033)
-  }
-  return p.mesh(material,'Carp · vermilion flash')
 }
 
 // A patch of warm gravel above the spring waterline, drowned in chapter two.

@@ -1,46 +1,36 @@
 [
   {
-    "sequence": "[\"\",[\"Gardener\",\"The old river runs right under the palace. I took the first bird down this way.\"],[\"Pip\",\"In that boat?\"],[\"Gardener\",\"In a basket between my feet. I could feel his heart through the wicker.\"],[\"Pip\",\"This time we’ll bring him up with the lid off.\"],[\"Gardener\",\"Can you teach me your calls before we reach the patrols?\"],[\"Pip\",\"When you hear this one, follow me.\"]]",
+    "sequence": "[\"garden-3/\",[\"\",\"\",2.84],[\"Mullai\",\"Pip, can we get past that tree?\"]]",
     "starts": [
       0,
-      6.05,
-      8.716666666666667,
-      14.25,
-      18.166666666666668,
-      22.733333333333334
+      2.85
     ],
-    "file": "ac0723b068c2f01e.mp4",
-    "duration": 25.883333333333333
+    "file": "97ce9bddd5c11221.mp4",
+    "duration": 5.55
   },
   {
-    "sequence": "[\"\",[\"Gardener\",\"I heard the warning even over the paddle.\"],[\"Pip\",\"Now for a commotion. Watch the sparrows in the lilies.\"]]",
+    "sequence": "[\"garden-3/\",[\"Pip\",\"Is that the basket?\"],[\"Mullai\",\"I could feel his heart through the wicker.\"]]",
     "starts": [
       0,
-      3.5833333333333335
+      2.1166666666666667
     ],
-    "file": "d1fe6211094e696c.mp4",
-    "duration": 8.016666666666667
+    "file": "f33bc7b8c2995f34.mp4",
+    "duration": 5.466666666666667
   },
   {
-    "sequence": "[\"\",[\"Gardener\",\"Every head on the river will turn for that one.\"],[\"Pip\",\"When I call again, follow me through the arch.\"]]",
+    "sequence": "[\"garden-3/\",[\"Pip\",\"Keep close to the quay. There’s room.\"]]",
     "starts": [
-      0,
-      3.966666666666667
+      0
     ],
-    "file": "a58177bad1627fa5.mp4",
-    "duration": 7.883333333333334
+    "file": "53da36fc748baf6e.mp4",
+    "duration": 3.05
   },
   {
-    "sequence": "[\"\",[\"Gardener\",\"The old river runs right under the palace. I took the first bird down this way.\"],[\"Pip\",\"In that boat?\"],[\"Gardener\",\"In a basket between my feet. I could feel his heart through the wicker.\"],[\"Pip\",\"Keep that distance between us. I’ll call from up ahead.\"],[\"Gardener\",\"Can you teach me your calls before we reach the patrols?\"],[\"Pip\",\"When you hear this one, follow me.\"]]",
+    "sequence": "[\"garden-3/\",[\"Pip\",\"Keep to the near bank. There’s a gap.\"]]",
     "starts": [
-      0,
-      6.05,
-      8.716666666666667,
-      14.25,
-      18.75,
-      23.316666666666666
+      0
     ],
-    "file": "01fd6b0bfe98ec4b.mp4",
-    "duration": 26.466666666666665
+    "file": "79ff5390aefbf0c2.mp4",
+    "duration": 3.05
   }
 ]

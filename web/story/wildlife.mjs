@@ -1,8 +1,12 @@
+import {onWater} from '../wildlife/wash.mjs'
+import { swallowModel } from '../wildlife/swallow.mjs'
+import { spotBill } from '../wildlife/waterfowl.mjs'
+import { mahseer } from '../wildlife/mahseer.mjs'
 import { skimTrail } from '../wake.mjs'
 import * as T from '../vendor/three.js'
 import {isEvening, isNight} from './daylight.mjs'
 import {west, north} from '../gardens/plan.mjs'
-import {reedModel, shoalModel, duckModel, swallowModel, insectModel, fishModel} from './wildlife-paint.mjs'
+import {reedModel, shoalModel, insectModel} from './wildlife-paint.mjs'
 
 const {sin,cos,PI,hypot,atan2,min,max,abs} = Math
 const turn=2*PI
@@ -165,13 +169,15 @@ function makeReed(parent,material,site,ring) {
   }
 }
 
-function makeFamily(parent,models,centre,rx,rz,phase,ring,backs) {
+function makeFamily(parent,centre,rx,rz,phase,ring,backs) {
   const family=new T.Group()
   const back=new T.Vector3()
   backs.push(back)
   family.name='Duck family'
-  const ducks=models.map(m=>m.clone())
+  const swimmers=Array.from({length:5},(_,i)=>spotBill(i>0))
+  const ducks=swimmers.map(bird=>bird.root)
   family.add(...ducks)
+  onWater(family)
   parent.add(family)
   let scatter=0, surge=0
   return ({game,dt,time,sun,storm,water,callAge,mode})=>{
@@ -185,7 +191,7 @@ function makeFamily(parent,models,centre,rx,rz,phase,ring,backs) {
     const tight=1-.24*storm-(night?.22:0)
     const clock=phase+(time*.41+surge)/rx
     for(let i=0;i<ducks.length;i++){
-      const duck=ducks[i], head=duck.children[0]
+      const duck=ducks[i]
       const a=clock-i*.475*tight/rx
       const dx=-rx*sin(a), dz=rz*cos(a)
       const yaw=atan2(dx,dz), c=cos(yaw), s=sin(yaw)
@@ -194,7 +200,7 @@ function makeFamily(parent,models,centre,rx,rz,phase,ring,backs) {
       const surface=water(u,v)
       const bob=sin(time*(3.3+.08*i)+i*2.4+phase)
       const r=i?(mode==='after'?.64:.48):1
-      if(i)duck.scale.set(r,r*1.1,r*.88)
+      if(i)duck.scale.setScalar(r)
       duck.position.set(u,surface+.006*r*bob,v)
       duck.rotation.set(.037*bob+.08*scatter,yaw+.04*bob,.037*sin(time*2.48+i),'YXZ')
       if(!i)duck.localToWorld(back.set(0,.186,-.056))
@@ -202,10 +208,9 @@ function makeFamily(parent,models,centre,rx,rz,phase,ring,backs) {
       const forage=(time+i*2.3+phase)%13
       const nibble=ease((forage-10)/.71)*ease((12.6-forage)/.88)*(1-response)*(1-scatter)
       const turnToPip=angle(atan2(game.x-u,game.z-v)-yaw)
-      head.position.y=(i?.18:.196)-.103*nibble+.024*response
-      head.position.z=.119+.056*nibble
-      head.rotation.set(.08*bob+.82*nibble-.2*response,
-        .32*sin(time*1.82+i*1.27)+response*turnToPip*.54+(night?.89:0),.05*bob,'YXZ')
+      swimmers[i].look(time+i*2.3,.08*bob+.82*nibble-.2*response,
+        .32*sin(time*1.82+i*1.27)+response*max(-1.33,min(1.33,turnToPip))*.54+(night?.71:0),
+        .05*bob,nibble,.024*response)
       ring(u,surface,v,.164*r,.314*r,yaw,0,.77,true)
       for(let j=0;j<2;j++){
         const t=(time*.81+surge+.33*i+.5*j)%1, behind=t*.39
@@ -216,8 +221,9 @@ function makeFamily(parent,models,centre,rx,rz,phase,ring,backs) {
   }
 }
 
-function makeSchool(parent,carp,centre,phase,ring) {
-  const fish=carp.clone()
+function makeSchool(parent,centre,phase,ring) {
+  const {fish,swim}=mahseer()
+  onWater(fish)
   parent.add(fish)
   return ({game,time,sun,water,storm,callAge})=>{
     const t=(time+phase)%6.9
@@ -225,18 +231,19 @@ function makeSchool(parent,carp,centre,phase,ring) {
     if(!near(centre,game,22) || t>1.66 || storm>.65 || isNight(sun))return
     const a=phase+Math.floor((time+phase)/6.9)*2.4
     const u=sin(a), v=cos(a), {x,z}=centre, y=water(x,z)
-    const fly=clamp(t/.58), h=4*fly*(1-fly), r=.03+.46*t
+    const fly=(t-.066)/.58, h=4*fly*(1-fly), r=.03+.46*t
     // A call before takeoff startles the fish into staying submerged.
     // Once airborne it always completes its arc.
     const jump=callAge<t || callAge>t+1
-    if(t<.58 && jump){
+    if(t<.746 && jump){
       fish.visible=true
       fish.position.set(x+u*fly*.9,y+h*.26,z+v*fly*.9)
-      fish.rotation.set(atan2((2*fly-1)*1.04,.9),a+.16*sin(t*28),.2*sin(t*11),'YXZ')
+      fish.rotation.set(atan2((2*fly-1)*1.04,.9),a+.096*sin(t*28),.2*sin(t*11),'YXZ')
+      swim(t*33+phase,.69)
     }
-    ring(x,y,z,r,r,0,.09,1-t)
-    if(t>.55 && jump){
-      const d=.53*(t-.55)
+    if(t>.04)ring(x,y,z,r,r,0,.09,1-t)
+    if(t>.628 && jump){
+      const d=.53*(t-.628)
       ring(x+u*.9,y,z+v*.9,d,d,0,.096,1-d*1.7)
     }
   }
@@ -324,22 +331,19 @@ export function makeWildlife({scene,sites,gardens}) {
   scene.add(root)
   const material=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false})
   const {ring,flush}=makeWakes(root)
-  const mother=duckModel(material,false), little=duckModel(material,true)
-  const ducks=[mother,little,little,little,little]
-  const carp=fishModel(material)
   const {height}=gardens
   const trail=skimTrail(ring)
   const backs=[]
   const updates=[
     makeReed(root,material,sites.lake,ring),
-    makeFamily(root,ducks,point(1440,131),6.8,3.4,1.85,ring,backs),
-    makeFamily(root,ducks,point(213,571),5.7,3.8,.12,ring,backs),
-    makeFamily(root,ducks,point(797,574),2.95,1.65,.63,ring,backs),
-    makeSchool(root,carp,point(1333,120),2.75,ring),
-    makeSchool(root,carp,point(274,572),.63,ring),
-    makeSchool(root,carp,point(816,566),.16,ring),
-    makeSchool(root,carp,point(1305,647),4.37,ring),
-    flight(root,swallowModel(material),[
+    makeFamily(root,point(1440,131),6.8,3.4,1.85,ring,backs),
+    makeFamily(root,point(213,571),5.7,3.8,.12,ring,backs),
+    makeFamily(root,point(797,574),2.95,1.65,.63,ring,backs),
+    makeSchool(root,point(1333,120),2.75,ring),
+    makeSchool(root,point(274,572),.63,ring),
+    makeSchool(root,point(816,566),.16,ring),
+    makeSchool(root,point(1305,647),4.37,ring),
+    flight(root,swallowModel(),[
       [637,321,5.4,3],[820,350,4.6,3],[431,484,4.7,2],[771,691,6.8,3],
       [247,571,5.8,2],[1324,133,3.9,3],[1408,625,4.3,2],[465,748,4.4,3],
       [879,738,9.6,2],[1078,439,4.7,2],[788,243,7.7,2],

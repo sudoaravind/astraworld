@@ -5,6 +5,8 @@ import {makeSites} from './sites.mjs'
 import {Journey, beats, carry, storm, inReach} from './journey.mjs'
 import {aim, distance, drift, glidePath, guidedFlight, perchBelow, rest} from './flight.mjs'
 import {makePeople} from './people.mjs'
+import {measure,touchesPerson} from '../note/people.mjs'
+import {readMark,clearStart} from '../note/free-start.mjs'
 import {makeBoat} from './boat.mjs'
 import {makeHome} from './home.mjs'
 import {makeLandmarks} from './landmarks.mjs'
@@ -12,6 +14,8 @@ import {makeRoutes} from './routes.mjs'
 import {makeWeather} from './weather.mjs'
 import {makeFlood} from './flood.mjs'
 import {makeAudio} from './audio.mjs'
+import {loadFrog} from '../wildlife/tree-frog.mjs'
+import {elephantTrail,clearing} from '../wildlife/trail.mjs'
 import {makeWildlife} from './wildlife.mjs'
 import {makeCinema} from './cinema.mjs'
 import {makeHud} from './hud-free.mjs'
@@ -28,13 +32,48 @@ export function flightWorld(gardens,flood,landmarks) {
   }
 }
 
-export function makeAdventure(ctx, options, host) {
+// The same artist's model walks the old garden route. Leave the Free
+// Flight schedule, its prop cues and its optional cottage memory in charge.
+function gardener(portrait,flight){
+  return function Mullai(){
+    const rig=portrait({model:'Gardener',index:0},flight)
+    const body={woman:true}
+    return {root:rig.root,pose(frame){
+      const memory=frame.action==='memory'
+      const look=memory?flight.sites.basket:frame.look
+      const blocking={basket:frame.carrying,look,smile:memory?.27:undefined}
+      rig.pose({...frame,dt:flight.dt,elapsed:frame.dialogue?.elapsed??0,blocking})
+      body.figure=rig.root.parent
+      measure(body,body.figure.position,body.figure.rotation.y,frame.action,frame.amount,blocking)
+      flight.gardener=body
+    }}
+  }
+}
+
+export async function makeAdventure(ctx, options, host) {
   const {gardens} = ctx
   const sites=ctx.sites=makeSites(gardens.height)
-  const flood=makeFlood(ctx), boat=makeBoat(ctx), people=makePeople(ctx)
+  const flood=makeFlood(ctx), boat=makeBoat(ctx)
+  const f={sites,boat,water:flood.water,walking:options.get('start')==='mullai'}
   const home=makeHome(ctx), landmarks=makeLandmarks(ctx), routes=makeRoutes(ctx)
   const wildlife=makeWildlife(ctx), cinema=makeCinema(ctx), weather=makeWeather(ctx), audio=makeAudio(ctx)
-  const world=flightWorld(gardens,flood,landmarks)
+  let world=flightWorld(gardens,flood,landmarks),places
+  const models={...ctx.models}
+  if(!f.walking){
+    const [{makePlaces},{prepareSets},{loadPortraits}]=await Promise.all([
+      import('../note/places.mjs'),import('../note/sets.mjs'),import('../note/portrait.mjs')
+    ])
+    const [addSet,portrait]=await Promise.all([prepareSets(options,ctx.painted),
+      models.Mullai?null:loadPortraits().catch(error=>{
+        console.warn('Using the painted gardener',error)
+        return null
+      }),loadFrog()])
+    if(portrait)models.Mullai=gardener(portrait,f)
+    places=makePlaces(ctx,addSet)
+  }
+  const mark=places&&readMark(options.get('start'))
+  const people=makePeople({...ctx,models})
+  f.actors=people.actors
   let storage
   try {storage=window.localStorage} catch {}
   const story=new Journey(storage)
@@ -48,19 +87,32 @@ export function makeAdventure(ctx, options, host) {
   document.getElementById('flood-mode').onclick=()=>openStory('flood')
   const discovery=makeDiscovery(ctx,story)
   const outcrop=makeOutcrop(ctx)
+  const elephants=elephantTrail(ctx.scene,gardens.height)
+  if(mark){
+    const p=mark.inside?places.above(mark):mark
+    await Promise.all([gardens.prepareView(p),
+      Math.hypot(p.x-clearing.x,p.z-clearing.z)<55&&elephants.prepare().catch(error=>console.warn('Elephant trail',error))])
+  }
+  // Borrow the scene's hour for this visit only. Keep the player's saved
+  // lighting preferences and any running day cycle independent.
+  let sky=story.cycle?null:mark
+  const sun=()=>sky?.sun??story.sun
   const blocked=world.blocked
-  world.blocked=(x,y,z,r)=>blocked(x,y,z,r) || (story.step<0 && !f.walking && outcrop.blocked(x,y,z,r))
+  world.blocked=(x,y,z,r)=>blocked(x,y,z,r) || elephants.blocked(x,y,z,r) ||
+    (f.gardener&&touchesPerson(f.gardener,g,x,y,z,r)) ||
+    (story.step<0 && !f.walking && outcrop.blocked(x,y,z,r))
+  if(places)world=places.wrap(world)
   const bow=new Vector3()
   const spots=['safe','steps','palace','ridge','ravi','field']
   const rides=[bow,outcrop.branch,...wildlife.backs,sites.nest,...spots.map(key=>sites[key])]
   const touchdown=new Vector3()
   let settling=0
   function nearby(){
+    if(places?.inside)return
     return rides.find(p=>p.y>0 && Math.hypot(p.x-g.x,p.z-g.z)<.34 && g.y>p.y-.09 && g.y<p.y+.5)
   }
   let g, time=0, perch=null, route=null, landing=null, waypoint=null, prior=null, tilt=0
-  const f={sites,boat,actors:people.actors,water:flood.water,walking:options.get('start')==='mullai'}
-  const hud=makeHud(ctx,story,{action,choose,watch,point})
+  const hud=makeHud(ctx,story,{action,choose,watch,point,sun})
   audio.mute(story.muted)
   // A touch may only grant playback on release. A later gesture can also
   // resume audio interrupted by the OS while the game stayed open.
@@ -89,9 +141,17 @@ export function makeAdventure(ctx, options, host) {
     if(p===sites.sapling)g.chase=g.heading=2.06
   }
   function checkpoint(game) {
+    places?.reset(!!mark?.inside)
     g=game
     cancelFlight()
-    if(story.mode==='free')return
+    if(story.mode==='free'){
+      if(mark){
+        const start=clearStart(mark,world)
+        if(start)Object.assign(g,start)
+        else places.reset()
+      }
+      return
+    }
     if(story.mode==='after')return position(sites.sapling,sites.nest,true)
     if(story.step===0)return position(sites.start,sites.twig)
     const previous=beats[story.step-1]
@@ -106,6 +166,7 @@ export function makeAdventure(ctx, options, host) {
       audio.mute(story.muted)
       story.save()
     }else if(mode==='sun' || mode==='mist' || mode==='cycle'){
+      if(mode!=='mist')sky=null
       story[mode]=value
       if(mode==='sun')story.phase=0
       story.save()
@@ -149,9 +210,12 @@ export function makeAdventure(ctx, options, host) {
 
   function goal(){ return waypoint ? sites[waypoint] : sites[story.goal?.site] }
   function near(){return !waypoint && story.goal && inReach(g,goal(),story.goal)}
-  function nearMemory(){ return !story.memory && !route && !waypoint && distance(g,sites.basket)<2.8 && !near() }
+  // The older basket memory belongs to a regular Free Flight visit.
+  // Keep Continue story available when the player leaves at the window.
+  function nearMemory(){ return !mark && !story.memory && !route && !waypoint && distance(g,sites.basket)<2.8 && !near() }
   function point(site){
     host.closeMap()
+    if(places?.inside)return hud.tell('Fly out through the water gate to start a glide')
     waypoint=site
     if(site===story.goal?.site)waypoint=null
     route=null
@@ -234,7 +298,7 @@ export function makeAdventure(ctx, options, host) {
     if(key==='glide')fly()
     if(key==='land')land()
     if(key==='call' && story.callAge>=.65){
-      if(!story.goal && !waypoint)discovery.call()
+      if(!places?.inside && !story.goal && !waypoint)discovery.call()
       act('call')
     }
   }
@@ -268,7 +332,7 @@ export function makeAdventure(ctx, options, host) {
     if(route){
       g.ticks+=dt*60
       if(route(g,dt)){
-        if(waypoint==='basket' && !story.memory)story.remember()
+        if(!mark && waypoint==='basket' && !story.memory)story.remember()
         route=waypoint=null
       }
     }else{
@@ -288,6 +352,10 @@ export function makeAdventure(ctx, options, host) {
     if(dt){
       story.tick(dt)
       if(!f.walking)move(dt,controls)
+      if(!route&&!landing&&!story.cinematic&&!perch&&story.step<0&&places?.cross(g)){
+        waypoint=null
+        hud.tell(places.inside?'Under the palace  ·  Follow the river back to daylight':'The water gate')
+      }
     }
     const step=story.step
     let incline=0
@@ -299,7 +367,16 @@ export function makeAdventure(ctx, options, host) {
     tilt+=(incline-tilt)*(1-Math.exp(-dt*7))
     Object.assign(f,{game:g,dt,time,step,aerial,editing,paused,mode:story.mode,age:story.age,cinematic:story.cinematic,
       waypoint,landing:!!landing,callAge:story.callAge,carry:carry(step),perched:!!perch,gliding:!!route,storm:storm(step),tilt,
-      sun:step<0?story.sun:'day',phase:story.phase,mist:story.mist})
+      sun:step<0?sun():'day',phase:sky?.phase??story.phase,mist:story.mist})
+    f.interior=!!places?.inside
+    f.portrait=null
+    const space=places?.room??ctx.scene
+    if(ctx.bird.player.parent!==space)space.add(ctx.bird.player)
+    places?.update(f)
+    if(f.interior){
+      f.footing=false
+      return f
+    }
     flood.update(f)
     boat.update(f)
     boat.bow.getWorldPosition(bow)
@@ -307,10 +384,12 @@ export function makeAdventure(ctx, options, host) {
     const surface=world.water(g.x,g.z)
     if(!perch&&!landing&&surface>0)g.y=Math.max(g.y,surface+.095)
     people.update(f)
+    if(!f.walking&&people.actors.Mullai.visible)f.portrait=people.actors.Mullai.position
     home.update(f)
     landmarks.update(f)
     routes.update(f)
     wildlife.update(f)
+    elephants.update(f)
     outcrop.update(f)
     if(!f.walking)discovery.update(f,dt)
     if(story.step<0 && perch){
@@ -330,9 +409,9 @@ export function makeAdventure(ctx, options, host) {
     f.view=view
     cinema.update(f)
     view.updateMatrixWorld()
-    f.rain=weather.update(f)
+    f.rain=f.interior?0:weather.update(f)
     audio.update(f)
     if(!f.walking)hud.update(f,{goal:goal(),waypoint,near:near(),gliding:!!route,landing:!!landing,memory:nearMemory()})
   }
-  return {story,world,sites,action,checkpoint,update,camera,menu:hud.menu,finishScene}
+  return {story,world,sites,places,action,checkpoint,update,camera,menu:hud.menu,finishScene}
 }

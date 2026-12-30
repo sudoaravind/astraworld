@@ -4,6 +4,7 @@ const fs=require('node:fs')
 const path=require('node:path')
 const {spawn}=require('node:child_process')
 const {once}=require('node:events')
+const {picture,cancel}=require('./encoding.cjs')
 const {createHash}=require('node:crypto')
 
 module.exports=async function recordFilms({page,tmp,dir,fps,take,errors,load,variants,events}){
@@ -34,9 +35,7 @@ module.exports=async function recordFilms({page,tmp,dir,fps,take,errors,load,var
         await finish()
         n=0
         clip={sequence:frame.sequence,starts:[]}
-        encoder=spawn('ffmpeg',['-loglevel','error','-f','image2pipe','-framerate',String(fps),
-          '-vcodec','mjpeg','-i','-','-an','-c:v','libx264','-preset','veryfast','-crf','22',
-          '-g',String(fps),'-pix_fmt','yuv420p','-movflags','+faststart',path.join(tmp,'shot.mp4')],
+        encoder=spawn('ffmpeg',[...picture(fps,true),path.join(tmp,'shot.mp4')],
           {stdio:['pipe','ignore','inherit']})
         exit=once(encoder,'exit')
         encoder.stdin.on('error',e=>errors.push(e.message))
@@ -61,5 +60,7 @@ module.exports=async function recordFilms({page,tmp,dir,fps,take,errors,load,var
       if(/^[a-f0-9]{16}\.mp4$/.test(file) && !clips.some(c=>c.file===file))fs.unlinkSync(path.join(target,file))
     }
     console.log('Published',target,clips.length,'conversations,',clips.reduce((n,c)=>n+c.starts.length,0),'shots')
-  }finally{if(encoder && encoder.exitCode===null)encoder.kill()}
+  }finally{
+    await cancel(encoder)
+  }
 }

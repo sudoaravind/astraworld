@@ -1,24 +1,10 @@
 [
   {
-    "sequence": "[\"\",[\"Gardener\",\"Two men on the river watch. They’re looking for the flash of a wet paddle.\"],[\"Pip\",\"I can turn their heads if I call from the reeds.\"],[\"Gardener\",\"Or take me round the dark side. I’ll hold as soon as you warn me.\"],[\"Pip\",\"What do we look for at the far end?\"],[\"Gardener\",\"White petals. They drift through a gap in the roots.\"]]",
+    "sequence": "[\"garden-3/\",[\"\",\"\",3.094]]",
     "starts": [
-      0,
-      5.716666666666667,
-      9.766666666666667,
-      14.916666666666666,
-      18.116666666666667
+      0
     ],
-    "file": "2148bab4791039ce.mp4",
-    "duration": 22.416666666666668
-  },
-  {
-    "sequence": "[\"\",[\"Pip\",\"There. Did you hear him?\"],[\"Gardener\",\"He used to answer every stroke of the paddle.\"],[\"Gardener\",\"I’ll leave the boat here. You lead.\"]]",
-    "starts": [
-      0,
-      2.6666666666666665,
-      6.516666666666667
-    ],
-    "file": "f41fddfa7cefb758.mp4",
-    "duration": 9.716666666666667
+    "file": "c495d71c1fd36c79.mp4",
+    "duration": 3.1
   }
 ]

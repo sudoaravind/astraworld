@@ -1,106 +1,154 @@
 [
   {
-    "sequence": "[\"right\",[\"Pip\",\"How did the man with the net know our whistle?\"],[\"Nandhi\",\"Little one, that tickles.\"],[\"Pip\",\"You heard me?\"],[\"Nandhi\",\"Both of us did.\"],[\"Shiva\",\"Pip. Will you sing me what you heard?\"]]",
+    "sequence": "[\"garden-3/right\",[\"Pip\",\"I heard our whistle in a cage.\"],[\"\",\"\",1.61],[\"Nandhi\",\"A little softer, please.\"],[\"Pip\",\"Sorry.\"],[\"\",\"\",1.31],[\"Shiva\",\"Mullai came here in the rain, too.\"]]",
     "starts": [
       0,
-      3.9166666666666665,
-      6.583333333333333,
-      9.25,
-      11.916666666666666
+      2.6333333333333333,
+      4.25,
+      6.533333333333333,
+      8.666666666666666,
+      9.983333333333333
     ],
-    "file": "e890da0cbbd0e63e.mp4",
-    "duration": 15.25
+    "file": "5ac936950e8650a7.mp4",
+    "duration": 12.85
   },
   {
-    "sequence": "[\"right\",[\"Shiva\",\"Two notes. The first bird heard them too.\"],[\"Shiva\",\"Your Gardener taught the Catcher that whistle. Once he called birds into nets for the king.\"],[\"Pip\",\"Did he sing to me so I’d stay?\"],[\"Shiva\",\"When your wing healed, what did he do?\"],[\"Pip\",\"He opened the window.\"],[\"Shiva\",\"He set you free, Pip. That morning, you could have flown away for good.\"],[\"Pip\",\"I still have a question. I want to hear him answer it himself.\"]]",
+    "sequence": "[\"garden-3/right\",[\"Pip\",\"Did she bring him?\"],[\"Nandhi\",\"Just you. In a basket.\"],[\"Shiva\",\"She asked me to let you fly again.\"],[\"\",\"\",1.73],[\"Pip\",\"Why did you sell him, Mullai?\"]]",
     "starts": [
       0,
-      3.5833333333333335,
-      10.4,
-      13.283333333333333,
-      16.683333333333334,
-      19.35,
-      24.883333333333333
+      2.1166666666666667,
+      4.266666666666667,
+      7.133333333333334,
+      8.866666666666667
     ],
-    "file": "d4a17746f36b4850.mp4",
-    "duration": 29.833333333333332
+    "file": "b42c34d96379bb65.mp4",
+    "duration": 11.433333333333334
   },
   {
-    "sequence": "[\"right\",[\"Pip\",\"Nandhi, if I go home, will he shut the window?\"],[\"Nandhi\",\"Little one, that tickles.\"],[\"Pip\",\"You heard me?\"],[\"Nandhi\",\"Both of us did.\"],[\"Shiva\",\"Pip. Will you sing me what you heard?\"]]",
+    "sequence": "[\"garden-3/right\",[\"Pip\",\"Do you think she’s waiting up for me?\"],[\"\",\"\",1.61],[\"Nandhi\",\"A little softer, please.\"],[\"Pip\",\"Sorry.\"],[\"\",\"\",1.31],[\"Shiva\",\"Mullai came here in the rain, too.\"]]",
     "starts": [
       0,
-      3.9166666666666665,
-      6.583333333333333,
-      9.25,
-      11.916666666666666
+      3.05,
+      4.666666666666667,
+      6.95,
+      9.083333333333334,
+      10.4
     ],
-    "file": "3130dce402e477d8.mp4",
-    "duration": 15.25
+    "file": "1f3c84b97104fae3.mp4",
+    "duration": 13.266666666666667
   },
   {
-    "sequence": "[\"right\",[\"Shiva\",\"I remember that little peep. He used to wrap you in his scarf.\"],[\"Shiva\",\"Your Gardener taught the Catcher that whistle. Once he called birds into nets for the king.\"],[\"Pip\",\"Did he sing to me so I’d stay?\"],[\"Shiva\",\"When your wing healed, what did he do?\"],[\"Pip\",\"He opened the window.\"],[\"Shiva\",\"He set you free, Pip. That morning, you could have flown away for good.\"],[\"Pip\",\"I still have a question. I want to hear him answer it himself.\"]]",
+    "sequence": "[\"garden-3/right\",[\"Pip\",\"Did she say how I hurt my wing?\"],[\"Nandhi\",\"No. You slept through the whole thing.\"],[\"Shiva\",\"She asked me to let you fly again.\"],[\"\",\"\",1.73],[\"Pip\",\"Mullai… was it your wire?\"]]",
     "starts": [
       0,
-      4.933333333333334,
-      11.75,
-      14.633333333333333,
-      18.033333333333335,
-      20.7,
-      26.233333333333334
+      2.683333333333333,
+      5.8,
+      8.666666666666666,
+      10.4
     ],
-    "file": "ff8a6a4e0c4b4f54.mp4",
-    "duration": 31.183333333333334
+    "file": "4c2c444a035fe472.mp4",
+    "duration": 12.733333333333333
   },
   {
-    "sequence": "[\"left\",[\"Pip\",\"How did the man with the net know our whistle?\"],[\"Nandhi\",\"Little one, that tickles.\"],[\"Pip\",\"You heard me?\"],[\"Nandhi\",\"Both of us did.\"],[\"Shiva\",\"Pip. Will you sing me what you heard?\"]]",
+    "sequence": "[\"garden-3/left\",[\"Pip\",\"I heard our whistle in a cage.\"],[\"\",\"\",1.61],[\"Nandhi\",\"A little softer, please.\"],[\"Pip\",\"Sorry.\"],[\"\",\"\",1.31],[\"Shiva\",\"Mullai came here in the rain, too.\"]]",
     "starts": [
       0,
-      3.9166666666666665,
-      6.583333333333333,
-      9.25,
-      11.916666666666666
+      2.6333333333333333,
+      4.25,
+      6.533333333333333,
+      8.666666666666666,
+      9.983333333333333
     ],
-    "file": "34fe535dbffd3fd9.mp4",
-    "duration": 15.25
+    "file": "f334cc73bc23c3fc.mp4",
+    "duration": 12.85
   },
   {
-    "sequence": "[\"left\",[\"Shiva\",\"Two notes. The first bird heard them too.\"],[\"Shiva\",\"Your Gardener taught the Catcher that whistle. Once he called birds into nets for the king.\"],[\"Pip\",\"Did he sing to me so I’d stay?\"],[\"Shiva\",\"When your wing healed, what did he do?\"],[\"Pip\",\"He opened the window.\"],[\"Shiva\",\"He set you free, Pip. That morning, you could have flown away for good.\"],[\"Pip\",\"I still have a question. I want to hear him answer it himself.\"]]",
+    "sequence": "[\"garden-3/left\",[\"Pip\",\"Did she bring him?\"],[\"Nandhi\",\"Just you. In a basket.\"],[\"Shiva\",\"She asked me to let you fly again.\"],[\"\",\"\",1.73],[\"Pip\",\"Why did you sell him, Mullai?\"]]",
     "starts": [
       0,
-      3.5833333333333335,
-      10.4,
-      13.283333333333333,
-      16.683333333333334,
-      19.35,
-      24.883333333333333
+      2.1166666666666667,
+      4.266666666666667,
+      7.133333333333334,
+      8.866666666666667
     ],
-    "file": "0ad2fdddac0eca25.mp4",
-    "duration": 29.833333333333332
+    "file": "2982c0f497f7dc51.mp4",
+    "duration": 11.433333333333334
   },
   {
-    "sequence": "[\"left\",[\"Pip\",\"Nandhi, if I go home, will he shut the window?\"],[\"Nandhi\",\"Little one, that tickles.\"],[\"Pip\",\"You heard me?\"],[\"Nandhi\",\"Both of us did.\"],[\"Shiva\",\"Pip. Will you sing me what you heard?\"]]",
+    "sequence": "[\"garden-3/left\",[\"Pip\",\"Do you think she’s waiting up for me?\"],[\"\",\"\",1.61],[\"Nandhi\",\"A little softer, please.\"],[\"Pip\",\"Sorry.\"],[\"\",\"\",1.31],[\"Shiva\",\"Mullai came here in the rain, too.\"]]",
     "starts": [
       0,
-      3.9166666666666665,
-      6.583333333333333,
-      9.25,
-      11.916666666666666
+      3.05,
+      4.666666666666667,
+      6.95,
+      9.083333333333334,
+      10.4
     ],
-    "file": "94fa28f1f5e8f918.mp4",
-    "duration": 15.25
+    "file": "9b09a30a7d45d871.mp4",
+    "duration": 13.266666666666667
   },
   {
-    "sequence": "[\"left\",[\"Shiva\",\"I remember that little peep. He used to wrap you in his scarf.\"],[\"Shiva\",\"Your Gardener taught the Catcher that whistle. Once he called birds into nets for the king.\"],[\"Pip\",\"Did he sing to me so I’d stay?\"],[\"Shiva\",\"When your wing healed, what did he do?\"],[\"Pip\",\"He opened the window.\"],[\"Shiva\",\"He set you free, Pip. That morning, you could have flown away for good.\"],[\"Pip\",\"I still have a question. I want to hear him answer it himself.\"]]",
+    "sequence": "[\"garden-3/left\",[\"Pip\",\"Did she say how I hurt my wing?\"],[\"Nandhi\",\"No. You slept through the whole thing.\"],[\"Shiva\",\"She asked me to let you fly again.\"],[\"\",\"\",1.73],[\"Pip\",\"Mullai… was it your wire?\"]]",
     "starts": [
       0,
-      4.933333333333334,
-      11.75,
-      14.633333333333333,
-      18.033333333333335,
-      20.7,
-      26.233333333333334
+      2.683333333333333,
+      5.8,
+      8.666666666666666,
+      10.4
     ],
-    "file": "698327f7487dfa42.mp4",
-    "duration": 31.183333333333334
+    "file": "4bc6f3cb324a47dc.mp4",
+    "duration": 12.733333333333333
+  },
+  {
+    "sequence": "[\"garden-3/right\",[\"Pip\",\"I can’t get him out without her.\"],[\"\",\"\",1.61],[\"Nandhi\",\"A little softer, please.\"],[\"Pip\",\"Sorry.\"],[\"\",\"\",1.31],[\"Shiva\",\"Mullai came here in the rain, too.\"]]",
+    "starts": [
+      0,
+      2.75,
+      4.366666666666666,
+      6.65,
+      8.783333333333333,
+      10.1
+    ],
+    "file": "1181d9b0c2e752ea.mp4",
+    "duration": 12.966666666666667
+  },
+  {
+    "sequence": "[\"garden-3/right\",[\"Pip\",\"He’s afraid of her. I need her help.\"],[\"\",\"\",1.61],[\"Nandhi\",\"A little softer, please.\"],[\"Pip\",\"Sorry.\"],[\"\",\"\",1.31],[\"Shiva\",\"Mullai came here in the rain, too.\"]]",
+    "starts": [
+      0,
+      2.9833333333333334,
+      4.6,
+      6.883333333333334,
+      9.016666666666667,
+      10.333333333333334
+    ],
+    "file": "37f2489677e0a7f8.mp4",
+    "duration": 13.2
+  },
+  {
+    "sequence": "[\"garden-3/left\",[\"Pip\",\"I can’t get him out without her.\"],[\"\",\"\",1.61],[\"Nandhi\",\"A little softer, please.\"],[\"Pip\",\"Sorry.\"],[\"\",\"\",1.31],[\"Shiva\",\"Mullai came here in the rain, too.\"]]",
+    "starts": [
+      0,
+      2.75,
+      4.366666666666666,
+      6.65,
+      8.783333333333333,
+      10.1
+    ],
+    "file": "0d7049aaaec3b9d6.mp4",
+    "duration": 12.966666666666667
+  },
+  {
+    "sequence": "[\"garden-3/left\",[\"Pip\",\"He’s afraid of her. I need her help.\"],[\"\",\"\",1.61],[\"Nandhi\",\"A little softer, please.\"],[\"Pip\",\"Sorry.\"],[\"\",\"\",1.31],[\"Shiva\",\"Mullai came here in the rain, too.\"]]",
+    "starts": [
+      0,
+      2.9833333333333334,
+      4.6,
+      6.883333333333334,
+      9.016666666666667,
+      10.333333333333334
+    ],
+    "file": "601d6079c3c49a45.mp4",
+    "duration": 13.2
   }
 ]

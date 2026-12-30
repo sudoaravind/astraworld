@@ -1,191 +1,206 @@
 import {aim,glidePath} from '../story/flight.mjs'
 import {makeGarden} from './freedom-garden.mjs'
-import {bearing,between,callFriend,direction,ease,follow,gardenSpots,ground,offset,reply} from './freedom-flight.mjs'
-import {duet,hand,openSky,release,remember,sun,waiting} from './freedom-release.mjs'
-import {credits} from './freedom-credits.mjs'
+import {bearing,between,direction,ease,follow,gardenSpots,offset,pairShot,reply} from './freedom-flight.mjs'
+import {listen,openDoor,sing,spareKey,waiting,endingChoice} from './freedom-release.mjs'
+import {free} from './freedom-credits.mjs'
 import {sanctuary} from './freedom-sanctuary.mjs'
+import {inlet} from './inlet.mjs'
+import {orient,listenFor} from './crosswind.mjs'
+import {parakeet} from './palace-hall.mjs'
+import {swingReturn} from './swing-return.mjs'
+import {wingplay} from './wingplay.mjs'
 
-const {sin,cos}=Math
-const atHome=c=>c.perched && c.distance(c.local.perch)<.08
-const withinReach=c=>c.distance(c.local.spots.branch)<6.3
+const {sin,cos,PI}=Math
+const near=c=>c.distance(c.local.spots.branch)<5.71
+const atHome=c=>c.perched&&c.distance(c.local.perch)<.08
 
-function setup(c) {
-  const l=c.local, p=c.sites.falls
-  c.pullback=.21
-  l.spots=gardenSpots(c)
-  l.perch=c.flags.riverReunion==='window'?l.spots.window:l.spots.branch
-  l.garden=makeGarden(c,l.spots)
-  l.bank=ground(c,p.x-4.63,p.z+4.79)
-  l.opening=true
-  c.spawn(p,l.spots.branch)
-  c.say([
-    ['Gardener','Look at you in the sun.',sun],
-    ['Gardener','There. I nearly put my hand out again.',hand],
-    ['Gardener','Go on. Both of you.',openSky],
-  ],()=>{
-    l.opening=false
-    c.spawn(p,l.spots.branch)
-    c.sound('wing')
-    homeHint(c)
-  })
+function setup(c){
+  const s=c.local
+  c.sun='day'
+  c.dayPhase=.433
+  c.storm=.067
+  s.spots=gardenSpots(c)
+  s.perch=c.flags.riverReunion==='window'?s.spots.window:s.spots.branch
+  s.garden=makeGarden(c,s.spots)
+  s.phase='home'
+  s.parakeetDoor=0
+  s.game=wingplay(c)
+  s.trip=swingReturn(c)
+  if(c.arrival)Object.assign(c.g,c.arrival)
+  else{
+    c.spawn(offset(inlet,-.037,.033,-.055),offset(inlet,0,0,-3.071))
+    c.g.speed=6.454
+  }
+  s.friend=offset(c.g,-.103,.054,-.375)
+  s.yaw=PI
+  c.sound('wing',s.friend)
+  c.hint('The rain has passed.')
 }
 
-function homeHint(c) {
-  const {perch,spots:{branch,window}}=c.local
-  if(atHome(c)){
-    c.hint(perch===window?'Two notes. Leave the last one for him.':'He can hear you from here. Sing whenever you’re ready.')
-    c.prompt('Whistle two notes',perch===window?'Fly to the branch':'Move closer')
-  }else if(withinReach(c)){
-    c.hint(perch===window?'The basket is still on the sill.':'He’s walking home. The rose branch is just behind him.')
-    c.prompt(perch===window?'Land by the window':'Land behind him')
+function homeHint(c){
+  const {perch,spots:{window,branch},game,returned}=c.local
+  if(game.playing||c.local.trip.offer())return
+  if(atHome(c)&&returned){
+    endingChoice(c)
+  }else if(near(c)){
+    const wait=returned?'Land':'Wait'
+    const sill=wait+' at the window',tree=wait+' on the branch'
+    c.prompt(perch===window?sill:tree,perch===window?tree:sill)
+    c.hint('')
   }else{
-    const turn=direction(c,branch)
-    c.hint(c.distance(branch)>23?`His red roof is ${turn}, beneath the pink trees.`:
-      `The low branch by his window is ${turn}.`)
-    c.prompt('')
+    c.prompt(game.available()&&c.t>.49?'Catch his wake':'')
+    const where=direction(c,branch)
+    c.hint(c.t<1.163?'':game.available()?'He dips a wing. The river runs all the way home.':
+      c.distance(branch)<18?'The jasmine beside the window is '+where+'.':
+      c.t<9.36?'Her red roof is '+where+'.':'Call to listen for the way home.')
   }
 }
 
-function land(c,perch){
-  const l=c.local
-  const from=l.perch
-  l.arrival??=c.t
-  l.perch=perch
-  const glide=glidePath(c.g,perch,{height:c.height},true,aim(perch,l.spots.door))
-  // The trunk stands between the two perches. Bank around its sunny side.
-  let bend=0
-  l.glide=from===perch?glide:(g,dt)=>{
-    g.x-=bend
-    const done=glide(g,dt)
-    bend=.87*sin(Math.PI*(g.z-from.z)/(perch.z-from.z))
-    g.x+=bend
-    g.bank=(perch===l.spots.window?-.56:.56)*bend
-    return done
+// Watch the last wingbeats from the garden side. The chase camera
+// otherwise swings behind the shutter as she turns on the cushion.
+function approach(c,mark){
+  const {local:s,g}=c, span=Math.max(.01,c.distance(mark))
+  const side=mark===s.spots.window?-1:1
+  const heading=g.heading, course=aim(g,mark), look=aim(mark,s.spots.door)
+  const turn=(a,b,t)=>a+Math.atan2(sin(b-a),cos(b-a))*t
+  const initial=offset(s.friend,-g.x,-g.y,-g.z), yaw=s.yaw
+  const start=c.time
+  let progress=0
+  c.shot=()=>{
+    const target=between(g,s.friend,.445)
+    const wide=1-ease(progress)
+    const shot=pairShot(c,target,side*(.094+.131*wide),
+      .142+.16*wide,.677+.166*wide,42-2*progress)
+    shot.portrait=true
+    return shot
   }
+  return ()=>{
+    progress=Math.max(0,1-c.distance(mark)/span)
+    const settle=ease((progress-.62)/.38)
+    const lead=ease((c.time-start)/.362)
+    g.heading=turn(turn(heading,course,lead),look,settle)
+    const q=between(initial,{x:-.287,y:.125,z:.091},lead)
+    s.friend=offset(g,q.x-.064*settle,q.y+.028*sin(PI*progress),q.z+.053*settle)
+    s.yaw=turn(turn(yaw,-course,lead),bearing(s.friend,g),settle)
+    c.bird('Royal',s.friend,s.yaw,false,1.08)
+  }
+}
+
+function land(c,mark){
+  const s=c.local
+  s.perch=mark
+  s.glide=glidePath(c.g,mark,{height:c.height},true,aim(mark,s.spots.door))
+  s.phase='landing'
+  s.bearing=c.marker=null
+  s.landTogether=approach(c,mark)
   c.lock=c.silentCall=true
   c.perched=false
   c.prompt('')
   c.hint('')
+  c.callLabel=''
 }
 
-function action(c,key) {
-  const l=c.local
-  if(l.titles){
-    if(key==='main')c.next()
+function action(c,key){
+  const s=c.local
+  if(s.phase==='together'){
+    if(key==='main'||key==='alt'||key==='land')free(c,key==='main')
     return true
   }
   if(c.lock)return true
-  if(atHome(c) && key==='alt'){
-    land(c,l.perch===l.spots.branch?l.spots.window:l.spots.branch)
+  if(s.trip.action(key))return true
+  if(s.game.playing){
+    if(key==='main'||key==='land')s.game.stop()
+    if(key==='call')s.game.call()
     return true
   }
-  if(atHome(c) && (key==='main'||key==='call')){
-    c.cinematic=true
-    l.song=c.t
-    l.echo=undefined
-    l.incoming=l.friend??offset(l.perch,-1,.42,.35)
-    c.lock=c.silentCall=true
-    c.callAge=0
-    c.hint('')
-    c.prompt('')
-    c.sound('pair',l.perch)
+  if(key==='main'&&s.game.available()){s.game.start();return true}
+  if(key==='alt'&&near(c)){
+    land(c,s.perch===s.spots.branch?s.spots.window:s.spots.branch)
     return true
   }
-  if(!atHome(c) && withinReach(c) && (key==='main'||key==='land'&&!c.perched)){
-    // The choice commits only to the short descent. Pip can still take
-    // off for another lap, or stay as long as she likes before singing.
-    land(c,l.perch)
+  if(atHome(c)&&s.returned&&(key==='main'||key==='call'||key==='extra')){
+    sing(c,key==='extra')
     return true
   }
-  if(key==='call')callFriend(c)
+  if(near(c)&&(key==='main'||key==='land'&&!c.perched)){
+    land(c,s.perch)
+    return true
+  }
+  if(key==='call'){
+    // The old bridge stands on the direct bearing from the gate. From
+    // low over the water, listen past its free end before turning inland.
+    const low=c.g.x<28 && c.g.z>47 && c.g.z<67 && c.g.y<6.83
+    listenFor(c,low?{x:36.87,y:1.57,z:54.26}:s.perch,'reply')
+    s.echo=c.t+.71
+  }
 }
 
-function update(c,dt) {
-  const l=c.local
-  const {branch,door}=l.spots
-  if(l.song!==undefined){
-    const beat=c.t-l.song
-    if(beat>=1.68 && !l.answered){
-      l.answered=true
-      c.sound('last',offset(door,0,1.5,0))
-    }
-    if(beat>=5.4){
-      if(!l.titles){
-        c.flags.freeDuet=true
-        c.flags.freeReunion=l.perch===branch?'branch':'window'
-        c.save()
-        l.titles=credits(c)
-        c.prompt('Fly on together')
-      }
-      l.titles(beat-5.4)
+function before(c,dt,input){
+  const s=c.local
+  if(s.phase==='together'&&(input.thrust||input.lift||input.turn||input.boost)){
+    free(c,false)
+    return
+  }
+  if(!c.lock)orient(c,input)
+}
+
+function update(c,dt){
+  const s=c.local
+  if(s.phase==='together'||s.trip.update(dt))return
+  if(s.phase==='landing'){
+    if(s.glide(c.g,dt)){
+      c.spawn(s.perch,s.spots.door,true)
+      s.glide=s.landTogether=null
+      c.sound('rustle')
+      if(!s.returned)return spareKey(c)
+      s.phase='listen'
+      c.lock=c.silentCall=false
+      endingChoice(c)
     }
     return
   }
-  reply(c)
-  if(l.glide){
-    if(!l.glide(c.g,dt))return
-    c.spawn(l.perch,door,true)
-    l.glide=null
-    c.lock=c.silentCall=false
-    c.sound('rustle')
-    if(c.flags.riverReunion&&!l.remembered){
-      l.remembered=true
-      const line=l.perch===branch?'He said he could hear me from here.':'He moved over. I can see the river.'
-      c.say([['Pip',line,remember]],()=>homeHint(c))
-      return
-    }
+  if(s.phase==='listen'&&!atHome(c)){
+    s.phase='home'
+    c.callLabel=''
+    c.shot=null
   }
-  if(c.distance(c.sites.falls)>3)l.departure??=c.t
-  if(c.distance(branch)<17)l.arrival??=c.t
+  s.game.update(dt)
+  reply(c)
   homeHint(c)
 }
 
-function gardener(c,beat) {
-  const l=c.local, {bank,spots:{branch,door}}=l
-  if(l.arrival===undefined && c.distance(branch)>32){
-    const leaving=ease((c.t-(l.departure??c.t))/1.28)
-    const p=ground(c,bank.x-leaving*.94,bank.z-leaving*.36)
-    const pose=leaving===1?'idle':leaving>0?'walk':'wave'
-    const man=c.actor('Gardener',p,bearing(bank,c.sites.falls)-leaving*3.68,pose)
-    man.visible=leaving<1 || c.distance(bank)<32
+function draw(c,dt){
+  const s=c.local
+  s.garden.update(c.flags,'',c.time)
+  if(s.phase==='open'&&c.line){
+    openDoor(c)
     return
   }
-  const approach=beat>=0?1:ease((c.t-(l.arrival??c.t))/2)
-  const walker=between(offset(door,-2.18,0,.67),door,approach)
-  const p=ground(c,walker.x,walker.z)
-  const turn=bearing(door,l.perch)-.11
-  const heading=1.87-1.76*approach+turn*ease((beat-.43)/1.1)
-  const singing=ease((beat-1.19)/.42)*ease((2.71-beat)/.31)
-  const walking=approach>0&&approach<1
-  const eyes=.11+turn*ease((beat-.35)/.94)
-  const look=between(offset(p,4*sin(eyes),1.49,4*cos(eyes)),l.perch,ease((beat-1.07)/.31))
-  c.actor('Gardener',p,heading,singing?'whistle':walking?'walk':'idle',singing||1,
-    walking?null:{look,nod:.087*sin(Math.PI*ease((beat-1.81)/.91))})
-}
-
-function draw(c,dt) {
-  const l=c.local, {perch}=l
-  l.garden.update(c.flags,'',c.time)
-  if(l.opening)return release(c)
-  const beat=l.song===undefined?-1:c.t-l.song
-  gardener(c,beat)
-  if(beat>=0){
-    if(!l.flying)duet(c,beat)
-  }else if(l.glide||atHome(c)){
-    if(l.glide)follow(c,dt)
-    else{
-      const wait=offset(perch,-.36,.155+.024*sin(c.time*3),.145+.032*cos(c.time))
-      l.friend=wait
-      c.bird('Royal',wait,bearing(wait,perch),false,1.08)
-    }
-    c.shot=waiting(c)
-  }else{
-    c.shot=null
-    follow(c,dt)
+  if(s.phase==='landing'){
+    s.trip.draw(dt)
+    if(s.returned)listen(c)
+    s.landTogether()
+    return
   }
+  if(s.trip.draw(dt))return
+  if(s.returned)listen(c)
+  else c.bird('Parrot',parakeet,2.79,true,2.242)
+  if(s.phase==='flying'&&c.line){
+    s.view=s.outgoing()
+    return
+  }
+  if(s.phase==='duet'||s.phase==='together')return
+  if(s.phase==='listen'){
+    const q=offset(s.perch,-.351,.142+.024*sin(c.time*3),.144+.032*cos(c.time))
+    s.friend=q
+    c.bird('Royal',q,bearing(q,s.perch),false,1.08)
+    c.shot=waiting
+    return
+  }
+  if(!s.game.draw(dt))follow(c,dt)
 }
 
 export const scenes={
-  21:{title:'Freedom',setup,action,update,draw},
+  21:{title:'The third note',setup,action,before,update,draw},
   22:sanctuary,
 }

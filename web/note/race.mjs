@@ -1,16 +1,16 @@
 import * as T from '../vendor/three.js'
-import {swallowModel} from '../story/wildlife-paint.mjs'
+import {garland,petal} from './flower-ring.mjs'
+import {swallowModel} from '../wildlife/swallow.mjs'
 
 const {PI,sin,cos,atan2}=Math
-const flowerColours=[0xffbe38,0xe8611f,0xffd454,0xfff4be,0x24c3ae]
 
 // A tenth of a second between samples is enough to reconstruct a clean lap.
 // Store centimetres so the high course costs under a kilobyte in a save.
-export function paceBird(c){
+export function paceBird(c,limit=10){
   const material=new T.MeshBasicMaterial({color:0xe0fff8,transparent:true,depthWrite:false,
     side:T.DoubleSide,toneMapped:false,forceSinglePass:true})
   const bird=swallowModel(material)
-  bird.name='High course · personal best'
+  bird.name='Flight · personal best'
   // A turquoise edge stays visible against the brightest strip of water.
   // Keep the streamers visible when Pip catches up and the birds overlap.
   const teal=material.clone()
@@ -40,7 +40,7 @@ export function paceBird(c){
     record(0,0,start)
   }
   function record(t,dt,g){
-    if(!samples||t>10)return
+    if(!samples||t>limit)return
     const next=samples.length/30
     if(t+1e-7>=next){
       pos.copy(prior).lerp(g,dt?1-(t-next)/dt:0)
@@ -68,7 +68,7 @@ export function paceBird(c){
   }
   return {reset,record,draw,finish(t){
     bird.visible=false
-    return t<=10?samples:undefined
+    return t<=limit?samples:undefined
   }}
 }
 
@@ -102,47 +102,6 @@ export function bankView(race,g,dt,manual){
   const pitch=clamp(.15+.74*atan2(y-g.y,dist),-.24,.53)*weight
   race.pan=damp(race.pan??0,yaw,7.5,dt)
   race.tilt=damp(race.tilt??0,pitch,7.5,dt)
-}
-
-// A sunbird-sized course made from loops of flowers and silk. Local +Z is
-// the approach direction. Passing the opening and drawing it share a radius.
-function garland(radius,finish){
-  const root=new T.Group()
-  const count=finish?128:104
-  const petals=new T.InstancedMesh(new T.SphereGeometry(1,7,5),
-    new T.MeshBasicMaterial({toneMapped:false}),count*3)
-  const pose=new T.Object3D()
-  for(let i=0;i<count;i++){
-    const a=i*2*PI/count
-    for(let layer=0;layer<3;layer++){
-      const size=radius*(layer===0?.051:.032)
-      const r=radius+sin(i*.67+layer*2)*size*.64
-      pose.position.set(r*cos(a),r*sin(a),cos(i*.67+layer*2)*size*.62)
-      pose.rotation.set(sin(i*4)*.45,0,a+.45*sin(i*1.3))
-      pose.scale.set(size*1.28,size,size)
-      pose.updateMatrix()
-      const slot=i*3+layer
-      petals.setMatrixAt(slot,pose.matrix)
-      const colour=i%13<3 ? 4 : finish && i%8<4 ? 3 : (i+layer)%3
-      petals.setColorAt(slot,new T.Color(flowerColours[colour]))
-    }
-  }
-  root.add(petals)
-  const flags=[]
-  for(const sign of [-1,1]){
-    const flag=new T.Group()
-    flag.position.set(sign*radius,0,0)
-    for(let k=0;k<2;k++){
-      const tail=new T.Mesh(new T.PlaneGeometry(radius*.085,radius*(k?.42:.62)),
-        new T.MeshBasicMaterial({color:k?0xff933b:0x0da89a,side:T.DoubleSide,toneMapped:false}))
-      tail.position.set(sign*k*.12,-radius*(k?.18:.28),.02)
-      tail.rotation.z=sign*(k?.42:.16)
-      flag.add(tail)
-    }
-    flags.push(flag)
-    root.add(flag)
-  }
-  return {root,petals,flags}
 }
 
 export function raceCourse(c,start,bend,end,high){
@@ -199,7 +158,7 @@ export function raceCourse(c,start,bend,end,high){
     if(above.y>.78 || above.y<-.68)return null
     return {x:50+50*above.x,y:50-50*above.y}
   }
-  const trail=new T.InstancedMesh(new T.SphereGeometry(1,5,3),new T.MeshBasicMaterial({color:0xffdf79,toneMapped:false}),21)
+  const trail=new T.InstancedMesh(petal(),new T.MeshBasicMaterial({color:0xffdf79,toneMapped:false,vertexColors:true,side:T.DoubleSide}),21)
   trail.frustumCulled=false
   c.root.add(trail)
   const pose=new T.Object3D()
@@ -246,14 +205,9 @@ export function raceCourse(c,start,bend,end,high){
       // first. Show the next bend with falling petals until it becomes live.
       gate.root.visible=t<1 && i<=index+(high?0:1)
       if(!gate.root.visible)continue
-      gate.root.scale.setScalar(1+.36*t)
-      gate.petals.rotation.z=c.time*.13
+      gate.fly(c.time,t)
       const material=gate.petals.material
       material.color.setScalar(i===index?1.1+.16*sin(c.time*6):t?1.8:.54)
-      gate.flags.forEach((flag,j)=>{
-        flag.rotation.x=.3+.22*sin(c.time*6+j)
-        flag.rotation.z=(j?1:-1)*(.19+.075*cos(c.time*7))
-      })
     }
   }
   function hide(){

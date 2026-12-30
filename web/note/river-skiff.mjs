@@ -1,12 +1,13 @@
-import { Group } from '../vendor/three.js'
+import { Group, Vector3 } from '../vendor/three.js'
 import { gold, ink, jade, light, mix, teak, workshop } from '../story/landmark-paint.mjs'
 
 const { sin, cos, PI }=Math
+const smooth=u=>u*u*(3-2*u)
 const origin={x:0,z:0}
 
 export function skiff(c,paint) {
   const boat=new Group()
-  boat.name='The Gardener’s skiff'
+  boat.name='Mullai’s skiff'
   c.root.add(boat)
   const {rod,face,box,turned,finish}=workshop(boat,paint,origin)
 
@@ -49,28 +50,58 @@ export function skiff(c,paint) {
   turned(0,0,.66,[[.136,.129,ink],[.155,.156,0xab3130]],16)
   finish('Skiff · the open basket')
 
-  const grip=[-.194,.33,-.05], hand=[.045,-.02,0], shoulder=[.775,-.7,.12]
-  rod(grip,hand,.021,light)
-  rod(hand,shoulder,.023,teak)
-  rod([-.238,.314,-.05],[-.15,.369,-.05],.026,gold)
-  const blade=(t,w)=>[.775+.36*t+w*.061,-.7-.725*t+w*.031,.12+w*.113]
-  for(const w of [-1,1]){
-    face([teak,gold,0xd08648,teak],shoulder,blade(.25,w),blade(.93,w),blade(1,0))
-    face(jade,blade(.4,0),blade(.5,w*.75),blade(.9,0))
+  // Carve the blade and both grips in one space. The hand targets are
+  // transformed with that same oar, including the roll of the hull.
+  const knob=[0,0,0], grace=[.219,-.339,0], end=[.705,-1.09,0]
+  rod(knob,grace,.015,gold,9)
+  rod(grace,end,.018,teak,9)
+  rod([-.066,-.041,0],[.066,.041,0],.018,teak)
+  for(const side of [-1,1]){
+    rod([.06*side,.038*side,0],[.077*side,.048*side,0],.019,gold)
+    const blade=(t,w)=>[end[0]+.31*t+w*.04,end[1]-.493*t+w*.026,w*.116]
+    const at=(k,w)=>blade(k,w*side)
+    for(let i=0;i<12;i++){
+      const a=i/12,b=a+1/12
+      const r=t=>sin(PI*t)**.57
+      const color=i==2||i===9?light:teak
+      face([color,0xb75d2e,gold,color],at(a,0),at(a,r(a)),at(b,r(b)),at(b,0))
+    }
+    face(jade,at(.271,0),at(.51,.74),at(.743,0))
   }
-  const oar=finish('Paddle · the flash of a wet blade')
-  return ()=>{
-    const {time:t,local:s}=c, b=s.boat
+  const oar=finish('Paddle · teak and brass')
+  const world=p=>oar.localToWorld(new Vector3(...p))
+  let work=c.arrival?.rowingWork??0
+  const start=c.arrival?.oarTime??0
+  if(c.arrival?.strokeAfter)c.local.strokeAt=c.arrival.strokeAfter
+  return (b=c.local.boat,rowing=c.local.rowing)=>{
+    const t=start+c.time,axis=b.axis??0
+    work+=(Number(!!rowing)-work)*(1-Math.exp(-c.dt*6))
+    const phase=t*3.76,stroke=sin(phase),lift=.5-.5*cos(phase)
     b.y=.017*sin(2.06*t)
     boat.position.copy(b)
-    boat.rotation.z=.016*sin(1.9*t)
-    if(s.rowing){
-      const beat=sin(t*3.1)
-      oar.position.set(-.16+.027*beat,1.1-.04*beat,.14+.151*beat)
-      oar.rotation.set(-.11*beat,-.27*beat,.096+.16*cos(t*3.1),'YXZ')
-    }else{
-      oar.position.set(.41,.388,-1.28)
-      oar.rotation.set(-PI/2,-PI/4,0,'YXZ')
+    boat.rotation.set(.006*sin(2.19*t),axis,.009*sin(1.9*t)+.014*stroke*work,'YXZ')
+    oar.position.set(-.061-.056*work+.03*stroke,1.373+.106*work*lift,
+      .207+.032*work-.121*stroke*work)
+    oar.rotation.set(.17*stroke*work,-.142*stroke*work,.162*lift*work+.02,'YXZ')
+    const rest=smooth(c.local.ashore??0)
+    if(rest){
+      oar.position.lerp(new Vector3(.389,.349,-1.248),rest)
+      oar.rotation.x+=( -PI/2-oar.rotation.x)*rest
+      oar.rotation.y+=(-.56-oar.rotation.y)*rest
+      oar.rotation.z+=(-.207-oar.rotation.z)*rest
+    }
+    if(phase>0&&work>.28&&stroke<-.76&&c.time>=(c.local.strokeAt??0)){
+      c.local.strokeAt=c.time+1.29
+      c.sound('paddle',world(end))
+    }
+    return {
+      bow:boat.localToWorld(new Vector3(0,.984,1.8)),
+      feet:boat.localToWorld(new Vector3(0,.121,-.173)),
+      hands:[
+        {mark:world(knob),shaft:world([-.066,-.041,0]),weight:1,curl:.95},
+        {mark:world(grace),shaft:world(knob),weight:1,curl:.968},
+      ],
+      lean:.092-.097*work*stroke,work,
     }
   }
 }

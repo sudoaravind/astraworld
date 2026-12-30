@@ -1,32 +1,59 @@
 [
   {
-    "sequence": "[\"\",[\"Captain\",\"Push off. We’ll be across before the flower sellers have strung their first garland.\"],[\"Gardener\",\"Let me see the window. Just till we round the bend.\"],[\"Pip\",\"He always looks back to see if I’m coming.\"]]",
+    "sequence": "[\"garden-3/\",[\"\",\"\",2.56],[\"\",\"\",2.41]]",
     "starts": [
       0,
-      6.366666666666666,
-      10.6
+      2.566666666666667
     ],
-    "file": "731fee68631e9356.mp4",
-    "duration": 14.25
+    "file": "8ffbf553c3b916bd.mp4",
+    "duration": 4.983333333333333
   },
   {
-    "sequence": "[\"\",[\"Child\",\"Valli! Don’t eat the string!\"],[\"Fruit seller\",\"She can carry a bird all the way down the quay without spilling a drop from her trunk.\"],[\"Gardener\",\"Pip? Was that you?\"],[\"Captain\",\"Eyes ahead, gardener. Through the river gate.\"]]",
+    "sequence": "[\"garden-3/\",[\"Fruit seller\",\"Here. You can have the bruised bit.\"]]",
     "starts": [
-      0,
-      2.75,
-      9.25,
-      11.916666666666666
+      0
     ],
-    "file": "168df93805aa01ef.mp4",
-    "duration": 15.766666666666667
+    "file": "5ce592d5e8172037.mp4",
+    "duration": 2.9166666666666665
   },
   {
-    "sequence": "[\"\",[\"Guard\",\"No one follows him. Shut the doors.\"],[\"Pip\",\"They’ve left the shutters open above them.\"]]",
+    "sequence": "[\"garden-3/\",[\"Coppersmith\",\"All three. If the river rises, they’ll need them tonight.\"]]",
     "starts": [
-      0,
-      3.2
+      0
     ],
-    "file": "4e5acac1507a8773.mp4",
-    "duration": 6.85
+    "file": "91dfaabb22246420.mp4",
+    "duration": 4.216666666666667
+  },
+  {
+    "sequence": "[\"garden-3/\",[\"Flower seller\",\"Hang it higher this time. That green one eats the buds.\"]]",
+    "starts": [
+      0
+    ],
+    "file": "35c134b34afaec8c.mp4",
+    "duration": 4.1
+  },
+  {
+    "sequence": "[\"garden-3/\",[\"Fruit seller\",\"Take the other half, then.\"]]",
+    "starts": [
+      0
+    ],
+    "file": "1c9ca90c5e63c721.mp4",
+    "duration": 2.3833333333333333
+  },
+  {
+    "sequence": "[\"garden-3/\",[\"Coppersmith\",\"Brass for the shutters. Wood swells in the rain.\"]]",
+    "starts": [
+      0
+    ],
+    "file": "eefe9ead0f5dd453.mp4",
+    "duration": 3.683333333333333
+  },
+  {
+    "sequence": "[\"garden-3/\",[\"Flower seller\",\"Save the loose buds for the green one.\"]]",
+    "starts": [
+      0
+    ],
+    "file": "c957b0546699c0ae.mp4",
+    "duration": 3.1
   }
 ]

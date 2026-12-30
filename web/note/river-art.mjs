@@ -1,28 +1,39 @@
+import {curtain as leaves,shoot} from './creepers.mjs'
 import { gold, ink, jade, light, mix, teak, workshop } from '../story/landmark-paint.mjs'
 import { channel, surface } from './river-surface.mjs'
-import { skiff } from './river-skiff.mjs'
+import { Group } from '../vendor/three.js'
+import { buildInlet,throat,fitsArch } from './inlet.mjs'
 
 export { channel }
-const { abs, sin, cos, max, sqrt, PI }=Math
+const { abs, sin, cos, min, max, sqrt, PI }=Math
 const { gate, stream }=channel
 const sides=[-1,1], slate=0x344756, dark=0x152537, moss=0x30685a, copper=0xc17942
 const high=(x,span)=>sqrt(max(0,1-(x/span)**2))
 
-export function height(c,x,z){
-  if(c.id===16 && z>52 && x>stream+1.2)return .15*Math.min(5,1+Math.floor((x-stream-1.2)/.24))
-  return abs(x)>=6.2?.64:0
+// A collapsed pier splits the flood. Both channels carry a boat. The
+// missing central span is only high enough for a bird above the sill.
+export const shoal={x:channel.x,z:channel.z+7}
+export function riverHeight(x,z){
+  const u=abs(x-shoal.x),v=abs(z-shoal.z)
+  if(u<1.74&&v<1.073)return u<1.587&&v<.767?.746:.326
+  return u>=6.2?.64:0
 }
 
-export function blocked(c,x,y,z,r=0){
-  const practice=c.id===15
-  if(abs(x)+r>7.8 || z<r-5.85 || z+r>(practice?15.85:55.85))return true
-  if(y+r>3.44+3.55*high(abs(x)+r,7.4))return true
-  const post=abs(z+5-8*Math.round((z+5)/8))
-  if(post<.53+r && abs(x)+r>6.95 && y<3.78+r)return true
-  if(post<.16+r && abs(abs(x)-6.64)<.16+r && y>1.8-r && y<3+r)return true
-  if(practice || z+r<gate-.63)return false
-  const offset=abs(x-stream)+r
-  return offset>2.32 || y+r>2.02+2.09*high(offset,2.32)
+export function riverBlocked(x,y,z,r=.05){
+  const u=abs(x-channel.x),v=z-channel.z
+  if(u+r>7.795 || z<throat.z-.89+r)return true
+  if(z<throat.z+1.94+r&&!fitsArch(x,y,throat,r))return true
+  if(y+r>3.44+3.55*high(u+r,7.4))return true
+  if(abs(v-7)<1.11+r){
+    if(abs(v-7)<.64+r&&abs(u-1.196)<.362+r&&y<2.47+r)return true
+    if(u<1.74+r&&y<.746+r)return true
+  }
+  const post=abs(v+5-8*Math.round((v+5)/8))
+  if(post<.53+r && u+r>6.95 && y<3.78+r)return true
+  if(post<.16+r && abs(u-6.64)<.16+r && y>1.8-r && y<3+r)return true
+  if(v+r<gate-.63)return false
+  const offset=abs(x)+r
+  return offset>2.31 || y+r>2.02+2.09*high(offset,2.32)
 }
 
 function lamp({turned,rod},x,y,z){
@@ -46,21 +57,6 @@ function lotus({face,rand},x,z,size,y,flower){
       face([0xad3f57,0xf58392,0xffe7ce,0xff829d],at(.04,.04,0),at(.32,.09,-.44),
         at(tip,.129+.085*(i%2),0),at(.33,.086,.49))
     }
-  }
-}
-
-function leaves({face,rod,rand},x,y,z,length){
-  let p=[x,y,z]
-  const n=Math.ceil(length/.24)
-  for(let i=1;i<=n;i++){
-    const q=[p[0]+.124*(rand()-.5),y-i*length/n,p[2]+.13*(rand()-.5)]
-    rod(p,q,.017*(1-i/(n+1))+.006,0x594430,4)
-    for(const a of sides){
-      const dx=rand()*.22*a
-      face([0x3a7d5b,0x80a853,0x91b15f,0x35674a],p,[q[0]+dx*.45,q[1]+.05,q[2]-.07],
-        [q[0]+dx,q[1]-.13,q[2]-.09],[q[0]+dx*1.29,q[1]+.076,q[2]+.07])
-    }
-    p=q
   }
 }
 
@@ -97,7 +93,7 @@ function gallery(pen,end) {
       box(side*7.08,i+.5,1.766,.991,.486,.64,color)
       if(i%2)box(side*6.23,i+.5,.107,.95,.27,.35,copper)
     }
-    for(let z=-5;z<end;z+=8){
+    for(let z=3;z<end;z+=8){
       const x=side*7.42
       // The lamp brackets face inward over a tiled towpath.
       box(x,z,.76,.92,.62,3.77,0x9d7353,slate)
@@ -119,7 +115,7 @@ function gallery(pen,end) {
         box(a,z+4,.53,2.68,1.5,1.72,0x657480)
         for(let i=0;i<6;i++)leaves(pen,a-side*.24,4.82,z+3+rand()*2,1+1.58*rand())
       }
-      // Reed beds lie below the guards' feet and mark a good place to call.
+      // Refuge for lotus leaves outside the two fast streams.
       for(let i=0;i<43;i++){
         const u=side*(5.5+.67*rand()), v=z-3.6+7.2*rand()
         if(v<-5.97||v>end||v>gate)continue
@@ -130,7 +126,7 @@ function gallery(pen,end) {
       }
     }
   }
-  for(let z=-5;z<end;z+=8){
+  for(let z=3;z<end;z+=8){
     arch(pen,0,3.46,z,7.42,3.6,.47,.48,30)
     for(const side of sides){
       for(let i=0;i<4;i++){
@@ -141,49 +137,51 @@ function gallery(pen,end) {
     // The suspended ornament repeats the profile of a folded lotus.
     turned(0,6.53,z,[[0,.01,copper],[.12,.123,gold],[.34,.26,jade],[.43,.297,gold],[.69,.34,slate]],12)
   }
-  box(0,-6,16,.23,-.36,8,slate,dark)
-  box(0,-5.88,5.2,.14,0,4.16,0x387887,dark)
-  for(let i=-6;i<=6;i++)rod([i*.405,0,-5.775],[i*.405,4.22,-5.775],.072,ink)
+  box(0,-2.13,15.81,1.83,2.99,8.36,slate,dark)
+  for(const side of sides){
+    box(4.817*side,-2.13,5.79,1.83,-.28,3.53,slate,dark)
+    box(side*2.04,-1.23,.42,.21,.024,2.96,copper,dark)
+    for(let k=0;k<17;k++){
+      const x=side*(2.31+5.37*rand())
+      leaves(pen,x,2.67+rand()*2.21,-1.08,.72+rand()*1.59)
+    }
+  }
   finish('The palace cut · tiled towpaths, lotus beds and moon slits')
 }
 
-// Beyond the masonry the river has worn its own high, uneven throat.
-// Light catches one edge of each lip and dies away around the bend.
-function cavern(pen){
-  const {box,face,rand,finish}=pen
-  for(let j=0;j<5;j++){
-    box(stream+1.32+j*.24,54.3,.247,4.6,0,.15*(j+1),0x747665,slate)
+function pier(pen){
+  const {box,rod,turned,face,rand,finish}=pen
+  for(const s of sides){
+    const x=s*1.196
+    turned(x,.73,7,[[-.246,.454,ink],[.125,.432,slate],[.19,.464,copper],[.23,.403,slate],
+      [1.419,.294,0x55625d],[1.477,.363,teak],[1.581,.299,gold]],9)
+    for(let i=0;i<15;i++)leaves(pen,x+(rand()-.5)*.54,2.272,7+(rand()-.5)*.63,.23+rand()*.76)
+    shoot(pen,x,2.274,7,.739)
+    shoot(pen,x-.139,2.278,7.028,.618)
   }
-  box(stream+1.93,54.83,.57,.62,.53,1.34,teak,slate)
-  lamp(pen,stream+1.93,1.56,54.83)
-  let last
-  const rim=i=>{
-    const a=PI*i/20,r=1/max(abs(cos(a)),sin(a))
-    return [stream+2.51*r*cos(a),4.33*r*sin(a),55.94]
+  box(0,7,3.48,2.13,-.21,.326,0x414d48,dark)
+  for(let i=-2;i<=2;i++){
+    box(i*.646,7,.638,1.52,.189,.683,slate,dark)
+    box(i*.646,7,.651,1.593,.642,.746,moss,slate)
   }
-  for(let j=0;j<=11;j++){
-    const ring=[]
-    for(let i=0;i<=20;i++){
-      const a=PI*i/20,r=1-.022*j-.093*rand()
-      const x=stream-.017*j*j+2.72*r*cos(a)
-      const y=5.22*r*sin(a)-.15
-      const z=55.99+j+rand()*.62
-      ring.push([x,y,z])
-      if(j&&i){
-        const tint=i<6 && j<4?0xa56939:0x305863
-        const c=mix(tint,0x071522,Math.min(.96,.086*j+.33*rand()))
-        face([c,dark,c,slate],last[i-1],ring[i-1],ring[i],last[i])
-      }else if(i)face([slate,slate,dark,dark],rim(i-1),rim(i),ring[i],ring[i-1])
-    }
-    last=ring
+  // Fasten the trailing end of a frayed tow rope to the old stone ring.
+  for(let i=0;i<38;i++){
+    const a=i*PI/19,b=(i+1)*PI/19
+    const at=t=>[.181*cos(t),.409+.181*sin(t),6.178]
+    rod(at(a),at(b),.023,copper)
+    const end=t=>[t*.781,.169-.24*t+.092*cos(6*t),6.182-.87*t]
+    rod(end(i/38),end((i+1)/38),.02,0xc68c45)
+    const x=1.66*(rand()*2-1)
+    lotus(pen,x,5.54+rand()*.52,.1+rand()*.21,.02+rand()*.021,i%11===2)
   }
-  box(stream-2.3,67.5,7,.12,-.16,6,dark,ink)
-  finish('The landing · hand-cut steps and water-worn stone')
+  finish('The broken pier · two open channels')
 }
 
 function entrance(pen) {
   const {box,rod,turned,rand,finish,face}=pen
   box(0,gate,1.89,1.22,0,8,slate,dark)
+  box(stream,gate+.21,13.64,1.15,7.9,11.6,slate,dark)
+  box(stream+7.88,gate+.09,7.32,1.25,-.16,8.21,slate,dark)
   for(const side of sides){
     const x=stream*side
     box(side*6.95,gate,2.15,1.22,0,8,slate,dark)
@@ -206,7 +204,8 @@ function entrance(pen) {
         const y=2.41+2.14*high(dx,2.5)
         // Keep an opening for the bow, the hanging lamp and Pip's flight.
         const length=y*(.45+.53*rand())
-        leaves(pen,x+dx,y,gate-.71,Math.min(length,y-3.25+1.86*dx*dx))
+        const rise=max(0,abs(dx)-.578)
+        leaves(pen,x+dx,y,gate-.71,Math.min(length,max(.252,y-4.071+1.231*rise*rise)),true)
       }
       for(let i=0;i<10;i++){
         const u=x+1.42*cos(i*PI/5),z=gate-1.12+rand()*.24
@@ -214,68 +213,62 @@ function entrance(pen) {
       }
     }
   }
-  // A white inlay extends into the submerged passage on the far side.
+  // The split in the cut stones opens directly onto the keeper’s steps.
   for(const sign of sides){
     const x=stream+sign*2.49
-    box(x,gate+4,.24,8,-.15,5.12,0x395961,dark)
-    for(let i=1;i<8;i++){
+    box(x,gate+1,.24,2.27,-.15,5.12,0x395961,dark)
+    for(let i=1;i<3;i++){
       const z=gate+i
       turned(x,0,z,[[0,.147,jade],[.33,.117,0xc1f2e8],[.48,.093,jade],[3.98,.121,slate]],6)
     }
   }
-  box(stream,gate+4,5.1,8,4.28,4.88,slate,dark)
+  box(stream,gate+1,5.1,2.38,4.28,7.82,slate,dark)
   finish('The sluice · iron grate and curtain of roots')
 
-  // Petals here drift upstream. They disappear into the dark passage
-  // instead of accumulating at the iron bars in the neighbouring arch.
+  // Small rafts of jasmine separate at the pier and come back together
+  // in the live channel. Individual blooms turn with the shear.
   const petals=[]
-  for(let i=0;i<4;i++){
-    for(let j=0;j<13;j++){
-      const x=rand()-.5,z=rand()*4
-      face([0xffbe9a,0xfffaea,0xfffce0,0xffe6ce],[x,0,z],[x-.041,.024,z+.076],
-        [x,.019,z+.127],[x+.045,.013,z+.083])
+  for(const side of sides)for(let i=0;i<13;i++){
+    for(let j=0;j<7;j++){
+      const x=.71*(rand()-.5),z=rand()*1.07
+      for(let k=0;k<5;k++){
+        const phase=k*PI*.4+j, a=cos(phase),b=sin(phase)
+        const at=(r,w)=>[x+r*a-w*b,.39*r,z+r*b+w*a]
+        face([0xfdba55,0xfffaea,0xfffcf1,0xffe8d1],at(0,0),at(.034,.024),at(.062,0),at(.037,-.029))
+      }
     }
-    petals.push(finish('Jasmine in the current'))
+    petals.push({side,i,m:finish('Jasmine in the current')})
   }
   return t=>{
-    for(const [i,m] of petals.entries()){
-      const z=gate-11+(i*4+t*1.05)%16
-      m.position.set(stream-.39+.57*sin(z*1.54)+.47*cos(i),.032+.009*sin(i+t*2),z)
+    for(const {side,i,m} of petals){
+      const z=-2.27+(i*2+1.67*t+(side<0?.44:0))%26
+      const x=riverPath(z,side)+.267*sin(1.31*z+i*.44)+.26*cos(i)
+      m.position.set(x,.034+.013*sin(i+t*2),z)
+      m.rotation.y=.363*sin(t+i)+.51*cos(i*35)
     }
   }
 }
 
+// Station in metres measured from the first interior arch. Flatten the
+// ending so a long turning boat clears both pillars of the final span.
+export function riverPath(z,side){
+  const wave=t=>{const x=min(1,max(0,t));return x*x*(3-2*x)}
+  const split=side*3.42*wave((z+1.89)/8.39)
+  return split+(stream-split)*wave((z-8.41)/11.72)
+}
+
 export function makeRiver(c){
-  const {patrols}=c.local, end=patrols.length?56:40
-  const river=surface(c,patrols.length?68:end)
-  const pen=workshop(c.root,river.paint,{x:0,z:0})
-  gallery(pen,end)
-  if(patrols.length)cavern(pen)
-  const move=skiff(c,river.paint)
-  const petals=patrols.length?entrance(pen):null
-  const lamps=patrols.map(()=>{
-    lamp(pen,0,0,0)
-    pen.rod([0,.16,0],[0,.38,0],.014,ink)
-    return pen.finish('Watch lantern')
-  })
-  if(!patrols.length){
-    for(let i=0;i<6;i++){
-      const x=(i%2?1:-1)*(5.55-.28*(i%3)), z=4.6+i*.38, y=.168+.18*(i%3)
-      pen.rod([x,0,z],[x,y,z],.044,teak)
-      pen.rod([x-.13,y,z],[x+.13,y,z],.017,copper)
-    }
-    pen.finish('Old stakes among the lilies')
-  }
-  return ()=>{
-    move()
-    river.update()
-    petals?.(c.time)
-    for(const [i,p] of patrols.entries()){
-      const hook=lamps[i].position
-      if(p.hand){
-        p.hand.getWorldPosition(hook)
-        hook.y-=.35
-      }else hook.set(p.x+.35*p.dx,1.37+.063*sin(c.time*4),p.z+.35*p.dz)
-    }
+  const root=new Group()
+  root.position.set(channel.x,0,channel.z)
+  c.root.add(root)
+  buildInlet(c,true)
+  const river=surface(c,root,68)
+  const pen=workshop(root,river.paint,{x:0,z:0})
+  gallery(pen,gate+1.12)
+  pier(pen)
+  const petals=entrance(pen)
+  return (t,boat,rowing)=>{
+    river.update(t,boat,rowing)
+    petals(t)
   }
 }

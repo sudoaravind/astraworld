@@ -5,6 +5,7 @@ const clamp = (n, min, max) => Math.max(min, Math.min(max, n))
 const damp = (start, end, rate) => end + (start - end) * Math.exp(-step * rate)
 export const floor = 0.095
 export const ceiling = 72
+export const openRadius = .068
 
 export class Game {
   stroke = 0
@@ -44,12 +45,12 @@ export class Game {
     }
   }
 
-  #classic({thrust=0,lift=0,boost=false}) {
+  #classic({thrust=0,lift=0,boost=false,hover=false}) {
     const forward = clamp(thrust, -1, 1)
     const climb = 2.55 * clamp(lift, -1, 1)
     const cruise = forward < 0 ? 1.35 : boost ? 9.5 : 4.8
     const braking = this.speed * forward < 0
-    this.speed = damp(this.speed, cruise * forward, braking ? 8 : forward ? 3.9 : 2.45)
+    this.speed = damp(this.speed, cruise * forward, hover ? 14 : braking ? 8 : forward ? 3.9 : 2.45)
     if (!forward && Math.abs(this.speed) < 0.015) this.speed = 0
     this.climb = damp(this.climb, climb, 6)
     if (!lift && Math.abs(this.climb) < 0.01) this.climb = 0
@@ -63,7 +64,6 @@ export class Game {
       ? fly(this,input,this.y-this.#minimum(this.x,this.z),step)
       : {limit:this.#classic(input)}
     // Keep the tuck until the entire opening stroke will clear the rock.
-    const openRadius = .068
     if (manual && this.fold < fold && this.#world?.blocked(this.x,this.y,this.z,openRadius)) this.fold = fold
     this.yawSpeed = damp(this.yawSpeed, clamp(turn, -1, 1) * limit, manual ? 13 : 7.5)
     this.heading += this.yawSpeed * step
@@ -73,7 +73,8 @@ export class Game {
     // At dive speed a single tick can cross a thin roof or a wing-width
     // gap. Sweep in increments smaller than the collision diameter.
     const radius=manual ? openRadius-.047*this.fold : undefined
-    const steps=manual ? Math.max(1,Math.ceil(Math.hypot(this.speed, this.climb,dx,dz)*step/(radius*1.45))) : 1
+    const stride=manual?radius*1.45:this.#world?.maxStep
+    const steps=stride ? Math.max(1,Math.ceil(Math.hypot(this.speed, this.climb,dx,dz)*step/stride)) : 1
     for(let i=0;i<steps;i++)this.#move(step/steps,dx,dz,radius)
     this.ticks++
   }

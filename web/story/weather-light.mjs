@@ -191,6 +191,18 @@ export function makeLight(scene, uniforms) {
       lamps=mix('lamps')
       haze.lerpVectors(a.haze,b.haze,t).toArray(mist)
       mist[3]=fixedMist[free.mist] ?? mix('mist')
+      if(free.mode==='note'&&storm>0){
+        // Light drains out of the morning as the monsoon front passes.
+        // Keep the warm colour already on the lamps and in the reflections.
+        tint.multiplyScalar(1-.29*storm)
+        tint.x*=1-.27*storm
+        tint.z+=.146*storm
+        bounce.x*=1-.59*storm
+        bounce.z+=.057*storm
+        light.sunlight.value*=1-.94*storm
+        light.skyMix.value*=1-.97*storm
+        lamps=Math.max(lamps,.47*storm)
+      }
     }else{
       mist[3]=light.skyMix.value=light.night.value=0
       light.sunlight.value=Math.max(0,.128-.19*storm+.074*dawn)

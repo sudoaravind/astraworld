@@ -27,8 +27,8 @@ export function fly(g,input,clearance,dt) {
   const approach=(a,b,k)=>b+(a-b)*exp(-dt*k)
   const v=g.speed
   const air=airAt(g.x,g.y,g.z,g.ticks/60)
-  const brake=thrust<0
-  g.creep=brake && !!input.creep
+  const brake=thrust<0||!!input.hover
+  g.creep=!!brake && !!input.creep
   // Give a tap a complete power stroke even between rendering frames.
   if(boost && !brake && !fold && g.reserve>.05)g.stroke=.19
   else g.stroke=brake || fold ? 0 : max(0,g.stroke-dt)
@@ -55,7 +55,7 @@ export function fly(g,input,clearance,dt) {
   // touchdown before a sustained brake starts backing up.
   g.braking=brake ? g.braking+dt : 0
   g.flare=brake && v>1.3
-  if(brake)g.speed=approach(v,g.creep ? .87 : g.braking>.42 ? -1.15 : 0,14)
+  if(brake)g.speed=approach(v,input.hover ? 0 : g.creep ? .87 : g.braking>.42 ? -1.15 : 0,14)
   else {
     // Circle on spread wings without holding thrust. Outside the lift
     // column a released bird glides down and settles back to hover.
@@ -76,5 +76,5 @@ export function fly(g,input,clearance,dt) {
   g.air=air
   const exposure=moving*(1-.6*g.fold)
   const limit=g.creep ? 1.05 : (2.65-.092*Math.abs(v))*(1-.72*g.fold)
-  return {dx:air.x*exposure,dz:air.z*exposure,limit}
+  return {dx:air.x*exposure+(input.wind?.x??0),dz:air.z*exposure+(input.wind?.z??0),limit}
 }

@@ -1,33 +1,65 @@
 [
   {
-    "sequence": "[\"\",[\"Pip\",\"All these voices. I thought there was a whole wood in here.\"],[\"Parakeet\",\"Quick, before the man with the nets comes back.\"]]",
+    "sequence": "[\"garden-3/grille\",[\"\",\"\",2.983],[\"\",\"\",1.38]]",
     "starts": [
       0,
-      4.75
+      2.9833333333333334
     ],
-    "file": "5237b8569ac6484e.mp4",
-    "duration": 8.733333333333333
+    "file": "334046e50df221a9.mp4",
+    "duration": 4.366666666666666
   },
   {
-    "sequence": "[\"\",[\"Parakeet\",\"You’ve got his colour.\"],[\"Pip\",\"Whose?\"],[\"Parakeet\",\"The first golden bird. The gardener brought him in a basket. They hung him here next to me.\"],[\"Pip\",\"Where is he now?\"],[\"Parakeet\",\"Below us, in a cave. Listen at the grate. When the river’s low, we can still sing together.\"]]",
+    "sequence": "[\"garden-3/grille\",[\"Pip\",\"How does he know our whistle?\"],[\"Parakeet\",\"Mullai whistled it all the way up those steps.\"],[\"Parakeet\",\"They moved him downstairs in the hot weather.\"],[\"\",\"\",1.71],[\"Parakeet\",\"I still leave him this end.\"]]",
     "starts": [
       0,
-      2.65,
-      5.316666666666666,
-      12.133333333333333,
-      14.8
+      2.566666666666667,
+      6.15,
+      9.683333333333334,
+      11.4
     ],
-    "file": "131bb038c3421d1f.mp4",
-    "duration": 21.616666666666667
+    "file": "698a3f0672c47fd5.mp4",
+    "duration": 13.85
   },
   {
-    "sequence": "[\"\",[\"Pip\",\"There. He’s singing into the water.\"],[\"Parakeet\",\"Tell him I keep his place on the swing.\"],[\"Pip\",\"I will. I promise.\"]]",
+    "sequence": "[\"garden-3/visitor\",[\"Pip\",\"The bird in the bell cage knows our whistle.\"],[\"Parakeet\",\"Mullai whistled it all the way up those steps.\"],[\"Parakeet\",\"They moved him downstairs in the hot weather.\"],[\"\",\"\",1.71],[\"Parakeet\",\"I still leave him this end.\"]]",
     "starts": [
       0,
-      3.2,
-      6.666666666666667
+      3.466666666666667,
+      7.05,
+      10.583333333333334,
+      12.3
     ],
-    "file": "7d72949f75412c0e.mp4",
-    "duration": 9.333333333333334
+    "file": "eda8cdde853e6532.mp4",
+    "duration": 14.75
+  },
+  {
+    "sequence": "[\"garden-3/steps\",[\"\",\"\",2.834],[\"\",\"\",1.449]]",
+    "starts": [
+      0,
+      2.85
+    ],
+    "file": "6a1b8610619d2642.mp4",
+    "duration": 4.3
+  },
+  {
+    "sequence": "[\"garden-3/steps\",[\"Pip\",\"He finished it. How does he know our whistle?\"],[\"Parakeet\",\"Mullai whistled it all the way up those steps.\"],[\"Parakeet\",\"They moved him downstairs in the hot weather.\"],[\"\",\"\",1.71],[\"Parakeet\",\"I still leave him this end.\"]]",
+    "starts": [
+      0,
+      3.533333333333333,
+      7.116666666666666,
+      10.65,
+      12.366666666666667
+    ],
+    "file": "0a762f9801e618fe.mp4",
+    "duration": 14.816666666666666
+  },
+  {
+    "sequence": "[\"garden-3/hush\",[\"Parakeet\",\"Shh. Down there.\"],[\"\",\"\",1.82]]",
+    "starts": [
+      0,
+      2.1333333333333333
+    ],
+    "file": "9e4631bbacc45f99.mp4",
+    "duration": 3.966666666666667
   }
 ]

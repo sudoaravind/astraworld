@@ -348,16 +348,20 @@ export function closePlanting(group,material){
     cell.mesh.visible=visible
     group.add(cell.mesh)
   }
-  return (eye,aerial)=>{
+  const reserved=new Set()
+  function distance(cell,eye){
+    const dx=Math.max(0,Math.abs(cell.x-eye.x)-cell.size*.5-cell.radius)
+    const dz=Math.max(0,Math.abs(cell.z-eye.z)-cell.size*.5-cell.radius)
+    const dy=Math.max(0,cell.low-eye.y,eye.y-cell.high)
+    return Math.hypot(dx,dy,dz)-cell.range
+  }
+  function update(eye,aerial){
     let next, lead=12
     for(const cell of cells){
-      const dx=Math.max(0,Math.abs(cell.x-eye.x)-cell.size*.5-cell.radius)
-      const dz=Math.max(0,Math.abs(cell.z-eye.z)-cell.size*.5-cell.radius)
-      const dy=Math.max(0,cell.low-eye.y,eye.y-cell.high)
-      const gap=Math.hypot(dx,dy,dz)-cell.range
+      const gap=distance(cell,eye)
       if(cell.mesh){
         cell.mesh.visible=!aerial && gap<1
-        if(gap>22){
+        if(gap>22&&!reserved.has(cell)){
           group.remove(cell.mesh)
           cell.mesh.geometry.dispose()
           cell.mesh=null
@@ -371,4 +375,19 @@ export function closePlanting(group,material){
     }
     if(next)open(next,false)
   }
+  update.reserve=eye=>{
+    reserved.clear()
+    if(!eye)return
+    for(const cell of cells)if(distance(cell,eye)<2)reserved.add(cell)
+    const pending=reserved.values()
+    return ()=>{
+      for(let item=pending.next();!item.done;item=pending.next()){
+        if(item.value.mesh)continue
+        open(item.value,false)
+        return true
+      }
+      return false
+    }
+  }
+  return update
 }

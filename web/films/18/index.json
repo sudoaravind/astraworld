@@ -1,48 +1,60 @@
 [
   {
-    "sequence": "[\"\",[\"Royal\",\"That hat. I remember that hat.\"],[\"Gardener\",\"I’ll wait where you can see me.\"],[\"Royal\",\"He used to put a flower on the end of a stick. I’d come right to him.\"],[\"Pip\",\"Would you mind if I sat here a little while?\"]]",
+    "sequence": "[\"garden-3/\",[\"Keeper\",\"He nearly broke a wing when I lifted the cage.\"],[\"First bird\",\"Did she bring the basket?\"],[\"Pip\",\"She left it in the boat.\"]]",
     "starts": [
       0,
-      2.8833333333333333,
-      5.833333333333333,
-      11.233333333333333
+      3.5833333333333335,
+      5.916666666666667
     ],
-    "file": "2599b64641d5448f.mp4",
-    "duration": 15.016666666666667
+    "file": "d83d17e90e07d29b.mp4",
+    "duration": 8.2
   },
   {
-    "sequence": "[\"\",[\"Royal\",\"I forgot I could make that sound.\"],[\"Pip\",\"Your friend upstairs asked me to tell you. He’s saving your place on the swing.\"],[\"Royal\",\"He used to fall asleep right in the middle.\"],[\"Pip\",\"Would you like me to open the door?\"],[\"Royal\",\"Yes. But move back first. Both of you.\"]]",
+    "sequence": "[\"garden-3/\",[\"First bird\",\"Is the green one still up there?\"],[\"Pip\",\"He still leaves you half the swing.\"],[\"First bird\",\"I used to have to push him over.\"],[\"\",\"\",3.127],[\"Keeper\",\"I’ll hold the shutter.\"],[\"\",\"\",2.36],[\"\",\"\",2.086],[\"First bird\",\"A little further back. Both of you.\"]]",
     "starts": [
       0,
-      3.066666666666667,
-      9.116666666666667,
-      12.833333333333334,
-      16.033333333333335
+      2.7333333333333334,
+      5.666666666666667,
+      8.416666666666666,
+      11.55,
+      13.7,
+      16.066666666666666,
+      18.166666666666668
     ],
-    "file": "5ad43029b3be4567.mp4",
-    "duration": 19.433333333333334
+    "file": "3d1f66e2544bceb8.mp4",
+    "duration": 21.1
   },
   {
-    "sequence": "[\"\",[\"Gardener\",\"I can lift the catch from the side. You can stay on your branch.\"],[\"Royal\",\"You’re taking your hand away?\"],[\"Gardener\",\"Yes.\"],[\"Royal\",\"Wait. I want to do this part myself.\"]]",
+    "sequence": "[\"garden-3/\",[\"First bird\",\"You sound like the green one.\"],[\"Pip\",\"He still leaves you half the swing.\"],[\"First bird\",\"I used to have to push him over.\"],[\"\",\"\",3.127],[\"Keeper\",\"I’ll hold the shutter.\"],[\"\",\"\",2.36],[\"\",\"\",2.086],[\"First bird\",\"A little further back. Both of you.\"]]",
     "starts": [
       0,
-      5.066666666666666,
-      7.883333333333334,
-      10.55
+      2.55,
+      5.483333333333333,
+      8.233333333333333,
+      11.366666666666667,
+      13.516666666666667,
+      15.883333333333333,
+      17.983333333333334
     ],
-    "file": "84df2e820f27a6e8.mp4",
-    "duration": 13.816666666666666
+    "file": "a619995b1d467549.mp4",
+    "duration": 20.916666666666668
   },
   {
-    "sequence": "[\"\",[\"Royal\",\"It’s been so long since anybody sat still with me.\"],[\"Pip\",\"Your friend upstairs asked me to tell you. He’s saving your place on the swing.\"],[\"Royal\",\"He used to fall asleep right in the middle.\"],[\"Pip\",\"Would you like me to open the door?\"],[\"Royal\",\"Yes. But move back first. Both of you.\"]]",
+    "sequence": "[\"garden-3/\",[\"Keeper\",\"He nearly broke a wing when I lifted the cage.\"],[\"First bird\",\"You came back. Is that her?\"],[\"Pip\",\"She can lift it. I tried.\"]]",
     "starts": [
       0,
-      4.15,
-      10.2,
-      13.916666666666666,
-      17.116666666666667
+      3.5833333333333335,
+      6.033333333333333
     ],
-    "file": "3f56cef9e9b60a7b.mp4",
-    "duration": 20.516666666666666
+    "file": "6ef0dbffeef2a04a.mp4",
+    "duration": 8.366666666666667
+  },
+  {
+    "sequence": "[\"garden-3/\",[\"Keeper\",\"He nearly broke a wing when I lifted the cage.\"]]",
+    "starts": [
+      0
+    ],
+    "file": "c393cdced3337cef.mp4",
+    "duration": 3.5833333333333335
   }
 ]

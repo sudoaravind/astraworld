@@ -34,6 +34,10 @@ function spawn() {
   const initial = new Game(journey?.world ?? gardens,waterFloor)
   if(journey && journey.story.mode!=='free')return initial
   const shortcuts={
+    sluice:[-14.7,1.06,56.23,0],
+    gallery:[-3.04,3.79,88.13,.29],
+    window:[51.82,5.38,45.32,Math.PI],
+    quay:[34,4.8,53.1,1.07],
     valley:[118,13,-23.5,1.185],
     thermal:[169.5,10,-17.7,1.22],
     split:[159,1.45,-15,Math.PI/2],
@@ -457,9 +461,10 @@ export async function start({ stage, asset }) {
   await stage('arrival', place ? 'Preparing ' + place : stroll ? 'Preparing the walk' : null)
   if (startSite === 'temple') await gardens.loadCourt()
   if (startSite === 'market') await gardens.loadMarket()
-  if (startSite === 'palace') await gardens.loadPalace()
+  if (['sluice','quay','gallery','palace'].includes(startSite)) await gardens.loadPalace()
   if (startSite === 'pavilion') await gardens.loadPavilion()
-  journey = makeAdventure({renderer,scene,camera,gardens,bird},options,{
+  const worldContext={renderer,scene,camera,gardens,bird,painted}
+  journey = await makeAdventure(worldContext,options,{
     reset,resume,resetInput,center:centerCamera,closeMap:()=>setOverview(false),
   })
   game = spawn()
@@ -485,7 +490,8 @@ export async function start({ stage, asset }) {
   palette(bird)
   // The painted renderer already draws the trails with its own brush texture.
   const plainTrails = !painted && !walking && wingTrails(scene,bird.player,brushSheet())
-  const draw = painted ? makeGouache(renderer,scene,samples,bird.player) : view=>renderer.render(scene,view)
+  const draw = painted ? makeGouache(renderer,scene,samples,bird.player) : (view,f,world=scene)=>renderer.render(world,view)
+  worldContext.draw=draw
   const maxSide = Math.min(renderer.capabilities.maxTextureSize,
     gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS))
   let density
@@ -612,11 +618,15 @@ export async function start({ stage, asset }) {
     const view = aerial ? survey : camera
     bird.player.visible = !aerial
     journey.camera(view)
-    water.update(view,game,downstroke)
-    gardens.update(view,p,aerial,game.ticks/60,jade || manual && p.y<1 ? bird.player : null)
+    const room=flight.interior&&!aerial?journey.places.room:null
+    if(!room){
+      water.update(view,game,downstroke)
+      gardens.update(view,p,aerial,game.ticks/60,jade || manual && p.y<1 ? bird.player : null)
+    }
     if (aerial) {
       const marker = $('location')
-      const point = target.set(p.x,0,p.z).project(survey)
+      const above=flight.interior?journey.places.above(game):p
+      const point = target.set(above.x,0,above.z).project(survey)
       marker.style.left = (point.x+1)*50+'%'
       marker.style.top = (1-point.y)*50+'%'
       marker.firstElementChild.style.transform = 'rotate('+game.heading+'rad)'
@@ -624,8 +634,13 @@ export async function start({ stage, asset }) {
     const motion = aerial || editing ? Infinity : Math.hypot(game.speed,game.climb,game.yawSpeed)
     pollen(game.ticks/60,renderer.getPixelRatio(),motion)
     telemetry(flight)
-    if(plainTrails)plainTrails(flight)
-    draw(view,flight)
+    if(plainTrails&&!room)plainTrails(flight)
+    if(!aerial)journey.places?.renderGate(view,room,lens=>{
+      const outside=journey.places.above(game)
+      water.update(lens,outside,0)
+      gardens.update(lens,outside,false,game.ticks/60)
+    })
+    draw(view,flight,room??scene)
   }
   function frame(now) {
     drawFrame(now)

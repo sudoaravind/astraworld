@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {gunzipSync} from 'node:zlib'
+import {loadPortraits} from '../web/note/portrait.mjs'
 import * as T from '../web/vendor/three.js'
 import { makeActors, loadCast } from '../web/note/cast.mjs'
 import { makeGlbLibrary } from '../web/story/cast-glb.mjs'
@@ -290,4 +293,89 @@ test('a spoken close-up breathes at the full stop and comes to rest on a held li
   near(at(7),0)
   assert.ok(head.quaternion.toArray().every(Number.isFinite))
   dispose()
+})
+
+test('the gallery can reset while another parakeet is in flight',()=>{
+  const side=group=>group.getObjectByName('Primaries · right')
+  const show=()=>{
+    const cast=makeActors({root:new T.Group(),id:8})
+    const parrot=cast.bird('Parrot',origin,0,true)
+    const flock=cast.bird('Flock1',origin,0,true)
+    cast.update(1/60)
+    return {cast,parrot,flock,wing:side(parrot)}
+  }
+  const leaving=show()
+  const spread=actor=>actor.wing.material.uniforms.beat.value[0]
+  const folded=leaving.wing.geometry.attributes.position.array.slice()
+  assert.equal(spread(leaving),0)
+  assert.notDeepEqual(leaving.wing.geometry.attributes.flight.array,folded)
+  leaving.cast.bird('Parrot',origin,0,false)
+  leaving.cast.bird('Flock1',origin,0,false)
+  leaving.cast.update(.3)
+  assert.equal(spread(leaving),1)
+  const waiting=show()
+  assert.equal(spread(waiting),0)
+  assert.equal(leaving.wing.geometry,waiting.wing.geometry)
+  assert.notEqual(leaving.wing.material.uniforms.beat.value,waiting.wing.material.uniforms.beat.value)
+  const left=bird=>bird.getObjectByName('Left wing')
+  const right=bird=>bird.getObjectByName('Right wing')
+  assert.equal(left(waiting.flock).geometry,right(waiting.flock).geometry)
+  assert.notEqual(left(leaving.flock).geometry,left(waiting.flock).geometry)
+  assert.notEqual(left(leaving.flock).morphTargetInfluences[0],left(waiting.flock).morphTargetInfluences[0])
+  leaving.cast.dispose()
+  waiting.cast.update(.2)
+  assert.equal(spread(waiting),0)
+  assert.deepEqual(waiting.wing.geometry.attributes.position.array,folded)
+  waiting.cast.dispose()
+})
+
+test('Mullai B and the people in the palace use the authored mesh with independent acting and wardrobe',async t=>{
+  const archive=readFileSync(new URL('../web/models/note-cast.bin.gz',import.meta.url))
+  t.mock.method(globalThis,'fetch',async url=>{
+    assert.ok(url.pathname.endsWith('/note-cast.bin.gz'))
+    return new Response(archive)
+  })
+  const c={id:14,root:new T.Group(),portrait:await loadPortraits(),elapsed:.26}
+  const cast=makeActors(c)
+  const all=['Gardener','Keeper','Child','Merchant0','Merchant1','Merchant2','Villager3','Villager4']
+    .map(name=>cast.actor(name,origin))
+  const [woman,keeper,child]=all
+  const skin=o=>o.getObjectByName('skin')
+  assert.ok(woman.getObjectByName('Mullai · B'))
+  assert.ok(centre(child,'Head').y<centre(woman,'Head').y*.8)
+  assert.ok(centre(keeper,'Head').y>centre(woman,'Head').y)
+  for(const person of all.slice(1)){
+    assert.equal(skin(person).geometry.attributes.position,skin(woman).geometry.attributes.position)
+    assert.notEqual(skin(person).geometry.attributes.stride,skin(woman).geometry.attributes.stride)
+    assert.notEqual(skin(person).material.uniforms.bones.value,skin(woman).material.uniforms.bones.value)
+  }
+  const profiles=all.map(a=>JSON.stringify(skin(a).material.uniforms.profile.value))
+  assert.equal(new Set(profiles).size,all.length)
+  c.line={speaker:'Mullai',text:'I set the wire.',seconds:2.12}
+  const perch=new T.Vector3(-.246,1.11,.368)
+  cast.actor('Gardener',origin,0,'idle',1,{hands:[{mark:perch,weight:1,support:1}]})
+  cast.update(1/60)
+  assert.ok(centre(woman,'Right palm').distanceTo(perch)<.001)
+  assert.ok(skin(woman).material.uniforms.expression.value[2]>0)
+  assert.equal(skin(keeper).material.uniforms.expression.value[2],0)
+  c.line=null
+  cast.actor('Gardener',{x:0,y:0,z:.13},0,'walk',1,{basket:true})
+  cast.update(.1)
+  assert.ok(woman.getObjectByName('basket').visible)
+  assert.ok(woman.getObjectByName('sari').geometry.attributes.stride.array.some(x=>x!==0))
+  const next=makeActors({...c,id:17,root:new T.Group()})
+  const offer=next.actor('Keeper',origin)
+  const wrap=o=>o.getObjectByName('Keeper headwear')
+  assert.equal(wrap(offer).geometry,wrap(keeper).geometry)
+  assert.notEqual(wrap(offer).material.uniforms.bones,wrap(keeper).material.uniforms.bones)
+  cast.dispose()
+  next.update(.1)
+  assert.ok(centre(offer,'Head').y>1.4)
+  next.dispose()
+  assert.equal(c.root.children.length,0)
+
+  globalThis.fetch.mock.mockImplementation(async()=>new Response(gunzipSync(archive),{headers:{'Content-Encoding':'gzip'}}))
+  const actor=(await loadPortraits())({model:'Gardener',index:0},c)
+  assert.equal(skin(actor.root).geometry.attributes.position.count,skin(woman).geometry.attributes.position.count)
+  actor.dispose()
 })

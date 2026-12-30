@@ -1,226 +1,235 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
-import {Group,GLTFLoader,DataTexture,MeshBasicMaterial} from '../web/vendor/three.js'
-import {buildDistricts} from '../web/gardens/build.mjs'
-import {relief,obstacles} from '../web/gardens/ground.mjs'
-import {lotusCourt,court} from '../web/gardens/plan.mjs'
-import {makeSites,cascadePools} from '../web/story/sites.mjs'
-import {makeCampaign,lastScene} from '../web/note/campaign.mjs'
-import {scenes} from '../web/note/wild.mjs'
+import {chapter,sites,actions,journey,stone} from './note-sim.mjs'
+import {readSave} from '../web/note/campaign.mjs'
+import {direction} from '../web/note/direction.mjs'
+import {shelter} from '../web/note/wild.mjs'
+import {perch} from '../web/note/wild-temple.mjs'
+import {pool,shelfHeight} from '../web/note/lake-bank.mjs'
+import {cascadePools} from '../web/story/sites.mjs'
 
-const read=name=>readFileSync(new URL('../web/'+name,import.meta.url))
-const {height}=relief(read('gardens/relief.bin'))
-const district=new Group()
-buildDistricts(district,new MeshBasicMaterial())
-const loader=new GLTFLoader()
-loader.register(()=>({name:'paint',async loadTexture(){return new DataTexture()}}))
-for(const model of ['lotus-court-close','court-garden']){
-  const b=read('models/'+model+'.glb')
-  const {scene}=await loader.parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),'')
-  scene.traverse(n=>{if(n.isMesh)n.userData.solid=model==='lotus-court-close'||/stems|limbs/.test(n.name)})
-  scene.position.set(lotusCourt.x,court,lotusCourt.z)
-  scene.rotation.y=Math.PI
-  district.add(scene)
+const solid=await stone()
+const run=(id,flags)=>chapter(id,flags,{solid})
+const at=(x,y,z)=>({x,y,z})
+
+function shallows(){
+  const sim=run(10)
+  sim.c.spawn(at(-154.8,.48,110.4),pool)
+  sim.step(.1)
+  sim.skip()
+  return sim
 }
-const outdoors={height,water:()=>0,blocked:obstacles(district)}
-const sites=makeSites(height)
-const chapters=Object.fromEntries(Array.from({length:lastScene},(_,i)=>[i+1,scenes[i+1]??{title:'Other'}]))
 
-function run(id,flags={}){
-  let saved=JSON.stringify({id,flags})
-  const sounds=[]
-  const game=makeCampaign({
-    scenes:chapters,gardens:outdoors,sites,outdoors,
-    storage:{getItem:()=>saved,setItem(k,v){saved=v}},
-    mount(c){
-      c.root=new Group()
-      district.add(c.root)
-      c.sound=(name,position)=>c.cues.push({name,position})
-      return {update(){
-        sounds.push(...c.cues.splice(0))
-      },dispose(){c.root.removeFromParent()}}
-    },
-  })
-  function play(duration=1/60,input={}){
-    let ui
-    for(let i=0;i<Math.round(duration*60);i++)ui=game.tick(1/60,{...input})
-    return ui
+test('no wildlife encounter is required to leave the lake, and the player can linger freely',()=>{
+  const {c,g,ui,step,send,game}=shallows()
+  step(18)
+  assert.equal(ui.main,'Face the current')
+  assert.equal(ui.extra,'Face the bell')
+  assert.deepEqual(c.flags,{})
+  assert.ok(!game.transitioning)
+  const p={...g}
+  send('extra')
+  step(1.5)
+  assert.equal(c.distance(p),0)
+  assert.ok(!game.transitioning)
+  c.spawn(at(-152,3,92),sites.temple)
+  step(.62,{thrust:1})
+  assert.equal(c.flags.wildOutlet,false)
+  assert.ok(game.transitioning)
+})
+
+test('the dry shelf, vocal sacs and croaks share one place and one call',()=>{
+  const {c,step,send,sounds,storage}=shallows()
+  const throat=c.root.getObjectByName('Lake · tree frog').material.uniforms.voice.value
+  assert.ok(shelfHeight(pool.x,pool.z)>.11)
+  assert.equal(shelfHeight(pool.x+1,pool.z),0)
+  const rest=throat.x
+  send('call')
+  step(.46)
+  assert.ok(throat.x>rest+.85)
+  step(1.3)
+  assert.equal(sounds.filter(q=>q.name==='croak').length,2)
+  assert.ok(sounds.some(q=>q.name==='water'))
+  assert.deepEqual(readSave(storage).flags,{wildChorus:true})
+})
+
+test('a low wake can cross the current, an early dash loses the duckling, and she can be called back',()=>{
+  const {c,s,step,send}=shallows()
+  const ready=()=>{
+    const p=s.family.little.position
+    c.spawn(at(p.x,.263,p.z),at(-180,.263,114.7))
+    send('call')
+    assert.ok(s.family.following)
   }
-  return {game,send:game.send,play,sounds,saved:()=>JSON.parse(saved)}
-}
-
-test('the lake waits for the player and no discoveries are required to leave',()=>{
-  const {game,send,play}=run(10)
-  send('skip')
-  assert.equal(play(24).main,'Fly on')
-  assert.deepEqual(game.current.flags,{})
-  send('main')
-  assert.equal(play().id,11)
+  ready()
+  step(2.2,{lift:1,boost:true,thrust:1})
+  assert.ok(!s.family.following&&!c.flags.wildDuck)
+  ready()
+  step(5.7,{thrust:1})
+  assert.ok(c.flags.wildDuck&&!s.family.following)
+  assert.ok(c.flags.wildCarp)
 })
 
-test('frog replies, skimming the water and bringing the chick to its mother are independent',()=>{
-  const {game,send,play,saved,sounds}=run(10)
-  send('skip')
-  send('call')
-  play(1.5)
-  assert.ok(saved().flags.wildChorus)
-  assert.ok(sounds.some(cue=>cue.name==='water'))
-  play(.47,{lift:-1,thrust:1})
-  play(1.6,{thrust:1})
-  assert.ok(saved().flags.wildCarp)
-  const c=game.current
-  c.spawn({x:-157,y:.54,z:114},{x:-167,y:.54,z:114})
-  send('call')
-  play(2.6,{thrust:1})
-  assert.ok(saved().flags.wildDuck)
-  assert.equal(game.current.id,10)
+test('the winding race around the stream earns a reunion and reaches the real outlet',()=>{
+  const {run:perform,c,g,game}=run(10)
+  perform()
+  assert.ok(game.transitioning)
+  for(const key of ['wildCarp','wildDuck','wildChorus','wildOutlet'])assert.ok(c.flags[key],key)
+  assert.ok(g.y<1&&c.height(g.x,g.z)===0)
+  const heading=g.heading
+  game.tick(0,{})
+  game.send('skip')
+  assert.equal(game.current.g.heading,heading)
 })
 
-test('the banyan and the spray pools respond to a detour without ending free flight',()=>{
-  const {game,send,play,saved}=run(10)
-  send('skip')
-  const c=game.current
+test('the banyan and spray pools still answer when Pip takes a detour',()=>{
+  const {c,send,step,storage,game}=shallows()
   c.spawn(sites.banyan,sites.falls)
   send('call')
-  play(.9)
-  assert.ok(saved().flags.wildBanyan)
+  step(.9)
+  assert.ok(readSave(storage).flags.wildBanyan)
   for(const p of cascadePools.slice(2,4)){
     c.spawn({...p,y:p.y+1.4},sites.lake)
-    play(.2)
+    step(.2)
   }
-  assert.ok(saved().flags.wildSpray)
-  assert.equal(play().main,'Fly on')
-  assert.equal(game.current.id,10)
+  assert.ok(readSave(storage).flags.wildSpray)
+  assert.ok(!game.transitioning)
 })
 
-test('a high sprint is blown back, diving and clearing both banks reaches shelter',()=>{
-  const {game,send,play}=run(11)
-  send('skip')
-  play(3.9,{thrust:1,boost:true})
-  assert.ok(game.current.g.z<-86,'flying high and fast should exhaust Pip')
-  send('restart')
-  send('skip')
-  const c=game.current
-  play(1.72,{thrust:1,lift:-1})
-  for(let i=0;i<60 && c.g.z<-16;i++){
-    const rise=c.g.z>-80 && c.g.z<-62 || c.g.z>-27
-    play(.4,{thrust:1,lift:rise && c.g.y<1.55?1:!rise && c.g.y>1.7?-1:0})
-  }
-  assert.ok(c.g.z>=-16 || game.current.id===12,'failed to reach the court at '+[c.g.x,c.g.y,c.g.z])
-  assert.equal(play().id,12)
+test('in the monsoon the wings catch a gust above the roofs and tuck into the lee of the tower',()=>{
+  const {c,game,run:perform}=run(11)
+  assert.ok(shelter(c.g))
+  assert.equal(shelter(at(-139,8,63)),false)
+  perform()
+  assert.ok(game.transitioning)
+  assert.ok(c.flags.wildTailwind)
+  assert.ok(shelter(c.g))
+  const before={...c.g},rain=c.storm
+  game.tick(0,{})
+  assert.ok(Math.abs(game.current.storm-rain)<.01)
+  game.send('skip')
+  assert.equal(game.current.distance(before),0)
+  assert.equal(game.current.g.heading,before.heading)
 })
 
-test('the near bank catches a second failed crossing',()=>{
-  const {game,send,play}=run(11)
-  send('skip')
-  play(1.6,{lift:-1,thrust:1})
-  play(4.6,{thrust:1})
-  assert.ok(game.current.g.z>-76)
-  for(let i=0;i<450 && game.current.g.y<10;i++)play(1/60,{thrust:1,lift:1})
-  assert.ok(game.current.g.y>=10)
-  for(let i=0;i<180 && game.current.g.y>10;i++)play(1/60,{thrust:1,lift:1})
-  assert.equal(game.current.g.z,-66)
-  assert.equal(game.current.g.y,1.73)
-  game.current.g.x+=30
-  assert.equal(play(1/60,{thrust:1}).main,'Try the crossing again')
+test('the monsoon time trial has a fixed start and ghost, retries and returns to the exact sanctuary perch',()=>{
+  const {game,send,run:perform,c,storage}=run(22,{freeCare:3})
+  const initial={...c.g}
+  c.revisit(11)
+  assert.ok(game.current.activity)
+  assert.equal(game.current.line,null)
+  for(let i=0;i<60;i++)game.tick(1/60,{})
+  assert.match(game.tick(0,{}).watch,/^0.00/)
+  perform(actions[11].map(e=>({...e,at:e.at+1})),17)
+  const best=readSave(storage).flags.stormFlight
+  assert.ok(best.time<13&&best.path.length>100)
+  assert.equal(game.tick(0,{}).main,'Fly again')
   send('main')
-  const ui=play()
-  assert.equal(ui.main,'')
-  assert.match(ui.hint,/tank/)
-  assert.equal(game.current.g.x,lotusCourt.x)
-})
-
-test('both ears support forward, reverse, climb and touch-style takeoff after lingering',()=>{
-  for(const wildEar of [-1,1]){
-    for(const input of [{thrust:1},{thrust:-1},{lift:1},{lift:1,turn:.4,thrust:.8}]){
-      const {game,send,play}=run(13,{wildEar})
-      send('skip')
-      send('call')
-      send('skip')
-      send('alt')
-      const c=game.current
-      const start={...c.g}
-      play(.48,input)
-      assert.ok(!c.perched && c.distance(start)>.28,'stuck at ear '+wildEar+' on '+JSON.stringify(input))
-    }
-  }
-})
-
-for(const s of [-1,1])test('an echo in the court and a quiet approach to the '+(s===1?'west':'east')+' ear',()=>{
-  const {game,send,play,sounds}=run(12)
-  send('skip')
-  send('call')
-  play(.8)
-  assert.ok(sounds.some(cue=>cue.name==='reply'))
-  assert.equal(game.current.id,12)
-  if(s<0)game.current.g.x=lotusCourt.x-1.36
-  const ui=play(3.1,{thrust:1})
-  assert.equal(ui.main,'Whisper')
-  if(s<0){
-    send('land')
-    assert.ok(play().perched)
-  }
-  send(s===1?'call':'alt')
-  assert.equal(play().id,13)
-  const c=game.current
-  assert.equal(c.flags.wildEar,s)
-  assert.equal(c.flags.wildRelease,s<0)
-  assert.ok(sounds.some(cue=>cue.name==='whisper'))
-  assert.ok(outdoors.blocked(c.g.x,c.g.y,c.g.z,.164),'Pip is perched on the actual stone')
-  assert.ok(!outdoors.blocked(c.g.x,c.g.y,c.g.z),'Pip clears the ear')
-  const stone=district.getObjectByName('Nandi')
-  assert.ok(c.local.skin && stone.visible)
-  assert.notEqual(c.local.skin.geometry.attributes.position,stone.geometry.attributes.position)
-  assert.equal(c.root.getObjectByName('Nandhi · eye').parent.visible,false)
-  play(2.2)
-  assert.ok(c.root.getObjectByName('Nandhi · eye').parent.visible)
-  send('skip')
-  assert.equal(play().main,'Sing two notes')
-  send(s===1?'call':'alt')
-  assert.equal(play().line.speaker,'Shiva')
-  assert.ok(sounds.some(cue=>cue.name==='bell' && cue.position.z>32))
-  assert.ok(sounds.some(cue=>cue.name===(s===1?'pair':'whisper')))
-  send('skip')
-  assert.equal(play().main,'Fly home')
+  assert.equal(game.current.id,11)
+  assert.equal(game.current.t,0)
+  assert.equal(game.current.flags.stormFlight.time,best.time)
+  game.tick(.05,{thrust:1})
+  assert.ok(game.current.root.getObjectByName('Flight · personal best').visible)
   send('alt')
-  assert.equal(play().id,13)
-  const before=c.g.y
-  play(.48,{lift:1})
-  assert.ok(c.g.y>before+.2,'Pip can leave the ear to explore')
-  send('main')
-  assert.equal(play().id,14)
+  game.tick(0,{})
+  assert.equal(game.current.id,22)
+  assert.equal(game.current.distance(initial),0)
+  assert.equal(game.current.flags.freeCare,3)
+  assert.ok(game.current.perched)
 })
 
-test('a fresh awakening waits for the chirp, answers from the sanctum and leaves time to linger',()=>{
-  const {game,send,play}=run(13)
-  const lines=[]
-  for(let i=0;i<2;i++){
-    while(game.current.line){
-      const {speaker,shot,text}=game.current.line
-      assert.ok(!outdoors.blocked(shot.eye.x,shot.eye.y,shot.eye.z,.026),speaker+' shot intersects stone')
-      if(speaker==='Shiva')assert.ok(shot.target.z>32)
-      lines.push(text)
-      play(.3)
-      send('advance')
-    }
-    if(!i){
-      assert.equal(play(10).main,'Sing two notes')
+for(const side of [-1,1]){
+  test('the '+(side>0?'west':'east')+' ear accepts a landing, a whispered question and a climb away',()=>{
+    const {game,step,skip,send,sounds,c,ui}=run(12)
+    skip()
+    send('call')
+    step(.85)
+    assert.ok(sounds.some(q=>q.name==='reply'))
+    const here=perch(side)
+    c.spawn({...here,z:here.z-1.18},here)
+    step(.1)
+    assert.equal(ui.main,'Ask about the whistle')
+    send('land')
+    step(1.4)
+    assert.ok(c.perched)
+    assert.ok(solid(c.g.x,c.g.y,c.g.z,.164))
+    assert.ok(!solid(c.g.x,c.g.y,c.g.z,.019))
+    send(side===1?'main':'alt')
+    step(.05)
+    game.tick(0,{})
+    const a=game.current
+    assert.equal(a.id,13)
+    assert.equal(a.flags.wildEar,side)
+    assert.equal(a.flags.wildRelease,side<0)
+    const stone=solid.group.getObjectByName('Nandi')
+    assert.ok(a.local.skin&&stone.visible)
+    assert.notEqual(a.local.skin.geometry.attributes.position,stone.geometry.attributes.position)
+    const eye=a.root.getObjectByName('Nandhi · eye').parent
+    assert.equal(eye.visible,false)
+    step(2.96)
+    assert.equal(eye.visible,true)
+    send('skip')
+    send(side>0?'main':'alt')
+    send('skip')
+    assert.equal(step(.1).main,'Fly home')
+    send('alt')
+    step(.49,{lift:1})
+    assert.ok(!a.perched&&a.g.y>here.y+.2)
+    send('extra')
+    assert.ok(game.transitioning)
+  })
+
+  test('every direction of takeoff can clear the '+side+' ear',()=>{
+    for(const input of [{thrust:1},{thrust:-1},{lift:1},{lift:1,turn:.4,thrust:.8}]){
+      const {c,step,skip,send}=run(13,{wildEar:side})
+      skip()
       send('call')
+      skip()
+      send('alt')
+      const start={...c.g}
+      // Reverse follows the same 420 ms flare as Free Flight.
+      step(input.thrust<0?.9:.48,input)
+      assert.ok(!c.perched&&c.distance(start)>.28,'stuck '+JSON.stringify(input))
     }
+  })
+}
+
+test('a whispered answer from the sanctum leaves the player to rehearse either question',()=>{
+  for(const wing of [false,true]){
+    const {step,send,c,sounds,ui}=run(13)
+    const lines=[]
+    for(let i=0;i<2;i++){
+      while(c.line){
+        const {speaker,shot,text}=c.line
+        const view=direction(shot,c)
+        assert.ok(!solid(view.eye.x,view.eye.y,view.eye.z,.026),speaker+' lens intersects stone')
+        if(speaker==='Shiva')assert.ok(view.target.z>32)
+        lines.push(text)
+        step(.37)
+        send('advance')
+      }
+      if(i===0){
+        step(5)
+        assert.match(ui.alt,/my wing/)
+        send(wing?'alt':'main')
+      }
+    }
+    assert.match(lines.join(' '),/let you fly again/)
+    assert.match(lines.at(-1),wing?/your wire/:/sell him/)
+    assert.equal(c.flags.wildAskedWing,wing)
+    assert.ok(sounds.some(q=>q.name==='bell'&&q.position.z>32))
+    assert.equal(step(5).id,13)
   }
-  assert.match(lines.join(' '),/Gardener taught the Catcher/)
-  assert.match(lines.join(' '),/set you free/)
-  assert.equal(play(10).id,13)
 })
 
-test('the Call on Shiva’s invitation sings immediately and waiting still allows a peep',()=>{
-  for(const quiet of [false,true]){
-    const {game,send}=run(13)
-    for(let i=0;i<4;i++)send('advance')
-    assert.equal(game.current.line.answer,'Sing two notes')
-    if(quiet)send('advance')
-    send(quiet?'alt':'call')
-    assert.match(game.current.line.text,quiet?/little peep/:/first bird heard/)
-  }
+test('the main route crosses the actual bridge and arrives at the cottage in flight',()=>{
+  const {c,g,game,run:perform}=run(13)
+  perform(journey[13])
+  assert.ok(game.transitioning)
+  assert.ok(c.local.overBridge)
+  assert.ok(g.speed>1)
+  assert.ok(c.distance(sites.basket)<17)
+  const p={...g}
+  game.tick(0,{})
+  assert.equal(game.current.distance(p),0)
 })

@@ -219,7 +219,7 @@ window.addEventListener('keydown', e => {
   if (e.ctrlKey && e.code.startsWith('Key')) return
   if(note){
     if(note.keydown(e))return
-    if(flightKeys.includes(e.code)){
+    if(flightKeys.includes(e.code)||e.code==='KeyV'){
       e.preventDefault()
       if(!note.locked())keys.add(e.code)
     }
@@ -346,11 +346,15 @@ canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = e =>
 canvas.ondblclick = centerCamera
 const held = (...codes) => Number(codes.some(code => keys.has(code)))
 function controls() {
+  const reverse=held('KeyS','ArrowDown')
+  const forward=held('KeyW','ArrowUp')
+  const hover=touch?.brake!=null
   return {
-    thrust: Math.max(Number(!!touch && touch.brake==null),held('KeyW','ArrowUp')) - held('KeyS','ArrowDown'),
+    thrust: note&&reverse?-1:Math.max(Number(!!touch&&!hover),forward)-reverse,
     turn: held('KeyD','ArrowRight') - held('KeyA','ArrowLeft') + (touch?.turn || 0),
     lift: held('Space','KeyE') - held('ShiftLeft','ShiftRight','KeyQ','ControlLeft','ControlRight') + (touch?.lift || 0),
     boost: keys.has('KeyB')||!!touch?.boost,
+    ...(note?{fold:keys.has('KeyV'),creep:!!(reverse&&forward),touch:!!touch,hover}:{}),
   }
 }
 
@@ -377,7 +381,7 @@ function telemetry() {
 export async function start({ stage, asset }) {
   await stage('graphics')
   const painted = options.get('paint') !== 'off'
-  const renderer = new T.WebGLRenderer({ canvas, antialias: !painted, powerPreference: 'high-performance' })
+  const renderer = new T.WebGLRenderer({ canvas, preserveDrawingBuffer:newStory&&!painted, antialias: !painted, powerPreference: 'high-performance' })
   const gl = renderer.getContext()
   // The scene is multisampled once, on the colour and depth pass or on the canvas.
   const samples = painted ? Math.min(4, renderer.capabilities.maxSamples) : gl.getParameter(gl.SAMPLES)
@@ -391,7 +395,7 @@ export async function start({ stage, asset }) {
     asset('the sky and water',makeWater(scene,jade)),asset('Pip',makeBird(scene)),loadGardenAssets(asset),
     newStory?null:asset('Mullai',loadMullaiPaint()),
   ])
-  gardens = await makeGardens(scene,renderer,fullQuality,samples > 1,landscape,stage)
+  gardens = await makeGardens(scene,renderer,fullQuality,samples > 1,landscape,stage,newStory)
   await stage('arrival')
   water.connect(gardens.river)
   if (startSite === 'temple') await gardens.loadCourt()
@@ -450,11 +454,13 @@ export async function start({ stage, asset }) {
   await stage('view')
   if(newStory){
     const {startNote}=await import('./note/runtime.mjs')
-    note=await startNote({painted,draw,renderer,scene,camera,gardens,bird,water,pollen,canvas,options,orbit,
+    draw.prepare=paint?.prepare
+    note=await startNote({painted,draw,recall:paint?.recall,renderer,scene,camera,gardens,bird,water,pollen,canvas,options,orbit,
       controls,reset(){resetInput();centerCamera()}})
     document.body.classList.add('note-mode')
     document.body.append(stick)
-    $('load').hidden=true
+    // Keep the loading surface through cast/elephant preparation. The
+    // common loader retires it after the first frame, including on retry.
     return note.run()
   }
   const target = new T.Vector3(), right = new T.Vector3()

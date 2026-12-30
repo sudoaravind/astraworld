@@ -1,11 +1,20 @@
+import {cistern} from './cistern-paint.mjs'
+import {flowers} from './trumpet.mjs'
+import {feed} from './cage-cup.mjs'
+import {retainingRope} from './sluice-rope.mjs'
+import {paint} from '../story/landmark-paint.mjs'
+import {skiff} from './river-skiff.mjs'
 import * as T from '../vendor/three.js'
+import {makeRiver,riverHeight,riverBlocked} from './river-art.mjs'
+import {makeRun,crossings} from './cave-river.mjs'
+import {buildBlind,blindBlocked} from './storm-blind.mjs'
 
 const {sin,cos,PI,max,min,abs} = Math
 const tau=2*PI
 const brass=0xf2a64b, edge=0xffdf86, copper=0x994530, rope=0xe4a569
 const granite=0x35505c, shale=0x263848
-export const pathX=2.15, deck=.42, cageZ=35, posts=[4,16,29], traps=[24,8]
-export const loft={x:-2.9,y:1.59,z:19.5}, snareZ=14
+export const pathX=2.15, deck=.42, cageZ=35, posts=[4,16,29]
+export const loft={x:-2.9,y:1.59,z:19.5}
 
 // Build one batch per moving part. Static stone has a baked wash from the
 // lamps, broken into facets, and cool reflected light along the waterline.
@@ -19,7 +28,7 @@ function batch(stone=false) {
       const dz=min(...posts.map(p=>abs(z-p)),abs(z-35))
       const glow=1/(1+.8*(dx*dx+dy*dy+dz*dz))
       const rim=max(0,1-y*.36)*(.67+.33*sin(z*2+x))
-      const sky=max(0,1-(z+4)/11)
+      const sky=.094*max(0,1-(z+4)/11)
       r=r*(.45+glow*3)+glow*.48+sky*.09
       g=g*(.58+glow*.48)+glow*.1+rim*.04+sky*.28
       b=b*.78+glow*.02+rim*.036+sky*.29
@@ -76,7 +85,7 @@ function batch(stone=false) {
   return {quad,tube,box,turn,finish}
 }
 
-function galleries(root,roll){
+function galleries(root,roll,finish){
   const rock=batch(true), trim=batch()
   let previous
   for(let i=0;i<=46;i++){
@@ -99,7 +108,10 @@ function galleries(root,roll){
     const x=roll()*10.4-5.2,z=roll()*44-5
     const tip=6.15+roll()*1.4
     rock.tube([x,9.3,z],[x+.2,tip,z+.28],.14+roll()*.68,shale,.018)
-    if(i%4===0)rock.tube([x,9.2,38.5],[x,.05,38.4],.33+roll(),granite,.24+roll())
+    if(i%4===0){
+      const a=.33+roll(),b=.24+roll()
+      if(abs(x)>3.498)rock.tube([x,9.2,38.5],[x,.05,38.4],a,granite,b)
+    }
   }
   for(const s of [-1,1]){
     for(let i=0;i<70;i++){
@@ -116,7 +128,7 @@ function galleries(root,roll){
       }
     }
   }
-  for(let i=-5;i<37;i++){
+  for(let i=-4;i<37;i++){
     rock.box(pathX,-.2,i+.5,2,.615,.991,i%3?0x495364:granite)
     for(const side of [-1,1]){
       rock.box(pathX+side,.35,i+.5,.098,.07,.98,0x896345)
@@ -125,7 +137,7 @@ function galleries(root,roll){
       rock.quad([x,.42,z-.2],[x+.045,.42,z],[x,.42,z+.2],[x-.045,.42,z],granite)
     }
   }
-  for(let i=-5;i<39;i++){
+  for(let i=-4;i<39;i++){
     rock.box(-4.85,-.2,i+.5,2.15,.62,.99,i%3?granite:shale)
     rock.box(-3.79,.33,i+.5,.08,.093,.97,0x80665f)
   }
@@ -153,68 +165,12 @@ function galleries(root,roll){
       }
     }
   }
-  rock.finish(root,'River-cut basalt and carved causeway')
-  trim.finish(root,'Petal fire bowls and bronze collars')
+  finish.replace(rock.finish(root,'River-cut basalt and carved causeway'),finish.rock)
+  finish.replace(trim.finish(root,'Petal fire bowls and bronze collars'),finish.brass)
 }
 
-const vertexShader=`
-  varying vec3 p;
-  void main(){
-    p=position;
-    gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-  }
-`
-function atmosphere({root,g},roll){
-  const clock={value:0}, flyer={value:new T.Vector3()}, velocity={value:new T.Vector2()}
-  const geo=new T.PlaneGeometry(16,48)
-  geo.rotateX(-PI/2)
-  geo.translate(0,.014,17)
-  const water=new T.Mesh(geo,new T.ShaderMaterial({
-    uniforms:{t:clock,flyer,velocity},vertexShader,
-    fragmentShader:`
-    varying vec3 p;
-    uniform float t;
-    uniform vec3 flyer;
-    uniform vec2 velocity;
-    void main(){
-      float h=p.z*14.+t*3.+sin(p.x*5.-t);
-      float swell=sin(h*.34+sin(p.z*3.-p.x*4.+t))+.6*sin(h*1.44+p.x*2.)+.24*sin(h*3.+t);
-      vec3 ray=normalize(p-cameraPosition);
-      float edge=pow(1.-abs(ray.y),3.);
-      vec3 color=mix(vec3(.007,.073,.094),vec3(.018,.16,.19),edge)+swell*.009;
-      vec2 reflected=p.xz+ray.xz*(1.91/max(.035,-ray.y+.032*swell));
-      float z=reflected.y;
-      float dz=min(min(abs(z-4.),abs(z-16.)),min(abs(z-29.),abs(z-35.)));
-      float dx=abs(reflected.x+swell*.21)-3.25;
-      float glint=1./(1.+dx*dx*16.+dz*dz*.32);
-      color+=glint*vec3(1.37,.47,.075)*(.77+.34*swell);
-      color+=vec3(.19,.46,.5)*(1.-smoothstep(-5.,8.,p.z+swell*.45));
-      color+=vec3(.21,.39,.42)*smoothstep(1.43,1.8,swell)*(.54+.45*sin(p.x*4.+t));
-      float speed=length(velocity);
-      vec2 axis=velocity/max(.05,speed), offset=flyer.xz-p.xz;
-      float behind=dot(axis,offset);
-      float beam=abs(dot(vec2(axis.y,-axis.x),offset));
-      float foam=abs(beam-.06-.22*behind+.012*swell);
-      float wake=(1.-smoothstep(.27,.83,flyer.y))*smoothstep(.7,3.2,speed);
-      wake*=smoothstep(-.08,.06,behind)*(1.-smoothstep(.1,1.6,behind));
-      color+=vec3(.34,.6,.59)*wake*(1.-smoothstep(.004,.047,foam));
-      gl_FragColor=vec4(color,1.);
-      #include <colorspace_fragment>
-    }`
-  }))
-  water.name='Lamplight on the underground river'
-  root.add(water)
-  const sky=new T.Mesh(new T.PlaneGeometry(16,14),new T.ShaderMaterial({
-    vertexShader,fragmentShader:`
-    varying vec3 p;
-    void main(){
-      float k=clamp(1.-length(vec2(p.x*.14,(p.y+2.)*.16)),0.,1.);
-      gl_FragColor=vec4(mix(vec3(.025,.31,.38),vec3(1.,.95,.68),k*k),1.);
-      #include <colorspace_fragment>
-    }`
-  }))
-  sky.position.set(0,3,-5.13)
-  root.add(sky)
+function atmosphere({root},roll){
+  const clock={value:0}
   const fire=batch(), lamps=[]
   for(const side of [-1,1])for(const z of [...posts,35]){
     const x=side*3.25
@@ -267,15 +223,13 @@ function atmosphere({root,g},roll){
   root.add(sparks)
   return t=>{
     clock.value=t
-    flyer.value.copy(g)
-    velocity.value.set(-sin(g.heading)*g.speed,cos(g.heading)*g.speed)
     flames.scale.y=1+.16*sin(t*11)+.07*sin(t*17)
   }
 }
 
 // The screen opens towards the river. The perch runs from the inside
 // branch out through the bars so that Pip and the prisoner can share it.
-function birdhouse(root,x,z,wide){
+function birdhouse(root,x,z,wide,finish){
   const body=batch(), door=batch(), r=wide?1.05:.68
   body.turn(0,0,[[0,.49],[.42,.54],[.51,.46],[.79,.31],[.85,r],[.91,r],[.92,0]],copper,32)
   for(const y of [.86,.94,2.1,2.21]){
@@ -290,153 +244,125 @@ function birdhouse(root,x,z,wide){
   }
   body.turn(0,0,[[2.69,.29],[2.81,.12],[2.9,.17],[3.18,0]],edge)
   body.tube([0,3,0],[0,7,0],.021,brass)
-  body.tube([-r,1.49,0],[r,1.49,0],.028,rope)
+  body.tube([-r,1.504,0],[r,1.504,0],.012,0x8c4831)
+  body.tube([-r,1.509,.006],[r,1.509,.006],.004,0xc68244)
   if(wide)body.tube([-.68,1.24,.42],[.68,1.24,.42],.025,rope)
-  else body.tube([0,1.492,0],[0,1.494,-1.09],.022,rope)
+  else{
+    // The bird's grasp marker is 29 mm below its breast. Keep the twig
+    // small enough for the two backward toes to close under it.
+    body.tube([0,1.507,0],[0,1.511,-1.082],.012,0x98592d,.0104,13)
+    body.tube([0,1.511,-1.081],[0,1.511,-1.087],.0104,0xb87038,.002,12)
+    for(let i=0;i<47;i++){
+      const a=i*.821,b=(i+1)*.821,z=-1.076+.031*i/47
+      body.tube([.0105*sin(a),1.511+.011*cos(a),z],[.0105*sin(b),1.511+.011*cos(b),z+.031/47],
+        .0011,i%16>9?0xfec671:0xb83725,.001,5)
+    }
+    for(let i=0;i<4;i++){
+      const a=PI*.5*i
+      const x=.0103*cos(a)
+      body.tube([x,1.509+.0102*sin(a),0],[x,1.511+.0101*sin(a),-1.046],.0014,0x613523)
+    }
+  }
   const width=2*r*sin(3*tau/32)
   for(let i=0;i<=6;i++)door.tube([i*width/6,.97,0],[i*width/6,2.09,0],i%6?.009:.02,i%6?brass:edge)
   for(const y of [.99,1.88,2.06])door.tube([0,y,0],[width,y,0],.02,edge)
-  door.tube([width-.027,1.58,0],[width+.09,1.58,0],.044,edge)
-  // Let the ironwork fade on the approach without losing the silk.
-  const silk=wide?batch():door
-  silk.turn(width-.07,-.04,[[1.59,.024],[1.45,.04],[1.42,.024],[1.24,.09]],0xef3349)
+  const silk=batch()
+  door.tube([width-.113,1.588,0],[width-.113,1.588,-.093],.018,0x7f4232)
+  silk.tube([0,0,0],[.223,0,0],.0099,brass,.0086,12)
+  silk.tube([.143,0,.006],[.143,0,-.043],.012,0x7c3931,.015,12)
+  silk.turn(.143,-.041,[[-.011,.008],[-.021,.006],[-.031,.01],[-.037,.006],[-.059,.01]],0xae2733,16)
+  for(const y of [-.021,-.031,-.045,-.051])silk.turn(.143,-.041,
+    [[y-.0015,.009],[y,.0104],[y+.0015,.009]],y<-.031?edge:brass,16)
+  // The end is a bunch of dyed threads. Leave the little brass wraps
+  // at the top visible when the bird catches the bottom in her bill.
+  for(let j=0;j<57;j++){
+    const a=j*2.39996,r=.0046+.0117*(.5+.5*cos(j*3.18))**.61
+    const tip=.112+.0053*sin(j*27.41)
+    const color=[0xb82731,0xeb3924,0x9e2337,0xff5537,0xcd2631,0xed5f2a][j%6]
+    const hair=t=>[.143+(.003+t*r)*cos(a+.42*t),-.046-t*(tip-.046),-.041+(.003+r*t*t)*sin(a+.42*t)]
+    for(let k=0;k<5;k++)silk.tube(hair(k*.2),hair((k+1)*.2),.0026,color,k===4?.00072:.0026,5)
+  }
+  body.box(width/2+.082,1.546,-r*cos(3*tau/32)-.052,.031,.034,.127,copper)
+  body.box(width/2+.083,1.563,-r*cos(3*tau/32)-.111,.03,.043,.012,brass)
   const cage=body.finish(root,wide?'Parakeet roost':'The king’s bell cage')
   cage.position.set(x,0,z)
   const gate=door.finish(cage,'Vermilion silk latch')
-  if(wide)silk.finish(gate,'Red silk')
+  const latch=silk.finish(gate,'Red silk')
+  latch.position.set(width-.113,1.588,-.085)
+  for(const part of [cage,gate,latch])finish.replace(part,finish.brass)
+  gate.userData.latch=latch
   gate.position.set(-width/2,0,-r*cos(3*tau/32))
   return gate
-}
-
-export const watchX=-4.45, reach=8.5, spread=.32
-// Twin offerings at the waterline mark the far edge of each watch. Keep
-// the swimming lane between them clear, even for a flight at ripple height.
-export function lotusPair(root,z){
-  const flowers=batch()
-  for(const x of [-3.08,.89]){
-    flowers.turn(x,z,[[.018,.06],[.048,.41],[.064,.35],[.077,0]],0x24806b,16)
-    flowers.turn(x,z,[[.056,.05],[.211,.11],[.227,0]],brass)
-    for(let i=0;i<14;i++){
-      const t=tau*i/14,dx=sin(t),dz=cos(t)
-      const r=i%2?.19:.32
-      const h=i%2?.42:.26
-      const tip=[x+r*dx,h,z+r*dz],foot=[x,.068,z]
-      const mid=[x+r*.8*dx,h*.56,z+r*.8*dz]
-      for(const side of [-1,1]){
-        const edge=[x+.6*r*dx+.087*dz*side,h*.73,z+.6*r*dz-.087*dx*side]
-        flowers.quad(foot,edge,tip,mid,side<0?0xffd7b5:0xfff4da)
-      }
-    }
-  }
-  return flowers.finish(root,'White lotuses at the crossing')
-}
-export function lantern(root,z){
-  const housing=batch(), light=batch()
-  housing.turn(0,.47,[[1.56,.085],[1.62,.13],[1.84,.13],[1.9,.068]],brass,8)
-  housing.turn(0,.47,[[1.63,.134],[1.82,.134]],0xfff2a4,8)
-  housing.tube([0,1.87,.47],[0,2,.47],.018,copper)
-  const stand=housing.finish(root,'Watch lantern')
-  stand.position.set(watchX,0,z)
-  const origin=[0,1.72,.49]
-  for(let i=0;i<16;i++){
-    const at=(n,y)=>[sin(n)*reach,y,cos(n)*reach]
-    const a=spread*(i/8-1),b=a+spread/8
-    const l=at(a,.64),r=at(b,.64),u=at(b,3.15),v=at(a,3.15)
-    light.quad(l,r,u,v,0xe79646,.45)
-    light.quad(origin,l,r,origin,0xffd36a)
-    light.quad(origin,u,v,origin,0xffd575,.48)
-    if(i===0)light.quad(origin,l,v,origin,0xffb149)
-    if(i===15)light.quad(origin,r,u,origin,0xffb149)
-  }
-  light.finish(stand,'Sweeping lantern light',{transparent:true,opacity:.22,blending:T.AdditiveBlending,depthWrite:false})
-  return stand
-}
-
-function curtain(root,z,h){
-  const b=batch()
-  const at=(i,j)=>[i*.35-5.6,j*.32,.08*sin(i*.33+j*.45)]
-  for(let i=0;i<32;i++){
-    for(let j=0;j<h;j++){
-      const a=at(i,j),d=at(i+1,j),l=at(i,j+1),r=at(i+1,j+1)
-      b.tube(a,r,.012,rope,.012,4)
-      b.tube(d,l,.012,0xb97748,.012,4)
-    }
-    const [x,,q]=at(i,0)
-    b.tube(at(i,0),at(i+1,0),.042,brass)
-    if(i%2===0)b.turn(x,q,[[.02,.06],[-.064,.086],[-.121,.009]],copper,6)
-  }
-  b.tube([-5.6,h*.32,0],[5.6,h*.32,0],.061,copper)
-  if(z===traps[1]){
-    // A continuous striped binding reads against the cave mouth even
-    // when the weave disappears into the light. Fly over this edge.
-    const y=h*.32
-    for(let i=0;i<32;i++){
-      const x=i*.35-5.6
-      b.tube([x,y,0],[x+.35,y,0],.077,i%2?0x95243a:edge,.077,8)
-      if(i%2===1){
-        for(const side of [-1,1]){
-          const w=side*.049
-          b.quad([x,y,w],[x+.35,y,w],[x+.174,y-.31,w],[x+.174,y-.31,w],0xc33a27)
-        }
-      }
-    }
-  }
-  for(const x of [-3.2,3.2])b.tube([x,h*.32,0],[x,9,0],.025,rope)
-  const mesh=b.finish(root,'Weighted drop net')
-  mesh.position.set(0,5.42,z)
-  return mesh
-}
-
-function castNet(root){
-  const b=batch(),n=24
-  const knot=(i,j)=>{
-    const a=tau*(i+.5*(j%2))/n, r=.22+.077*j
-    return [sin(a)*r,1.62-.095*j-.012*j*j,cos(a)*r]
-  }
-  for(let i=0;i<n;i++){
-    for(let j=0;j<8;j++)for(const k of [0,j%2?1:-1])b.tube(knot(i,j),knot(i+k,j+1),.014,rope,.014,4)
-    b.tube(knot(i,0),knot(i+1,0),.025,brass)
-    b.tube(knot(i,8),knot(i+1,8),.03,copper)
-    if(i%3===0)b.tube(knot(i,0),[0,1.81,0],.016,brass)
-    const at=t=>[cos(t*tau/n)*.135,1.93+sin(t*tau/n)*.135,0]
-    b.tube(at(i),at(i+1),.025,edge)
-  }
-  b.tube([.04,1.86,0],[.33,1.66,.04],.06,0xe92c37,.023)
-  const mesh=b.finish(root,'Throw net and lifting ring')
-  mesh.position.set(pathX,deck,snareZ)
-  return mesh
 }
 
 export function cavern(c) {
   let seed=802
   const roll=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
-  galleries(c.root,roll)
-  const door=birdhouse(c.root,0,cageZ,false)
-  const hatch=birdhouse(c.root,loft.x,loft.z,true)
-  const animate=atmosphere(c,roll)
-  const nets=c.id>=19?traps.map((z,i)=>curtain(c.root,z,i===0?16:7)):[]
-  const net=c.id>=19?castNet(c.root):null
+  const river=makeRiver(c)
+  const finish=cistern(c)
+  const run=makeRun(c,finish),blind=buildBlind(c),line=retainingRope(c)
+  galleries(c.root,roll,finish)
+  const door=birdhouse(c.root,0,cageZ,false,finish)
+  feed(c)
+  const hatch=birdhouse(c.root,loft.x,loft.z,true,finish)
+  // An empty second cage is waiting, already open.
+  hatch.rotation.y=2.14
+  const flicker=atmosphere(c,roll)
+  function animate(t){
+    river(t,c.local.boat,c.local.rowing)
+    const s=c.local
+    flicker(t)
+    finish.update(t,s.water??0)
+    run(t,(s.water??0)*2.51)
+    blind.update(s.level,s.pull??0,s.taut)
+    line(t,s.stress??(c.id>=20?1.32:0),s.water??0)
+  }
   if(c.id>=19)door.rotation.y=2.14
-  return {door,hatch,animate,nets,net}
+  return {door,hatch,animate,blind,latch:door.userData.latch,bloom:flowers(c)}
+}
+
+export function lowerRiver(c){
+  const s=c.local
+  s.art=cavern(c)
+  s.ashore=1
+  s.boat={x:.522,y:0,z:-.76,axis:0}
+  s.moored=skiff(c,paint(c.gardens))
 }
 
 export function height(c,x,z){
-  if(abs(x-pathX)<=1.05&&z<37 || x< -3.78 || z>=32&&z<38&&abs(x)<3.3)return deck
-  return 0
+  if(z< -3.51)return riverHeight(x,z)
+  if(abs(x-pathX)<=1.05&&z<37 || x< -3.78 || z>=32&&z<38&&abs(x)<3.5)return deck+.014
+  return (c.local.water??0)*max(0,min(1,(z-1)*.07692))
 }
 
-export function blocked(c,x,y,z,r=0,camera=false){
-  if(abs(x)+r>5.07||y+r>5.65||z-r< -3.7||z+r>37.7)return true
+export function blocked(c,x,y,z,r=.059,camera=false){
+  if(z< -3.51)return riverBlocked(x,y,z,r)
+  if(crossings(x,y,z,r)||blindBlocked(x,y,z,r,c.local.level))return true
+  if(abs(x)+r>5.07||y+r>5.65||z+r>37.7)return true
   if(abs(abs(x)-3.74)<.75+r){
     for(const p of [...posts,35]){
       if(Math.hypot(abs(x)-3.74,z-p)<r+(y<1.1?.65:y>5.3?.56:.42))return true
       if(y>1.25-r&&y<2.25+r&&Math.hypot(abs(x)-3.25,z-p)<.24+r)return true
     }
   }
-  if(y<3+r&&Math.hypot(x,z-cageZ)<r+.72)return true
-  if(y<3+r&&Math.hypot(x-loft.x,z-loft.z)<r+1.08){
-    // Only the lens can pass through the fading roost. Keep Pip outside.
-    return !(camera&&c.local.art.hatch.parent.material.transparent)
-  }
+  // With the wings furled on the twig the breast is only 18 mm
+  // deep. Leave room to launch backwards from the offering pose.
+  const folded=c.id===18&&!camera&&abs(x)<.165&&abs(y-1.55)<.136&&z>34.174&&z<34.634
+  if(cageSolid(x,y,z-cageZ,folded?min(r,.021):r,.68,c.local.art?.door.rotation.y??0))return true
+  if(cageSolid(x-loft.x,y,z-loft.z,r,1.05,2.14))return true
   return false
+}
+
+// Keep a real opening in the cage for the bird to discover. The latch and
+// the hinged door swing clear of it. The bars stay solid on the way out.
+function cageSolid(x,y,z,r,radius,angle){
+  if(y>3.15+r)return false
+  const d=Math.hypot(x,z),shell=radius+.027+r
+  if(d>shell+radius*1.21)return false
+  if(y<.97+r||y>2.1-r)return d<shell
+  const edge=radius*sin(3*PI/16)
+  if(abs(d-radius)<.02+r && (z>=0||abs(x)>edge-.014-r))return true
+  const a=x+edge,b=z+radius*cos(3*PI/16)
+  const u=max(0,min(2*edge,a*cos(angle)-b*sin(angle)))
+  return Math.hypot(a-u*cos(angle),b+u*sin(angle))<r+.017
 }

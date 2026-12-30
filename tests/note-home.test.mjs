@@ -1,275 +1,225 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
-import {Group} from '../web/vendor/three.js'
-import {obstacles,relief} from '../web/gardens/ground.mjs'
-import flowering from '../web/gardens/flowering.mjs'
-import cascades,{cascadeSurfaces} from '../web/gardens/cascades.mjs'
-import {makeLandmarks} from '../web/story/landmarks.mjs'
-import {makeSites} from '../web/story/sites.mjs'
-import {makeCampaign,lastScene} from '../web/note/campaign.mjs'
-import {scenes} from '../web/note/home.mjs'
+import {PerspectiveCamera,Vector3} from '../web/vendor/three.js'
+import {readSave} from '../web/note/campaign.mjs'
 import {raceClock} from '../web/note/race.mjs'
+import {chapter,journey,quiet} from './note-sim.mjs'
 
-// Run actual game ticks against the cottage, inlet arch, rose trees and
-// waterfall. Only the display, sound output and speaking rigs are stand-ins.
-const gardens=relief(readFileSync(new URL('../web/gardens/relief.bin',import.meta.url)))
-const sites=makeSites(gardens.height), scene=new Group()
-flowering(scene,null,gardens.height)
-const pools=cascadeSurfaces(cascades(scene,null,gardens.height))
-const blocked=obstacles(scene)
-const landmarks=makeLandmarks({scene,sites,gardens})
-const outdoors={
-  water:pools.water,
-  height:(x,z)=>Math.max(gardens.height(x,z),pools.water(x,z),pools.bank(x,z)),
-  blocked:(...args)=>blocked(...args)||landmarks.blocked(...args),
-}
-function start(id){
-  const actors={},sounds=[]
-  const story=makeCampaign({
-    scenes:Object.fromEntries(Array.from({length:lastScene},(_,i)=>[i+1,scenes[i+1]??{title:'Next'}])),
-    storage:{getItem:()=>JSON.stringify({id,auto:false}),setItem(){}},
-    sites,gardens,outdoors,
-    mount(c){
-      c.root=new Group()
-      c.actor=(name,p,yaw,pose)=>actors[name]={...p,yaw,pose}
-      c.sound=(name,position)=>c.cues.push({name,position})
-      return {dispose(){},update(){
-        sounds.push(...c.cues.splice(0).map(cue=>cue.name))
-        const shot=c.line?.shot??c.shot
-        const view=typeof shot==='function'?shot(c):shot
-        if(view)for(const p of [view.eye,view.target]){
-          assert.ok([p.x,p.y,p.z].every(Number.isFinite),'Invalid camera for '+c.line?.text)
-        }
-      }}
-    },
-  })
-  const tick=(seconds=.05,input={})=>{
-    let ui
-    for(let i=0;i<Math.round(seconds*20);i++)ui=story.tick(.05,{...input})
-    return ui
-  }
-  const send=key=>{story.send(key);return tick()}
-  const skip=()=>send('skip')
-  tick()
-  return {story,c:story.current,tick,send,skip,actors,sounds}
-}
+const rush={thrust:1,boost:true}
 
-test('the nestling calls through rain, sips, repeats a whistle, then launches under player control',()=>{
-  const {story,c,tick,send,skip,actors,sounds}=start(1)
+test('Pip can pull back, then lift the injured wing into Mullai’s palms and take her first flight',()=>{
+  const {cast,c,step,press,skip,s,sounds,ui}=chapter(1)
   assert.ok(c.storm>.6 && c.hidePip)
-  assert.equal(actors.Gardener.pose,'kneel')
+  assert.equal(cast.Gardener.pose,'kneel')
   assert.equal(skip().main,'Peep')
-  tick(1,{thrust:1})
+  step(1,rush)
   assert.ok(c.lock&&c.perched)
-  send('call')
-  skip()
+  press('call')
+  assert.equal(skip().main,'Let her help')
+  assert.ok(c.wingOnly)
+  const start=new Vector3().copy(c.g)
+  step(.32,{lift:1,thrust:1})
+  assert.ok(s.wing>.3&&s.wing<.5)
+  step(.58)
+  assert.equal(s.wing,0)
+  assert.equal(start.distanceTo(c.g),0)
+  step(.8,{lift:1})
+  assert.ok(s.lifting&&c.lock&&!c.wingOnly)
+  step(1.83)
+  assert.ok(s.chickAt.y>start.y+.095)
+  assert.ok(cast.Gardener.blocking.hands.every(hand=>hand.support===1&&hand.weight>.95))
   assert.equal(skip().main,'Sip nectar')
-  send('main')
-  tick(.6)
+  press('main')
+  step(.64)
   assert.equal(c.root.getObjectByName('Pip · flower nectar').visible,false)
   skip()
-  send('alt')
-  assert.equal(sounds.filter(name=>name==='pair').length,2)
-  send('call')
-  assert.equal(sounds.at(-1),'last')
+  press('alt')
+  assert.equal(sounds.filter(q=>q.name==='pair').length,2)
+  press('call')
+  assert.equal(sounds.at(-1).name,'last')
   skip()
-  send('advance')
-  tick(1.2)
-  assert.ok(!c.hidePip && !c.perched)
-  skip()
-  assert.ok(!c.hidePip && !c.lock && c.perched)
-  send('main')
+  assert.ok(!c.hidePip&&!c.lock&&c.perched)
+  assert.match(ui.hint,/fly out/)
+  press('main')
   assert.ok(!c.perched)
-  tick(1.8,{thrust:1})
-  assert.equal(story.current.id,2)
+  step(1.8,{thrust:1})
+  assert.ok(s.launched&&s.flock)
+  assert.equal(c.id,1)
 })
 
-test('a real dive rides the spray and puts Pip in sight of the scout',()=>{
-  const {story,skip,tick,actors,sounds}=start(2)
+test('the opening can be answered early and the rescue can be played by tap or by drag',()=>{
+  const {press,c,step,skip,s,ui,sounds}=chapter(1,{}, {touch:true})
+  press('advance')
+  assert.equal(c.line.answer,'Peep')
+  press('call')
+  assert.equal(s.found,0)
   skip()
-  const ui=tick(5,{thrust:1,lift:-1})
-  assert.equal(ui.line?.speaker,'Scout')
-  assert.equal(actors.Scout.pose,'point')
-  assert.ok(sounds.includes('wind'))
-  assert.equal(skip().id,3)
-  const travel=tick(12.65,{thrust:1,boost:true})
-  assert.equal(travel.main,'Visit the window',JSON.stringify(story.current.g))
-})
-
-test('the empty window leads to a directional reply and a second flight to the gardener',()=>{
-  const {c,tick,skip,send,sounds,actors}=start(3)
-  send('call')
-  assert.equal(sounds.at(-1),'call')
-  const arrival=tick(12.55,{thrust:1,boost:true})
-  assert.equal(arrival.main,'Visit the window',JSON.stringify(c.g))
-  send('land')
+  assert.match(ui.hint,/Drag up/)
+  press('main')
+  step(.87)
+  assert.ok(s.lifting)
+  press('skip')
+  press('advance')
+  press('advance')
+  assert.equal(c.line.answer,'Sip nectar')
+  press('call')
+  assert.equal(s.phase,'fed')
+  press('advance')
+  press('advance')
+  assert.equal(c.line.answer,'Sing back')
+  press('call')
+  assert.equal(s.phase,'listen')
+  step(.4)
+  assert.equal(s.phase,'listen')
+  step(.36)
+  assert.equal(s.phase,'answer')
+  assert.equal(sounds.filter(q=>q.name==='last').length,1)
   skip()
-  assert.ok(c.perched && c.distance(sites.basket)<.1)
-  assert.equal(sounds.at(-1),'reply')
-  // A call well before reaching the gardener gets one distant reply.
-  send('call')
-  tick(1.3)
-  assert.equal(sounds.filter(name=>name==='reply').length,2)
-  tick(2.1,{thrust:1})
-  assert.equal(actors.Gardener.pose,'kneel')
-  assert.equal(tick().main,'Call to him',JSON.stringify(c.g))
-  send('call')
-  assert.equal(c.line?.speaker,'Gardener')
-  assert.equal(skip().main,'Sing the third note')
-  send('alt')
-  tick(3)
-  assert.equal(sounds.filter(name=>name==='reply').length,2)
-  send('call')
-  assert.equal(sounds.at(-1),'last')
-  assert.equal(skip().id,4)
+  assert.match(ui.hint,/drag up/)
 })
 
-function flyRace(tick,boost){
-  // Hold forward to the inlet, bank right over open water and level out.
-  const input={thrust:1,boost}
-  tick(boost?2.95:5.65,input)
-  tick(boost?.5:.4,{...input,turn:1})
-  return tick(4,input)
+test('a timed stroke in the wake reaches the real falls and a dive through spray lifts Pip',()=>{
+  const flight=chapter(1,{}, {places:true})
+  flight.run()
+  assert.ok(flight.game.transitioning)
+  assert.ok(flight.c.flags.firstDraft&&flight.c.flags.firstFlight)
+  assert.ok(flight.c.distance(flight.c.sites.falls)<17)
+  const {c,game,run,cast,sounds}=chapter(2)
+  assert.equal(c.line.text,'Three years later')
+  run()
+  assert.ok(game.transitioning)
+  assert.ok(c.flags.sprayLift&&c.flags.sawKeeper&&c.flags.fallsWhistle)
+  assert.ok(sounds.some(q=>q.name==='wind'))
+  assert.ok(cast.Keeper)
+  assert.equal(c.relay.firstLight,c.dayPhase)
+})
+
+test('the flight home also works when Pip ignores the keeper and the brass pitcher',()=>{
+  const {press,skip,c,game,step,until}=chapter(2)
+  skip()
+  step(4.8,{thrust:1,lift:-1})
+  press('alt')
+  step(2.4)
+  until(()=>game.transitioning,19,rush)
+  assert.ok(!c.flags.sawKeeper&&!c.flags.fallsWhistle)
+  const {x,y,z,speed}=c.g
+  assert.equal(game.tick(0,{}).id,3)
+  const g=game.current.g
+  assert.deepEqual([g.x,g.y,g.z,g.speed],[x,y,z,speed])
+})
+
+test('the open sill is a visit, then the whistle leads to Mullai under the pink tree',()=>{
+  const {game,step,c,cast,press,skip,until,s,ui,sounds}=chapter(3)
+  step(17.65,rush)
+  assert.equal(ui.main,'Visit the sill')
+  press('land')
+  assert.ok(c.coasting&&!c.line)
+  until(()=>c.line)
+  assert.equal(c.line.text,'Still open.')
+  skip()
+  assert.ok(c.perched&&c.distance(c.sites.basket)<.05)
+  assert.equal(sounds.at(-1).voice,'Mullai')
+  step(1.64,{thrust:1})
+  assert.equal(ui.main,'Call to Mullai')
+  press('call')
+  until(()=>c.line)
+  assert.equal(s.phase,'duet')
+  assert.equal(skip().main,'Finish the whistle')
+  press('alt')
+  assert.equal(cast.Gardener.pose,'whistle')
+  press('main')
+  assert.equal(c.line.text,'Pip.')
+  press('advance')
+  press('advance')
+  step(4)
+  assert.ok(c.perched)
+  assert.equal(cast.Gardener.pose,'offer')
+  skip()
+  assert.ok(game.transitioning&&c.relay.hand)
+})
+
+function startRace(){
+  const pilot=chapter(4)
+  assert.equal(pilot.ui.alt,'Explore')
+  pilot.press('alt')
+  pilot.press('alt')
+  assert.equal(pilot.s.phase,'ready')
+  return pilot
+}
+function winInlet({step,until,c}){
+  step(2.95,rush)
+  step(.5,{...rush,turn:1})
+  until(()=>c.line,2,rush)
+  assert.ok(c.flags.homeWonRace)
+  assert.ok(c.local.photo)
+  assert.equal(c.flags.inletRace.splits.length,3)
 }
 
-test('racing requires a turn, supports both results, clears stale choices and opens the village',()=>{
-  const {tick,c,send,skip}=start(4)
-  skip()
-  tick(2.8)
-  send('call')
-  assert.match(c.line.text,/Seven/)
-  skip()
-  tick(5,{thrust:1,boost:true})
-  assert.equal(c.line,null)
-  assert.equal(send('main').main,'')
-  assert.equal(flyRace(tick,false).line?.speaker,'Gardener',JSON.stringify(c.g))
-  assert.equal(c.flags.homeWonRace,false)
-  assert.equal(skip().alt,'Race again')
-  assert.equal(send('alt').alt,'')
-  assert.equal(flyRace(tick,true).line?.speaker,'Gardener',JSON.stringify(c.g))
-  assert.equal(c.flags.homeWonRace,true)
-  skip()
-  assert.ok(!c.lock)
-  tick(12,{thrust:1,boost:true})
-  assert.ok(c.distance(sites.landing)<5)
-  assert.equal(send('call').line?.speaker,'Child')
-  skip()
-  assert.ok(c.flags.homeVillage)
-  assert.equal(send('main').id,5)
-})
-
-test('the Captain walks up to the window and both perches lead to the summons at the cottage',()=>{
-  for(const roof of [true,false]){
-    const {c,actors,tick,send,skip}=start(5)
-    const x=actors.Captain.x
-    tick(3.7)
-    assert.ok(actors.Captain.x<x-3)
-    assert.equal(actors.Guard1.pose,'idle')
-    assert.equal(actors.Guard2.pose,'idle')
-    skip()
-    send(roof?'alt':'main')
-    assert.equal(c.g.y>6,roof)
-    assert.equal(skip().alt,'Stay quiet')
-    send(roof?'alt':'call')
-    assert.equal(c.flags.homeSpokeUp,!roof)
-    const lines=[]
-    while(c.line){
-      lines.push(c.line.text)
-      send('advance')
-    }
-    assert.ok(lines.some(line=>line.includes('won’t catch her')))
-    assert.ok(lines.some(line=>line.includes('capital')))
-    assert.ok(c.distance(sites.basket)<3)
-  }
-})
-
-test('calling on an invitation works before its final caption clears',()=>{
-  const {c,send,skip,tick,sounds}=start(1)
-  send('advance')
-  assert.equal(c.line.answer,'Peep')
-  send('call')
-  assert.match(c.line.text,/wing/)
-  skip()
-  send('advance')
-  send('advance')
-  assert.equal(c.line.answer,'Sip nectar')
-  send('call')
-  send('advance')
-  assert.equal(c.line.answer,'Sing back')
-  send('call')
-  assert.equal(c.line,null)
-  assert.ok(sounds.includes('pair'))
-  tick(.7)
-  assert.match(c.line.text,/anywhere/)
-  assert.equal(sounds.filter(s=>s==='last').length,1)
-})
-
-test('a win opens a faster five-gate high course with independent splits',()=>{
-  const {c,skip,send,tick}=start(4)
-  skip();tick(2.8);send('call');skip()
-  flyRace(tick,true)
-  assert.match(skip().alt,/High course/)
-  send('alt')
+test('a win opens two rematches with separate times and a high-course ghost',()=>{
+  const p=startRace()
+  const {c,skip,press,step,ui}=p
+  winInlet(p)
+  const inlet=c.flags.inletRace
+  assert.equal(skip().alt,'Choose a race')
+  assert.match(press('alt').main,/High course/)
+  press('alt')
+  assert.equal(c.race.course.gates.length,3)
+  assert.equal(c.race.seconds,0)
+  assert.equal(c.flags.inletRace,inlet)
+  press('alt')
   assert.equal(c.race.course.gates.length,5)
-  tick(1.9,{thrust:1,boost:true})
+  step(1.9,rush)
   assert.equal(c.race.gate,1)
-  send('main')
-  assert.equal(c.race.gate,0)
+  press('main')
   assert.deepEqual(c.race.splits,[])
   for(let i=0;i<110&&!c.line;i++){
     const turn=i>=13&&i<20?-1:i>=28&&i<39||i>=68&&i<76?1:0
     const lift=i<22?1:i>=39&&i<63?-1:0
-    tick(.05,{thrust:1,boost:true,turn,lift})
+    step(.05,{...rush,turn,lift})
   }
   assert.ok(c.flags.homeWonRace)
-  assert.equal(c.flags.inletRace.splits.length,3)
-  assert.equal(c.flags.highRace.splits.length,5)
-  send('advance')
-  assert.match(c.line.text,/Five garlands/)
-  assert.ok(c.flags.highRace.time<c.local.flock.duration)
+  assert.equal(c.flags.inletRace,inlet)
   const best=c.flags.highRace
-  assert.ok(best.path.length>120)
+  assert.equal(best.splits.length,5)
+  assert.ok(best.time<c.local.flock.duration&&best.path.length>120)
   skip()
-  send('alt')
-  tick(.8,{thrust:1})
-  const ghost=c.root.getObjectByName('High course · personal best')
+  press('alt')
+  press('main')
+  step(.8,{thrust:1})
+  const ghost=c.root.getObjectByName('Flight · personal best')
   assert.ok(ghost.visible)
-  const miss=tick(2.4,{thrust:1,boost:true})
-  assert.ok(c.race.missed && c.race.seconds<best.time)
+  step(2.4,rush)
+  assert.ok(c.race.missed&&c.race.seconds<best.time)
   assert.equal(ghost.visible,false)
-  assert.doesNotMatch(miss.toast,/turquoise/)
-  send('main')
-  tick(.8,{thrust:1})
+  assert.doesNotMatch(ui.toast,/turquoise/)
+  press('main')
+  step(.8,{thrust:1})
   assert.ok(ghost.visible)
   assert.equal(c.flags.highRace,best)
 })
 
 test('late flyers can practice a missed gate without skipping it or setting a best',()=>{
-  const {c,skip,send,tick}=start(4)
-  skip();send('call');skip()
-  tick(2.3,{thrust:1,boost:true})
+  const {c,press,step,ui}=startRace()
+  step(2.3,rush)
   assert.match(raceClock(c.race),/Gate 1/)
-  const ui=tick(3.4,{thrust:1,boost:true})
+  step(3.4,rush)
   assert.equal(c.race.gate,2)
   assert.match(raceClock(c.race),/Swallows finished/)
   assert.equal(ui.alt,'Retry gate 3')
-  assert.equal(send('alt').alt,'')
+  assert.equal(press('alt').alt,'')
   assert.equal(c.race.gate,2)
   assert.match(raceClock(c.race),/Practice.*Gate 3 target [\d.]+ s/)
   assert.ok(Math.abs(c.distance(c.race.course.gates[2].point)-4.6)<.05)
-  const result=tick(1,{thrust:1,boost:true})
+  step(1,rush)
   assert.equal(c.line,null)
   assert.equal(c.flags.homeWonRace,undefined)
-  assert.match(result.toast,/Practice complete.*Gate 3.*You 0\.\d+ s.*Target/)
-  assert.equal(result.alt,'Race again')
+  assert.match(ui.toast,/Practice complete.*Gate 3.*You 0\.\d+ s.*Target/)
+  assert.equal(ui.alt,'Race again')
   assert.equal(c.flags.inletRace,undefined)
 })
 
-test('the next garland stays readable when Pip climbs past or dives below it',async()=>{
-  const {PerspectiveCamera,Vector3}=await import('../web/vendor/three.js')
-  const {c,skip,send,tick}=start(4)
-  skip();tick(2.8);send('call');skip()
+test('the next garland stays readable when Pip climbs past or dives below it',()=>{
+  const {c}=startRace()
   const camera=new PerspectiveCamera(54,1.8,.01,100)
   const {course,flock}=c.race
   camera.position.copy(course.gates[0].point).add(new Vector3(0,-6,4))
@@ -282,14 +232,44 @@ test('the next garland stays readable when Pip climbs past or dives below it',as
   assert.ok(flock.splits.every((t,i)=>t>(flock.splits[i-1]||0)))
 })
 
-test('winning allows a direct inlet rematch with the personal best preserved',()=>{
-  const {c,skip,send,tick}=start(4)
-  skip();tick(2.8);send('call');skip()
-  flyRace(tick,true)
-  assert.equal(skip().extra,'Race inlet again')
-  const best=c.flags.inletRace
-  assert.equal(send('extra').extra,'')
-  assert.equal(c.race.course.gates.length,3)
-  assert.equal(c.race.seconds,0)
-  assert.equal(c.flags.inletRace,best)
+test('a flight down to the inlet can continue through both races, the kite, and a long river skim',()=>{
+  const {c,game,storage,run,s}=chapter(4,{}, {places:true})
+  run(journey[4])
+  assert.ok(game.transitioning&&s.phase==='rest')
+  assert.ok(c.flags.kiteRide&&c.flags.homeVillage&&c.flags.homeLast)
+  const {flags}=readSave(storage)
+  assert.ok(flags.riverSkim>78)
+  assert.equal(flags.inletRace.splits.length,3)
+  assert.equal(flags.highRace.splits.length,5)
+  const other=chapter(4)
+  other.run(quiet[4])
+  assert.ok(other.game.transitioning)
+  assert.equal(other.c.flags.inletRace,undefined)
+})
+
+test('the western flight is for hunting moths and the keeper comes to make an offer',()=>{
+  const {run,game,cast,c}=chapter(5,{fallsWhistle:true})
+  assert.equal(c.line.text,'Three nights later')
+  run()
+  assert.ok(game.transitioning)
+  assert.equal(c.flags.westFeed,5)
+  assert.ok(cast.Keeper&&cast.Gardener)
+  assert.equal(c.flags.homeSpokeUp,true)
+  for(const key of ['main','alt']){
+    const {c,skip,step,until,press,tick,game,ui}=chapter(5,{fallsWhistle:true})
+    skip()
+    step(.05)
+    press('extra')
+    tick()
+    assert.match(ui.main,/Listen/)
+    press(key)
+    until(()=>c.line)
+    assert.match(c.line.text,/second gold bird/)
+    assert.equal(skip().alt,'Keep quiet')
+    press(key)
+    assert.equal(c.flags.homeSpokeUp,key==='main')
+    assert.match(c.line.text,key==='main'?/whistle/:/paid you/)
+    skip()
+    assert.ok(game.transitioning)
+  }
 })

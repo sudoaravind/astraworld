@@ -10,15 +10,20 @@ export function mix(a,b,t){
 
 // Keep the same dry brush, haze and display-space pigments as the banks.
 // Anchor the paint to each part, including the rotating winding drum.
-export function paint(gardens){
+export function paint(gardens,flyThrough){
   return new T.ShaderMaterial({
     vertexColors:true,side:T.DoubleSide,
-    uniforms:{strokes:{value:gardens.river?.strokes},storm:{value:0},lowMist:gardens.river?.lowMist},
+    defines:flyThrough?{CLEAR_STALKS:1}:{},
+    uniforms:{subject:{value:flyThrough},strokes:{value:gardens.river?.strokes},storm:{value:0},lowMist:gardens.river?.lowMist},
     vertexShader:`
       varying vec3 tint, p, world;
       void main(){
         p=position;
-        world=(modelMatrix*vec4(p,1.)).xyz;
+        #ifdef USE_INSTANCING
+          world=(modelMatrix*instanceMatrix*vec4(p,1.)).xyz;
+        #else
+          world=(modelMatrix*vec4(p,1.)).xyz;
+        #endif
         tint=color;
         gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
       }`,
@@ -26,6 +31,9 @@ export function paint(gardens){
       varying vec3 tint, p, world;
       uniform sampler2D strokes;
       uniform float storm;
+      #ifdef CLEAR_STALKS
+        uniform vec3 subject;
+      #endif
       ${valleyMist}
       void main(){
         vec3 n=normalize(cross(dFdx(p),dFdy(p)));
@@ -36,6 +44,17 @@ export function paint(gardens){
         vec3 c=tint+mix(vec3(.38,.66,.74),vec3(1.,.84,.57),tint.r)*(.26*brush+.12*grain);
         c*=mix(vec3(1.),vec3(.76,.82,.88),storm);
         float d=length(cameraPosition-world);
+        #ifdef CLEAR_STALKS
+          // Leave stems on the far side of her bill. Part only the
+          // stalks she has flown through, up to the near wing.
+          vec3 view=subject-cameraPosition;
+          float range=max(.01,length(view));
+          float depth=dot(world-cameraPosition,view/range);
+          float side=length(world-cameraPosition-view*(depth/range));
+          float edge=mix(.22,.095,clamp(depth/range,0.,1.));
+          float rim=fract(dot(gl_FragCoord.xy,vec2(.754878,.56984)));
+          if(depth<range-.013 && side<edge*(.81+rim*.37))discard;
+        #endif
         c=mix(c,vec3(.39,.59,.65),.5*smoothstep(19.,143.,d));
         gl_FragColor=vec4(throughMist(c,d,world.y),1.);
       }`,

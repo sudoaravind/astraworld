@@ -25,6 +25,7 @@ function mix(a,b,t) {
 export default function lotus(group, material, height) {
   const {gradient,finish:flush}=bedSurfaces(group,material)
   const crowns=[]
+  const pads=group.userData.lotusPads=[]
   function patch(...points) {
     gradient(points.map(p=>p[3]),...points)
   }
@@ -42,6 +43,7 @@ export default function lotus(group, material, height) {
     // across each raft, with the smaller pads tucked into its shadow.
     const sun=.51+.29*sin(.11*x+.16*z)+.19*cos(.24*x-.089*z)
     r*=z<250 ? .96+.13*sin(x*7.1+z*3.7) : 1.16
+    pads.push({x:west(x),z:north(z),radius:r*scale})
     const [dark,green,light,vein]=pick(leaves)
     const start=random()*turn, phase=random()*turn
     const gap=random()<.64 ? range(.16,.36) : 0

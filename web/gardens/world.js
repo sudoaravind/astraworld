@@ -667,7 +667,7 @@ export function loadGardenAssets(asset) {
   ])
 }
 
-export async function makeGardens(scene,renderer,fullQuality,antialias,assets,stage) {
+export async function makeGardens(scene,renderer,fullQuality,antialias,assets,stage,directAtlases=false) {
   const [terrain,banks,sward,strokes,temple,tree,garden,fig,installPrecinct,installMarket,installCrossings,installVillage,installPalace,installPavilion]=assets
   await stage('terrain')
   const bed=new T.DataTexture(terrain.bytes,width/spacing+1,depth/spacing+1,T.RedFormat)
@@ -688,6 +688,11 @@ export async function makeGardens(scene,renderer,fullQuality,antialias,assets,st
   }
   const anisotropy=Math.max(1,renderer.capabilities.getMaxAnisotropy())
   function paint(defines={},map=null,cutoff=0){
+    // A static painting needs one upload with its original sRGB format.
+    // Keep the standard allocation path for targets and changing images.
+    if(directAtlases && defines.PAINTED && map?.image?.width>=2048 && !map.isDataTexture){
+      map.userData.staticAtlas=true
+    }
     // Oblique walls, decks and floors need detail along the short axis of
     // the pixel footprint. Retain mipmaps to filter the receding direction.
     if(fullQuality && map && (defines.PAINTED || defines.BANK) && !map.isDataTexture){
@@ -817,7 +822,7 @@ export async function makeGardens(scene,renderer,fullQuality,antialias,assets,st
   // The river mirror is at sea level. Capture each raised channel's
   // stones, moss and drops once from above, with height stored in alpha.
   const bankPaint=paint({SMOOTH:1,STREAM_BANK:1})
-  function streamBanks({mesh,shelves,patches}){
+  function streamBanks({mesh,shelves,patches},banks){
     shelves.geometry.computeBoundingBox()
     const bounds=shelves.geometry.boundingBox
     const centre=bounds.getCenter(new T.Vector3())
@@ -829,14 +834,21 @@ export async function makeGardens(scene,renderer,fullQuality,antialias,assets,st
     top.lookAt(centre)
     const channel=new T.Group()
     for(const part of [shelves,patches,mesh])channel.add(new T.Mesh(part.geometry,bankPaint))
-    const banks=new T.WebGLRenderTarget(512,512)
     renderer.setRenderTarget(banks)
     renderer.render(channel,top)
     renderer.setRenderTarget(null)
     return {mesh,banks:banks.texture,area:new T.Vector3(centre.x,centre.z,1/(2*half))}
   }
-  const channels=streams.map(streamBanks)
+  // The water uniforms keep these texture objects for the whole game.
+  // Repaint their contents in place after a graphics reset.
+  const bankTargets=streams.map(()=>new T.WebGLRenderTarget(512,512))
+  const channels=streams.map((stream,i)=>streamBanks(stream,bankTargets[i]))
   bankPaint.dispose()
+  function restoreLight(){
+    bakeLight()
+    streams.forEach((stream,i)=>streamBanks(stream,bankTargets[i]))
+    bankPaint.dispose()
+  }
 
   // Mirror the view in the water, then reverse camera-up to preserve
   // handedness. The water shader undoes the vertical flip when sampling.
@@ -882,5 +894,40 @@ export async function makeGardens(scene,renderer,fullQuality,antialias,assets,st
     }
     renderer.setRenderTarget(null)
   }
-  return {group,granite,river,setLamplight,height:terrain.height,cascades:cascadeSurfaces(streams),blocked,update,bakeLight,loadCourt:court.preload,loadPrecinct:precinct.preload,loadMarket:market.preload,loadCrossings:crossings.preload,loadVillage:village.preload,loadPalace:palace.preload,loadPavilion:pavilion.preload}
+  // The story sometimes cuts across the valley and back while the bird
+  // stays put. Keep just one extra patch, built a cell at a time between
+  // frames. Only the normal visibility pass can bring it on screen.
+  let reserved,flowers,lawn
+  function reserveView(eye){
+    if(eye!==reserved){
+      reserved=eye
+      flowers=details.reserve(eye)
+      lawn=grass.reserve(eye)
+    }
+    if(!flowers&&!lawn)return
+    const end=performance.now()+1.4
+    do{
+      if(flowers&&!flowers())flowers=null
+      if(lawn&&!lawn())lawn=null
+    }while((flowers||lawn)&&performance.now()<end)
+  }
+  // Give the opening camera the same streaming choices as ordinary flight.
+  // A slow optional district can still arrive over its working skyline.
+  async function prepareView(p){
+    const levels=()=>[palace.update(p,false),court.update(p,false,fullQuality)]
+    const loading=Promise.all([...levels(),crossings.preload(p),precinct.preload(p),village.preload(p)])
+    let timer
+    await Promise.race([loading,new Promise(done=>{timer=setTimeout(done,850)})])
+    clearTimeout(timer)
+    levels()
+    // The first live reverse can see a district behind the opening camera.
+    // Keep its atlas out of the frame that hands the controls to the player.
+    const atlases=new Set()
+    group.traverseVisible(part=>{
+      const map=part.material?.uniforms?.pigment?.value
+      if(map?.userData?.staticAtlas && map.image.width>=4096)atlases.add(map)
+    })
+    for(const map of atlases)renderer.initTexture(map)
+  }
+  return {group,granite,river,lotusPads:nature.userData.lotusPads,prepareView,reserveView,restoreLight,setLamplight,height:terrain.height,cascades:cascadeSurfaces(streams),blocked,update,bakeLight,loadCourt:court.preload,loadPrecinct:precinct.preload,loadMarket:market.preload,loadCrossings:crossings.preload,loadVillage:village.preload,loadPalace:palace.preload,loadPavilion:pavilion.preload}
 }

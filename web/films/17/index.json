@@ -1,13 +1,13 @@
 [
   {
-    "sequence": "[\"\",[\"Gardener\",\"See the light moving on the pillars?\"],[\"Pip\",\"Two guards. I can go low enough to see my own beak in the water.\"],[\"Gardener\",\"Past the white lotuses, give me a call when it’s safe to cross.\"],[\"Pip\",\"If the light turns back, listen for my warning.\"]]",
+    "sequence": "[\"garden-3/\",[\"\",\"\",3.93],[\"\",\"\",2.272],[\"Keeper\",\"I cut it small today.\",2.441],[\"\",\"\",1.985]]",
     "starts": [
       0,
-      3.2666666666666666,
-      8.35,
-      13.366666666666667
+      3.933333333333333,
+      6.216666666666667,
+      8.666666666666666
     ],
-    "file": "623a2bf66615ed45.mp4",
-    "duration": 17.35
+    "file": "8c4f83999caad049.mp4",
+    "duration": 10.666666666666666
   }
 ]

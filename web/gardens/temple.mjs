@@ -27,7 +27,7 @@ export function lotusLevels(skyline, loadCourt) {
       const reach=fullQuality?245:155
       close.visible=aerial ? fullQuality : distance<reach+(close.visible?15:0)
       skyline.visible=!close.visible
-    }
+    }else return pending
   }
   function blocked(x,y,z,r){
     if(Math.abs(x-lotusCourt.x)>17 || Math.abs(z-lotusCourt.z)>32)return false

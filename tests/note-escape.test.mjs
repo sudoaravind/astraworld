@@ -1,91 +1,147 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {Group} from '../web/vendor/three.js'
-import {makeCampaign,lastScene} from '../web/note/campaign.mjs'
-import {performanceClock} from '../web/note/capture.mjs'
-import {scenes} from '../web/note/cave.mjs'
+import {actions,chapter} from './note-sim.mjs'
+import {beam,roots} from '../web/note/cave-river.mjs'
+import {foothold,curtainZ,bustle,silkAt} from '../web/note/storm-blind.mjs'
+import {offset,point as p} from '../web/note/river-camera.mjs'
+import {inlet,throat,cutDelta,inMouth} from '../web/note/inlet.mjs'
+import {distance} from '../web/story/flight.mjs'
 
-function escape(){
-  const cast={},sounds=[]
-  const game=makeCampaign({
-    scenes:Object.fromEntries(Array.from({length:lastScene},(_,i)=>[i+1,scenes[i+1]??{}])),
-    storage:{getItem:()=>'{"id":19,"auto":false}',setItem(){}},
-    mount(c){
-      c.root=new Group()
-      c.sound=name=>sounds.push(name)
-      c.actor=c.bird=(name,at)=>cast[name]={...at}
-      return {update(){},dispose(){}}
-    },
-  })
-  game.send('skip')
-  return {game,c:game.current,cast,sounds,step:performanceClock(game,game.send)}
-}
-
-// Full keyboard turns. A tap left, then right as the bells go past, then
-// straighten up over the flags. These are events on the gameplay clock.
-function racingLine(boost){
-  return [
-    {at:.5,thrust:1,lift:-1,turn:-1,boost},
-    {at:.58,turn:0},
-    {at:boost?1:2,key:'call'},
-    {at:boost?1.51:2.4,turn:1},
-    {at:boost?1.75:2.6,turn:0,lift:1},
-    {at:boost?3.08:3.95,lift:0},
-    {at:boost?3.12:5.74,turn:-1},
-    {at:boost?3.4:5.94,turn:0},
-  ]
-}
-
-test('call on the dive and bank through both garlands without breaking flight',()=>{
-  for(const boost of [false,true]){
-    const {c,cast,sounds,step}=escape()
-    const controls=racingLine(boost)
-    let last=33,led=false
-    const crossings=[]
-    for(let i=0;i<540&&!c.line;i++){
-      step(1/60,controls)
-      const bird=cast.Royal
-      if(c.g.z<24&&!c.line)assert.ok(c.distance(bird)<.56,'Royal stayed within a wingbeat')
-      for(const z of [24,8])if(last>z&&bird.z<=z)crossings.push(bird)
-      if(c.g.z<5&&bird.z<c.g.z-.1)led=true
-      last=bird.z
-    }
-    assert.equal(c.line?.speaker,'Gardener')
-    assert.equal(crossings.length,2)
-    assert.ok(crossings[0].x<-.6&&crossings[0].y<1)
-    assert.ok(crossings[1].x>.5&&crossings[1].y>2.4)
-    assert.equal(sounds.filter(name=>name==='whisper').length,1)
-    assert.equal(sounds.filter(name=>name==='pair').length,1)
-    assert.ok(led)
+test('the second bird follows the dive and climb through real obstacles and clears the hem before the handoff',()=>{
+  for(const rate of [30,60]){
+    const {c,s,cast,sounds,game,run}=chapter(19)
+    assert.ok(c.blocked(0,1.37,beam))
+    assert.ok(!c.blocked(0,.83,beam))
+    assert.ok(c.blocked(0,.92,roots))
+    assert.ok(!c.blocked(0,1.71,roots))
+    run(actions[19],25,rate)
+    assert.ok(game.transitioning)
+    assert.equal(c.flags.drainPath,'water')
+    assert.ok(c.flags.birdDive&&c.flags.birdLift)
+    assert.ok(c.relay.friend.z<curtainZ)
+    assert.ok(cast.Royal.position.distanceTo(s.wake.position)<.00001)
+    assert.ok(sounds.some(e=>e.name==='reply'&&e.voice==='First bird'))
+    const here=offset(c.g,0,0,0)
+    game.tick(0,{})
+    assert.equal(game.current.id,20)
+    assert.equal(distance(here,game.current.g),0)
+    assert.equal(distance(c.relay.friend,game.current.local.friend),0)
   }
 })
 
-test('an early call works down the middle too and the return remains a choice',()=>{
-  const {game,c,cast,step,sounds}=escape()
-  const controls=[{at:0,key:'call',thrust:1,lift:-1},{at:2.3,lift:1},{at:3.6,lift:0}]
-  for(let i=0;i<90&&!c.line;i++)step(.1,controls)
-  assert.equal(c.line?.speaker,'Gardener')
-  assert.ok(!sounds.includes('pair'))
-  for(let i=0;i<3;i++)game.send('advance')
-  assert.equal(c.line.text,'Pip?')
-  game.tick(.1,{})
-  assert.equal(Math.cos(c.g.heading),-1)
-  game.send('advance')
-  game.tick(.1,{})
-  assert.equal(game.current.id,20)
-  assert.ok(cast.Royal.z<0)
-  assert.equal(game.current.line,null)
+test('the water brings the shutter down even if Pip waits, with three viable lines past the lintel',()=>{
+  for(const [x,y,route] of [[-.4,3.52,'high'],[2.16,1.53,'walkway'],[-.5,.73,'water']]){
+    const a=chapter(19)
+    a.step(7)
+    assert.equal(a.s.phase,'fall')
+    assert.ok(a.g.z>beam)
+    a.skip()
+    assert.equal(a.s.level,bustle.braced)
+    a.c.spawn(p(x,y,beam+2),p(x,y,curtainZ))
+    a.step(1.49,{thrust:1})
+    assert.ok(a.g.z<beam-1)
+    assert.equal(a.c.flags.drainPath,route)
+  }
 })
 
-test('a snag cancels the early call and leaves the forgiving invitation available',()=>{
-  const {game,c,sounds}=escape()
-  game.send('call')
-  for(let i=0;i<150&&!sounds.includes('alarm');i++)game.tick(1/60,{thrust:1,boost:true})
-  assert.ok(sounds.includes('alarm'))
-  for(let i=0;i<160&&!c.line;i++)game.tick(1/60,{thrust:1,lift:-1})
-  assert.equal(c.line?.speaker,'Royal')
-  game.send('advance')
-  assert.equal(c.line.answer,'Call him through')
-  game.send('call')
-  assert.equal(c.line,null)
+test('watching or skipping the drop leaves the player clear of the slats on the same side',()=>{
+  for(const skip of [true,false])for(const sign of [-1,1]){
+    const {c,s,step,until,skip:jump,g}=chapter(19,{}, {auto:true})
+    step(6.2)
+    c.spawn(p(0,1.86,curtainZ+sign*.09),p(0,.61,6.7))
+    until(()=>s.phase==='fall')
+    if(skip)jump()
+    else until(()=>s.phase==='under')
+    assert.ok((g.z-curtainZ)*sign>.54)
+    assert.ok(!c.blocked(g.x,g.y,g.z,.044))
+    assert.ok(c.blocked(0,1.63,curtainZ))
+  }
+})
+
+function fromBelow(){
+  const a=chapter(20)
+  a.c.spawn(offset(foothold,0,-.216,-.006),foothold)
+  a.tick()
+  a.press('main')
+  assert.equal(a.s.phase,'catch')
+  return a
+}
+
+test('a low approach swings clear of the tray, then the beak and silk hold through a weak pull',()=>{
+  const {c,g,s,press,tick,step,skip,ui,cast}=fromBelow()
+  let low=g.z
+  for(let i=0;i<90&&s.phase==='catch';i++){
+    const last=offset(g,0,0,0)
+    tick()
+    assert.ok(distance(last,g)<.064)
+    assert.ok(!c.blocked(g.x,g.y+.016,g.z,.022))
+    low=Math.min(low,g.z)
+  }
+  assert.ok(low<foothold.z-.29)
+  assert.equal(s.phase,'grip')
+  step(.73)
+  assert.equal(ui.main,'Signal for a lift')
+  assert.ok(c.grip.weight===1&&c.perched)
+  assert.equal(distance(c.grip.point,silkAt(0,1)),0)
+  assert.equal(s.tug,0)
+  press('call')
+  assert.equal(c.line.speaker,'Mullai')
+  step(.74)
+  assert.ok(cast.Gardener.blocking.hands.every(hand=>hand.weight>.79))
+  skip()
+  step(.24,{lift:1})
+  const tight=s.tug
+  assert.ok(tight>.2&&tight<.4)
+  step(.37)
+  assert.ok(s.tug<tight&&s.tug>0)
+  assert.ok(distance(c.grip.point,silkAt(s.tug,1))<1e-8)
+  press('call')
+  step(1,{thrust:-1})
+  assert.equal(s.phase,'heave')
+  skip()
+  assert.ok(c.flags.pipPulled&&c.flags.handPulled)
+  assert.ok(!c.grip&&!c.perched)
+  assert.equal(s.level,bustle.up)
+  step(.35)
+  press('main')
+  assert.ok(s.glide&&c.coasting)
+  step(.12,{turn:1})
+  assert.ok(!s.glide&&!c.coasting)
+})
+
+test('the second bird can answer a distant call without recalling Pip through stone',()=>{
+  const {s,g,c,cast,press,skip,step,until}=chapter(20)
+  step(3.17,{thrust:1})
+  assert.ok(g.z< -6.22)
+  const before=offset(g,0,0,0)
+  press('call')
+  until(()=>s.phase==='grip')
+  step(.74)
+  assert.ok(s.help&&!c.grip)
+  assert.ok(cast.Royal.blocking.grip.weight===1)
+  press('call')
+  skip()
+  assert.equal(s.phase,'pull')
+  step(3)
+  assert.equal(s.tug,0)
+  press('call')
+  until(()=>s.phase==='heave')
+  skip()
+  assert.equal(c.flags.pipPulled,false)
+  assert.ok(!c.flags.handPulled)
+  assert.equal(distance(g,before),0)
+})
+
+test('the shared flight returns through the same arch and keeps velocity, heading and position',()=>{
+  const {c,game,run}=chapter(20)
+  run(actions[20],50)
+  assert.ok(game.transitioning)
+  assert.ok(c.flags.pipPulled&&c.flags.handPulled)
+  const leaving={...c.g}
+  assert.ok(inMouth(leaving,throat))
+  game.tick(0,{})
+  const {g,id}=game.current
+  assert.ok(id===21&&inMouth(g,inlet))
+  assert.ok(distance(g,offset(leaving,cutDelta.x,0,cutDelta.z))<.00001)
+  for(const k of ['speed','heading','chase','climb','pitch','bank'])assert.equal(g[k],leaving[k])
 })

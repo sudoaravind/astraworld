@@ -1,85 +1,104 @@
 [
   {
-    "sequence": "[\"\",[\"Captain\",\"Gardener! A word, by order of the King.\"],[\"Gardener\",\"Captain. It’s been a long time since you came up this path.\"]]",
+    "sequence": "[\"garden-3/\",[\"Intertitle\",\"Three nights later\",4.73]]",
     "starts": [
-      0,
-      3.466666666666667
+      0
     ],
-    "file": "36cb405b92873650.mp4",
-    "duration": 8.216666666666667
+    "file": "27a279f63d56bb89.mp4",
+    "duration": 4.733333333333333
   },
   {
-    "sequence": "[\"roof\",[\"Captain\",\"You caught His Majesty his first golden bird. We need that skill again.\"],[\"Captain\",\"Three nights ago, my scout saw a second at the falls.\"],[\"Gardener\",\"The King already has one.\"],[\"Captain\",\"And now he wants a pair. Catch her for him.\"]]",
+    "sequence": "[\"garden-3/eaves\",[\"Keeper\",\"I saw a second gold bird at the falls. Three nights ago.\"],[\"Mullai\",\"How’s the first one?\"],[\"Keeper\",\"Hasn’t sung since I moved him downstairs.\"],[\"Keeper\",\"The king wants a pair.\"],[\"Mullai\",\"You want me to catch her.\"]]",
     "starts": [
       0,
-      5.516666666666667,
-      9.883333333333333,
-      12.55
+      4.183333333333334,
+      6.316666666666666,
+      9.6,
+      11.75
     ],
-    "file": "5e8b9505e54519db.mp4",
-    "duration": 16.266666666666666
+    "file": "eb264e3ede5a8071.mp4",
+    "duration": 14.083333333333334
   },
   {
-    "sequence": "[\"roof\",[\"Captain\",\"That call. Your little friend could be worth a field of rice.\"],[\"Gardener\",\"Her name is Pip. She comes and goes as she pleases.\"],[\"Captain\",\"Then whistle her down. I’ve brought silk to wrap her wings.\"],[\"Gardener\",\"No. I won’t catch her. And I won’t give her to you.\"],[\"Captain\",\"Then you’ll come to the capital and tell the King yourself.\"],[\"Gardener\",\"Pip, wait till we’re gone. Fly somewhere he can’t follow.\"]]",
+    "sequence": "[\"garden-3/eaves\",[\"Keeper\",\"That’s her.\"],[\"Mullai\",\"She came back on her own.\"],[\"Keeper\",\"Same price as the last one, Mullai.\"],[\"Mullai\",\"I don’t catch birds anymore.\"],[\"\",\"\",3.71]]",
     "starts": [
       0,
-      4.866666666666666,
-      9.1,
-      13.85,
-      18.083333333333332,
-      22.833333333333332
+      2.1166666666666667,
+      4.45,
+      7.383333333333334,
+      9.9
     ],
-    "file": "8426d3b5b760929c.mp4",
-    "duration": 27.466666666666665
+    "file": "94a928f5da3e803d.mp4",
+    "duration": 13.616666666666667
   },
   {
-    "sequence": "[\"window\",[\"Captain\",\"You caught His Majesty his first golden bird. We need that skill again.\"],[\"Captain\",\"Three nights ago, my scout saw a second at the falls.\"],[\"Gardener\",\"The King already has one.\"],[\"Captain\",\"And now he wants a pair. Catch her for him.\"]]",
+    "sequence": "[\"garden-3/window\",[\"Keeper\",\"I saw a second gold bird at the falls. Three nights ago.\"],[\"Mullai\",\"How’s the first one?\"],[\"Keeper\",\"Hasn’t sung since I moved him downstairs.\"],[\"Keeper\",\"The king wants a pair.\"],[\"Mullai\",\"You want me to catch her.\"]]",
     "starts": [
       0,
-      5.516666666666667,
-      9.883333333333333,
-      12.55
+      4.183333333333334,
+      6.316666666666666,
+      9.6,
+      11.75
     ],
-    "file": "213f9a32f40ee50d.mp4",
-    "duration": 16.266666666666666
+    "file": "34f542a7fcc60393.mp4",
+    "duration": 14.083333333333334
   },
   {
-    "sequence": "[\"window\",[\"Captain\",\"That call. Your little friend could be worth a field of rice.\"],[\"Gardener\",\"Her name is Pip. She comes and goes as she pleases.\"],[\"Captain\",\"Then whistle her down. I’ve brought silk to wrap her wings.\"],[\"Gardener\",\"No. I won’t catch her. And I won’t give her to you.\"],[\"Captain\",\"Then you’ll come to the capital and tell the King yourself.\"],[\"Gardener\",\"Pip, wait till we’re gone. Fly somewhere he can’t follow.\"]]",
+    "sequence": "[\"garden-3/window\",[\"Keeper\",\"That’s her.\"],[\"Mullai\",\"She came back on her own.\"],[\"Keeper\",\"Same price as the last one, Mullai.\"],[\"Mullai\",\"I don’t catch birds anymore.\"],[\"\",\"\",3.71]]",
     "starts": [
       0,
-      4.866666666666666,
-      9.1,
-      13.85,
-      18.083333333333332,
-      22.833333333333332
+      2.1166666666666667,
+      4.45,
+      7.383333333333334,
+      9.9
     ],
-    "file": "095b7f795201d1a9.mp4",
-    "duration": 27.466666666666665
+    "file": "e06b861eb3e62f97.mp4",
+    "duration": 13.616666666666667
   },
   {
-    "sequence": "[\"window\",[\"Captain\",\"My scout followed her here. Where is she?\"],[\"Gardener\",\"Her name is Pip. She comes and goes as she pleases.\"],[\"Captain\",\"Then whistle her down. I’ve brought silk to wrap her wings.\"],[\"Gardener\",\"No. I won’t catch her. And I won’t give her to you.\"],[\"Captain\",\"Then you’ll come to the capital and tell the King yourself.\"],[\"Gardener\",\"Pip, wait till we’re gone. Fly somewhere he can’t follow.\"]]",
+    "sequence": "[\"garden-3/window\",[\"Keeper\",\"Remember what I paid you for him?\"],[\"Mullai\",\"I remember.\"],[\"Mullai\",\"I don’t catch birds anymore.\"],[\"\",\"\",3.71]]",
     "starts": [
       0,
-      3.5833333333333335,
-      7.816666666666666,
-      12.566666666666666,
-      16.8,
-      21.55
+      2.8,
+      4.933333333333334,
+      7.45
     ],
-    "file": "8134b875c871e01e.mp4",
-    "duration": 26.183333333333334
+    "file": "8d49d354633ad132.mp4",
+    "duration": 11.166666666666666
   },
   {
-    "sequence": "[\"roof\",[\"Captain\",\"My scout followed her here. Where is she?\"],[\"Gardener\",\"Her name is Pip. She comes and goes as she pleases.\"],[\"Captain\",\"Then whistle her down. I’ve brought silk to wrap her wings.\"],[\"Gardener\",\"No. I won’t catch her. And I won’t give her to you.\"],[\"Captain\",\"Then you’ll come to the capital and tell the King yourself.\"],[\"Gardener\",\"Pip, wait till we’re gone. Fly somewhere he can’t follow.\"]]",
+    "sequence": "[\"garden-3/eaves\",[\"Keeper\",\"Remember what I paid you for him?\"],[\"Mullai\",\"I remember.\"],[\"Mullai\",\"I don’t catch birds anymore.\"],[\"\",\"\",3.71]]",
     "starts": [
       0,
-      3.5833333333333335,
-      7.816666666666666,
-      12.566666666666666,
-      16.8,
-      21.55
+      2.8,
+      4.933333333333334,
+      7.45
     ],
-    "file": "bfc5803ccd4afb78.mp4",
-    "duration": 26.183333333333334
+    "file": "4c9bb90ad5b11218.mp4",
+    "duration": 11.166666666666666
+  },
+  {
+    "sequence": "[\"garden-3/eaves\",[\"Keeper\",\"I know that whistle.\"],[\"Mullai\",\"She came back on her own.\"],[\"Keeper\",\"Same price as the last one, Mullai.\"],[\"Mullai\",\"I don’t catch birds anymore.\"],[\"\",\"\",3.71]]",
+    "starts": [
+      0,
+      2.1166666666666667,
+      4.45,
+      7.383333333333334,
+      9.9
+    ],
+    "file": "fbc98da309437573.mp4",
+    "duration": 13.616666666666667
+  },
+  {
+    "sequence": "[\"garden-3/window\",[\"Keeper\",\"I know that whistle.\"],[\"Mullai\",\"She came back on her own.\"],[\"Keeper\",\"Same price as the last one, Mullai.\"],[\"Mullai\",\"I don’t catch birds anymore.\"],[\"\",\"\",3.71]]",
+    "starts": [
+      0,
+      2.1166666666666667,
+      4.45,
+      7.383333333333334,
+      9.9
+    ],
+    "file": "cd00a9c4c179c911.mp4",
+    "duration": 13.616666666666667
   }
 ]

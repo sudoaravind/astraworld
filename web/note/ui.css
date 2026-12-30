@@ -81,17 +81,30 @@ body.note-mode .note-keys{
   justify-content:flex-start;font-weight:500;white-space:nowrap;text-shadow:var(--shade);gap:14px;
 }
 body.note-mode .note-keys .note-touch{display:none}
-body.note-mode #note-ui .note-keys.turn-only span:not(.note-bank),
-body.note-mode #note-ui .note-keys:not(.turn-only) .note-bank{display:none}
 body.note-mode .note-options{grid-column:2;align-items:stretch}
 body.note-mode #note-ui .note-options button{min-height:50px;padding-inline:22px;font-size:17px}
 body.note-mode #note-ui [data-action=alt]{border-color:var(--gold)}
 body.note-mode .note-verbs{grid-column:3;justify-content:flex-end;min-width:max-content}
 body.note-mode .note-verbs svg,body.note-mode .note-pair svg{color:var(--gold)}
+body.note-mode #note-ui [data-action=fold]{display:none;touch-action:none;transition:none}
+body.note-mode .note-reserve{
+  margin-top:8px;display:flex;align-items:center;gap:10px;
+  font:550 13px/1.4 system-ui,sans-serif;color:var(--gold);
+}
+body.note-mode .note-reserve progress{margin:0;width:94px;height:4px}
+@media(pointer:coarse){
+  body.note-mode #note-ui [data-action=fold]{display:flex}
+  body.note-mode #note-ui [data-action=fold].pressed{background:var(--gold);color:#123137}
+}
+@media(pointer:coarse) and (max-width:400px){
+  body.note-mode .note-tools:has([data-action=fold]:not([hidden])) .note-keys .note-touch{display:none}
+  body.note-mode .note-verbs{gap:6px}
+}
 
 body.note-mode .note-line{
-  padding-top:clamp(36px,10dvh,130px);
-  background:linear-gradient(transparent,#051c25df clamp(36px,10dvh,130px),#051c25f7);
+  padding-top:clamp(22px,7dvh,104px);
+  background:linear-gradient(transparent,rgb(3 22 27 / calc(.4 * var(--caption-ink,1))) 37%,rgb(3 22 27 / calc(.85 * var(--caption-ink,1))));
+  text-shadow:var(--shade);
 }
 body.note-mode #note-ui .note-line small{
   display:flex;align-items:center;justify-content:center;gap:14px;
@@ -102,7 +115,7 @@ body.note-mode .note-line small:before,body.note-mode .note-line small:after{
 }
 body.note-mode .note-line small:after{transform:rotate(180deg)}
 body.note-mode .note-line p{
-  margin:8px auto clamp(14px,2.6dvh,28px);max-width:34em;
+  margin:5px auto .95dvh;max-width:34em;
   font:clamp(21px,2vw,34px)/1.32 Georgia,serif;text-shadow:var(--shade);text-wrap:balance;overflow-wrap:anywhere;
 }
 body.note-mode #note-ui [data-action=advance] svg{order:1;width:16px}
@@ -116,6 +129,8 @@ body.note-mode #note-ui dialog{
   padding:clamp(18px,4vmin,32px);text-align:center;
   border-color:var(--rim);background:linear-gradient(160deg,#174248,#0a272efc 68%);color:var(--silk);
 }
+body.note-mode #note-ui .note-restore:not([hidden]) ~ *{display:none}
+body.note-mode #note-ui .note-restore p{margin:0 0 16px;line-height:1.5;outline:none;text-wrap:balance}
 body.note-mode #note-ui dialog::backdrop{background:#041c2482;backdrop-filter:blur(5px)}
 body.note-mode #note-ui dialog h1{padding:0;margin:5px auto;font:32px/1.15 Georgia,serif}
 body.note-mode .note-scene{color:#cfe2dc;line-height:1.4;margin-bottom:22px}
@@ -126,6 +141,7 @@ body.note-mode #note-ui dialog :is([data-action=resume],[data-action=resume][hid
 }
 body.note-mode #note-ui dialog :is([data-action=resume],[data-action=resume][hidden] + [data-action=continue]):is(:hover,:focus-visible){background:#fff1c7}
 body.note-mode #note-ui dialog :is([data-action=continue],.note-pair,[data-action=free],[data-action=flood]){margin-top:9px}
+body.note-mode #note-ui .note-explore{font:13px/1.45 system-ui,sans-serif;color:#cfe2dc;margin:8px 5px 5px;text-wrap:balance}
 body.note-mode .note-pair{align-items:stretch;margin-bottom:18px}
 body.note-mode #note-ui .note-pair button{padding-inline:8px;gap:6px}
 body.note-mode #note-ui details{border-top:1px solid #fff0bd30;text-align:left}
@@ -200,7 +216,7 @@ body.note-mode #note-ui dialog small:last-of-type{
   body.note-mode .note-task progress{margin-top:6px}
   body.note-mode .note-title strong{font-size:20px}
   body.note-mode .note-line{
-    padding-top:22px;background:linear-gradient(transparent,#051c25df 22px,#051c25f7);
+    padding-top:19px;
   }
   body.note-mode .note-line p{font-size:18px;line-height:1.2;margin:3px auto 8px}
   body.note-mode #note-ui .note-line small{font-size:12px}
@@ -224,7 +240,7 @@ body.note-mode #note-ui dialog small:last-of-type{
   .note-film{object-fit:cover}
 }
 body.note-mode #note-ui.intertitle{
-  background:radial-gradient(ellipse,#061d2866 15%,#021421bb);
+  background:radial-gradient(ellipse,rgb(6 29 40 / calc(.68 * var(--title-ink,1))) 15%,rgb(2 20 33 / calc(.53 * var(--title-ink,1))));
 }
 body.note-mode #note-ui.intertitle .note-title{visibility:hidden}
 body.note-mode #note-ui.intertitle .note-line{background:none}
@@ -237,9 +253,23 @@ body.note-mode #note-ui.intertitle .note-line p{
   font:clamp(35px,min(8.8vw,12.5dvh),105px)/1.12 Georgia,serif;
   letter-spacing:-.045em;margin:.2em auto 0;
 }
-@media(prefers-reduced-motion:no-preference){
-  body.note-mode #note-ui.intertitle .note-line [role=status]{animation:return-home 1s ease-out both}
-  @keyframes return-home{from{opacity:0;transform:translateY(-42%)}}
+
+body.note-mode #note-ui.clearing{
+  background:linear-gradient(to bottom,rgb(4 29 41 / calc(.42 * var(--title-ink,1))),transparent 48%);
+}
+body.note-mode #note-ui.clearing .note-line [role=status]{
+  top:max(19%,calc(var(--top) + 64px + min(4vw,6.35dvh)));
+  text-shadow:0 2px 14px #061723;
+}
+body.note-mode #note-ui.clearing .note-line p{
+  font-size:clamp(29px,min(6.1vw,9.4dvh),78px);
+}
+@media(max-height:430px){
+  body.note-mode #note-ui.clearing .note-line small{display:none}
+  body.note-mode #note-ui.clearing .note-line p{margin-top:0}
+  body.note-mode #note-ui.clearing .note-line [role=status]{
+    top:calc(var(--top) + 53px + 5.4dvh);
+  }
 }
 body.note-mode .note-race-clock{
   color:var(--gold);font-size:.92em;font-variant-numeric:tabular-nums;
@@ -267,6 +297,9 @@ body.note-mode #note-ui .note-tools:has([data-action=extra]:not([hidden])) .note
   body.note-mode #note-ui .note-tools:has([data-action=extra]:not([hidden])){grid-template-columns:1fr auto}
   body.note-mode #note-ui .note-tools:has([data-action=extra]:not([hidden])) .note-options{grid-column:1;justify-content:start}
 }
+/* The Call button changes both inks on the same frame. A background
+   tween makes the dark label disappear against the preceding teal. */
+body.note-mode #note-ui [data-action=call]{transition:border-color .18s}
 body.note-mode #note-ui .note-verbs button.ready{
   color:#123137;background:var(--gold);border-color:#fff2bc;
 }
@@ -280,14 +313,52 @@ body.note-mode #note-ui [data-action=answer]{color:#112c2d;background:var(--gold
   body.note-mode #note-ui .note-read:has([data-action=answer]:not([hidden])) [data-action=auto]{min-width:46px;width:46px}
   body.note-mode .note-read:has([data-action=answer]:not([hidden])) [data-action=auto] :is(kbd,span){display:none}
 }
-body.note-mode #note-ui.watching{background:none}
 body.note-mode #note-ui.watching :is(.note-top,.note-read){
   opacity:0;pointer-events:none;transition:opacity .32s ease;
 }
 body.note-mode #note-ui.watching :is(.note-top,.note-read) button{pointer-events:none}
-body.note-mode #note-ui.watching .note-read{position:absolute;left:0;right:0;bottom:var(--foot)}
-body.note-mode #note-ui.watching .note-line{background:linear-gradient(transparent,#03161bf2)}
-body.note-mode #note-ui.watching .note-line p{margin-bottom:1.6dvh}
+/* Playback controls and speech have separate safe areas. A pointer
+   movement never lifts the subtitle across the actor's mouth. */
+body.note-mode #note-ui .note-read{
+  position:fixed;inset:var(--top) auto auto var(--side);gap:8px;
+}
+body.note-mode #note-ui .note-read [data-action=advance]{
+  color:var(--silk);background:var(--water);border-color:var(--rim);
+}
+body.note-mode #note-ui .note-read [data-action=advance]:is(:hover,:focus-visible){
+  background:#234b50;border-color:var(--gold);
+}
+body.note-mode #note-ui .note-read [data-action=auto]{min-width:0}
+@media(max-width:865px){
+  body.note-mode #note-ui .note-read [data-action=auto]{min-width:44px;width:44px;padding-inline:0}
+  body.note-mode #note-ui .note-read [data-action=auto] :is(span,kbd){display:none}
+  body.note-mode #note-ui .note-read kbd{display:none}
+}
+@media(max-width:600px){
+  body.note-mode #note-ui .note-read{gap:5px}
+  body.note-mode #note-ui .note-read [data-action=answer]{
+    position:fixed;left:50%;top:calc(var(--top) + 56px);transform:translateX(-50%);
+    white-space:nowrap;
+  }
+  body.note-mode #note-ui .note-read [data-action=advance]{padding-inline:10px}
+  body.note-mode #note-ui [data-action=skip] kbd{display:none}
+}
+@media(max-width:365px){
+  body.note-mode #note-ui .note-read [data-action=advance] svg{display:none}
+}
 body.note-mode #note-ui.cinematic .note-flight{visibility:hidden}
 body.note-mode #note-ui.final-credit{background:none}
 body.note-mode #note-ui.final-credit .note-top{visibility:hidden}
+
+body.note-mode canvas.note-dissolve{
+  position:fixed;inset:0;pointer-events:none;width:100%;height:100%;
+}
+body.note-mode canvas.note-dissolve[hidden]{display:none}
+body.note-mode #note-ui .note-line.listening{background:none}
+body.note-mode #note-ui .note-title,body.note-mode #note-ui .note-read{transition:opacity .32s ease}
+body.note-mode #note-ui:has(.note-line:not([hidden])) .note-title{opacity:0;transition-duration:0s}
+body.note-mode #note-ui:not(.intertitle):has(.note-line:not([hidden])){background:none}
+@media (prefers-reduced-motion:reduce){
+  body.note-mode #note-ui .note-title,body.note-mode #note-ui .note-read{transition:none}
+}
+body.note-mode .note-veil{position:fixed;inset:0;pointer-events:none;background:#082027}

@@ -64,7 +64,7 @@ export async function loadPalace(loader) {
         if(d<110)preload()
         detailed=d<(detailed?96:86)
       }
-      if(!close)return
+      if(!close)return pending
       close.visible=!aerial && detailed
       skyline.visible=!close.visible
     }

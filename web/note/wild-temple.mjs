@@ -1,9 +1,13 @@
-import {frame,take,cut,ease,p} from './palace-shots.mjs'
+import {frame,take,ease} from './palace-shots.mjs'
+import {hold,carry,compose} from './direction.mjs'
+import {aim,glidePath} from '../story/flight.mjs'
+import {orient,listenFor} from './crosswind.mjs'
+import {guide,cross,journey,rain} from './wild-return.mjs'
 import * as T from '../vendor/three.js'
 import {court as paving,lotusCourt} from '../gardens/plan.mjs'
 import {paint,workshop} from '../story/landmark-paint.mjs'
 
-const {sin,cos,abs,max,PI}=Math
+const {sin,cos,abs,max,min,PI}=Math
 const {smoothstep}=T.MathUtils
 
 // Coordinates on the carved bull, in its own north-facing frame. The
@@ -13,12 +17,12 @@ const at=(x,y,z)=>({x:base.x+x,y:base.y+y,z:base.z+z})
 const sideOf=c=>c.g.x<base.x?-1:1
 const ear=s=>at(.84*s,2.52,1)
 // Leave the flight collider (10.5 cm) clear of the outer lip on takeoff.
-const perch=s=>at(.98*s,2.723,1.007)
+export const perch=s=>at(.98*s,2.723,1.007)
 const door=at(0,3.9,34.30)
 const close=c=>c.distance(ear(sideOf(c)))<1.53
 const profile=s=>take(at(s*4.83,2.94,4.71),at(0,1.65,.31),40,
   at(s*3.41,2.53,4.26),at(0,1.82,.58),38)
-const portrait=s=>frame(at(s*1.534,2.846,1.883),at(s*.761,2.615,1.23),34)
+const portrait=s=>compose(frame(at(s*1.534,2.846,1.883),at(s*.761,2.615,1.23),34),1.45)
 const whisper=s=>take(at(s*1.237,2.772,1.18),at(s*.96,2.719,1.032),31,
   at(s*1.172,2.764,1.122),perch(s),32)
 const threshold=take(at(.24,2.55,27.59),door,46,at(.032,3.39,30.28),door,49)
@@ -30,7 +34,7 @@ function settle(c,s){
 
 // The toes curl around a loop of gold cord three centimetres below
 // Pip's centre. Anchor the loop to the folded rim, under the jasmine.
-function jasmine(c){
+export function jasmine(c){
   const material=paint(c.gardens)
   for(const s of [-1,1]){
     const p=perch(s)
@@ -82,64 +86,84 @@ export function lamps(c){
 }
 
 export const court={
-  title:'The forgotten court',
+  title:'Between the lamps',
   setup(c){
-    c.spawn(at(1.36,2.52,-13),at(1.36,2.52,1))
+    if(c.fresh)c.spawn(at(1.36,2.52,-13),at(1.36,2.52,1))
     jasmine(c)
     c.local.lamps=lamps(c)
-    c.sun='dusk'
-    c.storm=.32
+    c.sun='dawn'
+    c.storm=.535
     c.say([
-      ['Pip','The path was all moss. Nobody had come to ring the bell.',
-        take(at(2.29,-.34,-12.6),at(.27,1.42,2.74),44,
-          at(3.66,3.89,-8.74),at(.66,3.42,2.1),46)],
-      ['Pip','Nandhi. You’re still here.',profile(1)],
-      ['Pip','I remember people leaning close to you. I never could hear what they said.',
-        take(at(2.43,2.426,3.11),at(.51,2.354,1.374),37,
-          at(1.278,2.814,1.538),at(.872,2.61,1.126),35)],
-    ])
-    c.hint('Try your voice in the empty court.')
+      hold(2.86,take(at(2.318,.77,-11.96),at(.27,1.42,2.74),44,at(3.659,3.904,-8.745),at(.66,3.407,2.1),46)),
+      ['Pip','Mullai used to whisper in his ear.',compose(profile(1),1.008)],
+    ],()=>{
+      const g=c.g
+      c.marker=ear(sideOf(c))
+      g.speed=min(3.2,g.speed)
+      g.bank*=.16
+      g.climb*=.13
+    })
+    c.hint('The bell is still humming.')
   },
+  before(c,dt,input){orient(c,input)},
   action(c,key){
-    const s=sideOf(c)
+    if(c.lock)return true
+    const s=sideOf(c),l=c.local
     if(!close(c)){
       if(key==='call'){
         const hall=c.g.z>base.z+9 && abs(c.g.x-base.x)<9
-        c.local.echo=c.t+(hall?.27:.66)
-        c.local.double=hall
-        c.toast(hall?'The pillars sang it twice.':'My voice came back from the tower. What if only Nandhi could hear it?')
+        l.echo=c.t+(hall?.27:.66)
+        l.double=hall
+        l.listened=true
+      }else if(key==='main')listenFor(c,ear(s),'bell')
+      return
+    }
+    if(!['main','alt','call','land'].includes(key))return
+    c.flags.wildEar=s
+    c.flags.wildRelease=key==='alt'
+    c.lock=true
+    c.prompt('')
+    c.hint('')
+    l.side=s
+    l.wait=key==='land'
+    if(c.perched&&c.distance(perch(s))<.11){
+      if(l.wait){c.lock=false;c.perched=false;return true}
+      l.arrival=()=>true
+    }else{
+      l.arrival=glidePath(c.g,perch(s),{height:c.height,blocked:c.gardens.blocked},true,aim(perch(s),ear(s)))
+      c.perched=false
+      c.sound('rustle')
+    }
+    return true
+  },
+  update(c,dt){
+    const l=c.local
+    if(l.arrival){
+      if(l.arrival(c.g,dt)){
+        settle(c,l.side)
+        l.arrival=null
+        c.lock=false
+        if(!l.wait){c.relay={rain:c.storm};c.sound('whisper',ear(l.side));c.next()}
       }
       return
     }
-    if(key==='land' && !c.perched){
-      settle(c,s)
-      c.sound('rustle')
-      return true
-    }
-    if(key==='call' || key==='main' || key==='alt'){
-      c.flags.wildEar=s
-      c.flags.wildRelease=key==='alt'
-      c.sound('whisper',ear(s))
-      c.next()
-    }
-  },
-  update(c){
-    if(c.t>=c.local.echo){
+    if(c.t>=l.echo){
       c.sound('reply',door)
-      c.local.echo=c.local.double?c.t+.37:Infinity
-      c.local.double=false
+      l.echo=l.double?c.t+.37:Infinity
+      l.double=false
     }
     const distance=c.distance(ear(sideOf(c)))
     const near=close(c)
-    c.prompt(near?'Whisper':'',near?'Ask about home':'')
-    if(near)c.hint('Here by his ear, even a call comes out as a whisper.')
-    else if(distance<5.8)c.hint('I could tell him, if I got close to one of those ears.')
-    else if(c.g.y>8)c.hint('The bull is down on the paving, between the tall lamps.')
-    else if(c.local.echo || c.t>12)c.hint('Nandhi faces the doors. Perhaps he’ll hear a secret at either ear.')
-    else c.hint('Try your voice in the empty court.')
+    c.prompt(near?'Ask about the whistle':c.t>4?'Face Nandhi':'',near?'Ask about home':'')
+    if(near)c.marker=null
+    if(near)c.hint('Close enough to whisper.')
+    else if(distance<5.8)c.hint('Settle by either ear, just above the jasmine.')
+    else if(c.g.y>7)c.hint('Nandhi is down between the lamps.')
+    else if(l.listened||c.t>9)c.hint('Here, a whisper can stay between the two of you.')
+    else c.hint('Listen to the echo under the roof.')
   },
   draw(c){
-    c.storm=.32*(1-smoothstep(c.time,0,15))
+    c.storm=.55-.42*smoothstep(c.time,0,15)+((c.arrival?.rain??.79)-.55)*(1-smoothstep(c.time,0,4.7))
     c.local.lamps(c.time)
   },
 }
@@ -317,49 +341,6 @@ function sanctum(root){
   }
 }
 
-// Brief recalls stay at the riverbank. The voice in the court always
-// comes from behind the closed doors.
-function memories(c){
-  const b=c.sites.basket
-  const bank=(x,y,z)=>p(b.x+x,b.y+y,b.z+z)
-  const stand=(x,z)=>p(b.x+x,c.height(b.x+x,b.z+z),b.z+z)
-  const teacher=stand(.436,1.5), pupil=stand(1.3,1.49), sill=stand(.34,.75)
-  const lesson=take(bank(.701,-.418,3.23),bank(.791,-.486,1.5),42,
-    bank(1.126,-.447,3.146),bank(.902,-.5,1.49),41)
-  const window=take(bank(-.285,.121,.238),bank(0,.037,.026),37,
-    bank(-1.167,.29,.862),bank(.091,.134,.529),45)
-  let man,hunter,released=false
-  function restore(){
-    if(!released)return
-    settle(c,c.local.side)
-    released=false
-  }
-  function draw(){
-    c.sun='dusk'
-    if(c.line?.index!==5)restore()
-    if(man)man.visible=false
-    if(hunter)hunter.visible=false
-    if(!c.actor || !c.local.awake || !c.line)return
-    const u=c.elapsed/c.line.seconds
-    if(c.line.index===1 && u>=.22){
-      c.sun='golden'
-      const show=ease(u,.23,.38)*(1-ease(u,.51,.69))
-      const copy=ease(u,.51,.68)*(1-ease(u,.87,.99))
-      man=c.actor('Gardener',teacher,1.149,'whistle',show)
-      hunter=c.actor('Catcher',pupil,-1.22,'whistle',copy)
-    }else if(c.line.index===5 && u>=.29){
-      c.sun='dawn'
-      released=true
-      const fly=ease(u,.48,1)
-      c.perched=u<.48
-      Object.assign(c.g,bank(-.491*fly,.027+.49*fly+.153*sin(PI*fly),1.592*fly),
-        {heading:.3,bank:-.36*sin(PI*fly),pitch:.26*sin(PI*fly)})
-      man=c.actor('Gardener',sill,-2.46+2.02*ease(u,.5,.86),'wave',ease(u,.67,.84))
-    }
-  }
-  return {lesson,window,draw,restore}
-}
-
 export const answer={
   title:'What Nandhi heard',
   setup(c){
@@ -368,78 +349,78 @@ export const answer={
     settle(c,s)
     jasmine(c)
     c.local.lamps=lamps(c)
-    c.sun='dusk'
+    c.sun='dawn'
     c.lock=true
-    Object.assign(c.local,{side:s,eyes:eyes(c.root),sanctum:sanctum(c.root),memory:memories(c)})
-    const face=portrait(s)
-    const pip=whisper(s)
-    const gaze=take(at(s*1.172,2.746,1.88),at(s*.581,2.591,1.511),31,
-      at(s*1.47,2.788,1.94),at(s*.721,2.624,1.282),32)
-    const wake=take(face.eye,face.target,face.fov,at(s*1.221,2.76,1.984),at(.556*s,2.609,1.515),28)
+    Object.assign(c.local,{side:s,eyes:eyes(c.root),sanctum:sanctum(c.root)})
+    const face=portrait(s),pip=whisper(s)
+    const wake=take(face.eye,face.target,face.fov,at(s*1.271,2.76,1.984),at(.556*s,2.609,1.515),31)
+    const gaze=carry(face,frame(at(s*1.566,2.791,2.079),at(s*.679,2.638,1.391),32),1,2)
     c.local.pip=pip
     if(c.fresh)c.sound('whisper',ear(s))
     c.say([
-      ['Pip',c.flags.wildRelease?'Nandhi, if I go home, will he shut the window?':'How did the man with the net know our whistle?',wake],
-      ['Nandhi','Little one, that tickles.',gaze],
-      ['Pip','You heard me?',pip],
-      ['Nandhi','Both of us did.',
-        cut(.58,profile(s),take(at(1.094*s,2.777,.726),at(.971*s,2.746,1.143),39,
-          at(1.204*s,2.856,.708),at(1.01*s,2.776,1.305),42))],
-      ['Shiva','Pip. Will you sing me what you heard?',aisle,'Sing two notes'],
+      ['Pip',c.flags.wildRelease?'Do you think she’s waiting up for me?':c.flags.heardLid?'He’s afraid of her. I need her help.':c.flags.sawBolt?'I can’t get him out without her.':'I heard our whistle in a cage.',compose(wake,1.396)],
+      hold(1.61,compose(gaze,1.423)),
+      ['Nandhi','A little softer, please.',compose(gaze,1.423)],
+      ['Pip','Sorry.',pip],
+      hold(1.31,aisle),
+      ['Shiva','Mullai came here in the rain, too.',threshold],
     ],()=>{
       c.local.awake=true
       c.shot=face
-      c.prompt('Sing two notes','Just a peep')
-      c.hint('A voice from the sanctum waits for my reply.')
+      c.prompt('Ask about the first bird','Ask about my wing')
+      c.hint('')
     })
   },
   action(c,key){
+    const l=c.local
     if(c.lock){
-      if(key==='land')return true
-      const {pip,side,memory}=c.local,quiet=key==='alt'
+      if(!['main','alt','call'].includes(key))return true
+      const wing=key==='alt'
+      c.flags.wildAskedWing=wing
       c.callAge=0
-      c.sound(quiet?'whisper':'pair')
+      c.sound('whisper')
+      const wide=take(at(l.side*2.94,2.36,3.82),at(l.side*.34,1.944,1.156),37,
+        at(l.side*5.934,2.055,6.77),at(l.side*.07,1.709,1.13),38)
       c.say([
-        ['Shiva',quiet?'I remember that little peep. He used to wrap you in his scarf.':'Two notes. The first bird heard them too.',threshold],
-        ['Shiva','Your Gardener taught the Catcher that whistle. Once he called birds into nets for the king.',cut(.22,aisle,memory.lesson)],
-        ['Pip','Did he sing to me so I’d stay?',pip],
-        ['Shiva','When your wing healed, what did he do?',
-          take(at(-1.22,2.146,28.51),door,42,at(-.24,2.702,29.22),at(0,3.48,34.3),43)],
-        ['Pip','He opened the window.',
-          take(at(side*1.313,2.804,1.596),at(side*.878,2.68,1.141),33,at(side*1.183,2.794,1.202),perch(side),30)],
-        ['Shiva','He set you free, Pip. That morning, you could have flown away for good.',cut(.29,threshold,memory.window)],
-        ['Pip','I still have a question. I want to hear him answer it himself.',
-          take(at(side*1.163,2.766,1.102),perch(side),31,at(side*1.693,2.914,1.819),
-            at(side*.791,2.613,1.242),32)],
+        ['Pip',wing?'Did she say how I hurt my wing?':'Did she bring him?',l.pip],
+        ['Nandhi',wing?'No. You slept through the whole thing.':'Just you. In a basket.',portrait(l.side)],
+        ['Shiva','She asked me to let you fly again.',threshold],
+        hold(1.73,wide),
+        ['Pip',wing?'Mullai… was it your wire?':'Why did you sell him, Mullai?',l.pip],
       ],()=>{
-        memory.restore()
         c.lock=false
         c.shot=null
-        c.prompt('Fly home','Stay a while')
-        c.hint('I get to choose when I go back.')
+        c.prompt('Fly home','Stay','Skip the flight')
+        c.hint('')
+        l.rest=c.time
       })
-      return
+      return true
     }
-    if(key==='main')return c.next()
-    if(key==='alt'){
-      c.prompt('Fly home')
-      c.hint('The court is quiet again. Leave whenever you’re ready.')
+    if(key==='main'){guide(c);return true}
+    if(key==='extra'){c.sound('wing');c.next();return true}
+    if(key==='alt'&&!l.flock){
+      c.prompt('Fly home','','Skip the flight')
+      l.staying=true
+      c.hint('Call beside Nandhi or fly around the court.')
+      return true
     }
     if(key==='call' && close(c)){
       c.sound('whisper',ear(sideOf(c)))
-      c.toast('A warm breath stirs the jasmine.')
-      c.local.again=c.time
+      l.again=c.time
     }
   },
+  before(c,dt,input){if(!c.lock)cross(c,dt,input)},
+  update(c,dt){if(!c.lock)journey(c,dt)},
   draw(c){
     const l=c.local
+    c.storm=(c.arrival?.rain??.24)*(1-ease(c.time,1.9,10.8))
+    c.dayPhase=ease(c.time,11.34,20.1)
+    rain(c)
     l.lamps(c.time)
-    l.memory.draw()
-    // The court can finish streaming after a direct restart here.
     l.skin??=breath(c,l.side)
-    const t=max(c.time,c.line?.speaker==='Nandhi'?1.35:0,l.awake?4.4:0)
+    const t=max(0,c.time-.79,l.awake?4.4:0)
     if(l.skin)l.skin.material.uniforms.age.value=t
-    if(c.line?.speaker==='Shiva' && l.light===undefined){
+    if(c.line?.shot===aisle && l.light===undefined){
       l.light=c.time
       c.sound('bell',door)
     }

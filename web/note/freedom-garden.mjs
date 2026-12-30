@@ -3,6 +3,7 @@ import {bough} from '../gardens/wood.mjs'
 import {scale} from '../gardens/plan.mjs'
 import {paint, workshop, mix, gold, ink, jade, light, teak} from '../story/landmark-paint.mjs'
 import {newBasket} from './home-art.mjs'
+import {jasmineBranch} from './river.mjs'
 
 const {PI, sin, cos} = Math
 const tau=2*PI, cream=0xffefc6, coral=0xd24c36, moss=0x477d42
@@ -10,8 +11,8 @@ const bark=[0x294056,0x392c41,0x523244,0x70403e,0x8e4d39,0xb46b40,0xe49147,0xffc
 
 // Reuse the receiving surface so a soft shadow bends around the bough
 // and follows the folds of the cloth. Sample after the birds have moved.
-function contact(surface,first,second){
-  const uniforms={a:{value:new T.Vector3()},b:{value:new T.Vector3()}}
+function contact(surface,first,second,third){
+  const uniforms={a:{value:new T.Vector3()},b:{value:new T.Vector3()},c:{value:new T.Vector3()}}
   const ink=new T.ShaderMaterial({
     uniforms,transparent:true,depthWrite:false,side:T.DoubleSide,
     vertexShader:`
@@ -22,14 +23,14 @@ function contact(surface,first,second){
       }`,
     fragmentShader:`
       varying vec3 world;
-      uniform vec3 a,b;
+      uniform vec3 a,b,c;
       float shade(vec3 p){
         vec3 d=(p-world-vec3(0.,.031,0.))/vec3(.081,.065,.055);
         float s=max(0.,1.-dot(d,d));
         return s*s;
       }
       void main(){
-        gl_FragColor=vec4(.033,.013,.05,.59*max(shade(a),shade(b)));
+        gl_FragColor=vec4(.033,.013,.05,.59*max(shade(a),max(shade(b),shade(c))));
       }`,
   })
   const shade=new T.Mesh(surface.geometry,ink)
@@ -39,6 +40,7 @@ function contact(surface,first,second){
     if(p)uniforms.a.value.copy(p)
     else uniforms.a.value.set(0,-100,0)
     uniforms.b.value.copy(second?.()??uniforms.a.value)
+    uniforms.c.value.copy(third?.()??uniforms.a.value)
   }
   surface.add(shade)
 }
@@ -80,6 +82,8 @@ function branch(pen,site,rose){
 
   for(const [i,a,h] of [[2,.34,.18],[2,2.3,-.18],[3,-1.57,.17],[3,1.1,-.11],
     [7,1.29,-.09],[8,3.1,.08],[8,-1.6,.06]]){
+    // Leave a clear sweep on the river side for the weaver’s wings.
+    if(!rose&&i>6)continue
     const start=path[i],theta=d>0?a:PI-a
     const length=.15+pen.rand()*.11
     const at=t=>[start[0]+length*t*cos(theta),start[1]+t*h+.033*sin(PI*t),start[2]+length*t*sin(theta)]
@@ -122,7 +126,7 @@ function petals(c,pen,site){
 // entrance cut through the lining and outer weave, under a little hood.
 function nest(pen,site,name){
   const at=(i,j,extra=0)=>{
-    const t=j/16, a=i*tau/24-.38
+    const t=j/16, a=i*tau/24+PI-.38
     const r=.009+.091*sin(PI*t)**.65*(.49+.78*t)+extra
     return [r*sin(a),-.05-.29*t,.91*r*cos(a)]
   }
@@ -144,7 +148,7 @@ function nest(pen,site,name){
       if(j>=5 && j<10 && (i<2 || i>21))continue
       const raised=(i+j)%2===0
       const p=(i,j)=>at(i,j,woven?.004+.002*cos(i*PI)*cos(j*PI):-.004)
-      const base=woven?(raised?0xc38948:0x965131):(raised?cream:light)
+      const base=woven?(raised?0xc38948:0x965131):(raised?0xd7994a:0xc28037)
       const shade=mix(base,ink,.21+.23*pen.rand())
       pen.face([shade,base,mix(base,cream,.38),base],p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1))
       if(woven && raised){
@@ -173,6 +177,20 @@ function nest(pen,site,name){
     sling.rotation.z=lining.rotation.z=cover.rotation.z=.027*sin(time*2.2+site.x)+.013*sin(time*3.4)
   }
 }
+
+// The small bench is high enough to fly under. Keep its underside open
+// and the perch just clear of the folded cloth, even with both wings out.
+export function bedContact(site,x,y,z,r=.068,camera=false){
+  if(!site)return false
+  const dx=Math.abs(x-site.x),dz=Math.abs(z-site.z),h=y-site.y
+  if(dx>.545+r||dz>.26+r||h>r+.01)return false
+  const pad=camera?r:Math.min(r,.033)
+  if(h>-.221-r && h<-.035+pad)return true
+  if(x<site.x-.25 && Math.hypot(x-site.x+.366,z-site.z-.017)<.119+r && h>-.123-r)return true
+  return h<-.105+r&&Math.abs(dx-.45)<r+.04&&Math.abs(dz-.171)<r+.04
+}
+
+export const bowl={x:-.366,y:-.077,z:.017}
 
 function bed(c,pen,site){
   const {box,face,turned,rod}=pen
@@ -207,27 +225,27 @@ function bed(c,pen,site){
       rod(a,[a[0]+.012,a[1]-.031,a[2]+.014],.004,i%2?light:gold,5)
     }
   }
-  const bowl=[-.366,-.077,.017]
-  turned(...bowl,[[0,.066,ink],[.022,.073,coral],[.064,.115,jade],[.073,.119,gold],
+  turned(bowl.x,bowl.y,bowl.z,[[0,.066,ink],[.022,.073,coral],[.064,.115,jade],[.073,.119,gold],
     [.08,.114,cream],[.08,.105,light],[.022,.063,0x81462f]],22)
   const cloth=pen.finish('Sanctuary · painted teak, cotton and brass',0,site.y)
-  contact(cloth,()=>c.local.swallow?.position,()=>c.g)
-  turned(...bowl,[[.061,.086,0x205952],[.069,.096,0x53b1ad]],22)
+  contact(cloth,()=>c.local.swallow?.position,()=>c.g,()=>c.local.friend)
+  turned(bowl.x,bowl.y,bowl.z,[[.061,.086,0x205952],[.069,.096,0x53b1ad]],22)
   for(let i=0;i<8;i++){
-    const a=i*.19,p=(u,r)=>[bowl[0]+r*cos(u),-.007,bowl[2]+r*sin(u)]
+    const a=i*.19,p=(u,r)=>[bowl.x+r*cos(u),-.007,bowl.z+r*sin(u)]
     face(cream,p(a,.084),p(a+.18,.084),p(a+.18,.079),p(a,.08))
   }
-  const water=pen.finish('Sanctuary · fresh water',0,site.y)
-  turned(-.109,-.02,-.146,[[-.063,.029,0xb1774b],[-.06,.032,cream],[-.04,.032,gold],
-    [.03,.032,cream],[.055,.032,light],[.061,.029,cream]],14,'x')
-  box(-.094,-.096,.084,.091,-.054,-.046,cream)
-  const bandage=pen.finish('Sanctuary · unwound bandage',0,site.y)
+  pen.finish('Sanctuary · fresh water',0,site.y)
+  // A rolled strip of the unbleached cotton, tied off with indigo.
+  turned(.352,-.016,-.146,[[-.051,.002,ink],[-.051,.019,teak],[-.052,.023,cream],
+    [-.052,.028,light],[-.046,.029,cream],[-.031,.029,light],[-.03,.03,jade],
+    [-.026,.03,jade],[-.025,.029,cream],[.02,.029,light],[.021,.03,jade],
+    [.025,.03,jade],[.026,.029,light],[.047,.03,cream],[.051,.027,teak]],16,'x')
+  box(.35,-.105,.097,.078,-.048,-.043,cream)
+  pen.finish('Sanctuary · unwound bandage',0,site.y)
   blade(pen,[-.132,-.032,.118],1.7,.093,.013,.021,.027,moss)
   blossom(pen,[-.132,-.032,.118],1.92,1.1)
   const flower=pen.finish('Sanctuary · a rose left behind',0,site.y)
   return stage=>{
-    water.visible=stage>=1
-    bandage.visible=stage>=2
     flower.visible=stage>=3
   }
 }
@@ -248,7 +266,7 @@ function supplies(c,pen,site,soft){
     const root=[x,h-.032,z]
     for(let j=0;j<4;j++)blade(pen,root,a+j*1.52,.12+.16*rand(),.06-.54*h*rand(),
       .021,.037+.077*rand(),j%2?moss:soft?0x8fba42:0xdca53d)
-    const rise=-h*(.69+.4*rand()), bend=.1*rand()
+    const rise=Math.min(-h*(.69+.4*rand()),-root[1]-(soft?.079:.103)),bend=.1*rand()
     const at=t=>[x+bend*cos(a)*t*t,root[1]+rise*t,z+bend*sin(a)*t*t]
     for(let j=0;j<3;j++)rod(at(j/3),at((j+1)/3),.007,soft?moss:gold,5)
     if(soft)puff(pen,at(1),.038+.021*rand())
@@ -262,25 +280,32 @@ function supplies(c,pen,site,soft){
 // The spoon Pip finds on the inlet is the same one she carries home.
 function spoon(pen){
   for(const side of [-1,1]){
-    const at=(t,w)=>[(t-.5)*.06,.003*t+.006*w*w,.019*w*side*sin(PI*t)]
+    const at=(t,w)=>[(t-.5)*.054,.003*t+.006*w*w,.019*w*side*sin(PI*t)]
     for(let i=0;i<6;i++){
       const a=i/6,b=(i+1)/6
       pen.face([jade,moss,light,0x9fc855],at(a,0),at(b,0),at(b,1),at(a,1))
       pen.rod(at(a,0),at(b,.82),.00039,0xd9dc69,4)
     }
   }
-  pen.turned(0,.002,0,[[0,.007,0x146060],[.006,.009,0x4dcacb],[.012,.004,0xfff9e3]],10)
+}
+
+function droplet(pen){
+  pen.turned(0,0,0,[[0,.005,0x12596a],[.004,.007,0x209dba],[.007,.006,0x5ae1e8],
+    [.01,.003,0xe2ffe9],[.0105,.001,0xfffce1]],12)
 }
 
 function bundle(c,material){
   // Pip's rig poses after scene.draw. Sample the jaw at render time so
   // the bundle also follows glances, banking and the touchdown crouch.
-  const grip=c.root.parent?.getObjectByName('Bill_grip')
+  const grip=c.pip?.getObjectByName('Bill_grip')
   class Beak extends T.Group {
     updateMatrixWorld(force){
       if(this.visible && grip){
         grip.getWorldPosition(this.position)
-        grip.getWorldQuaternion(this.quaternion)
+        if(c.flags.freeCarry==='water'){
+          // She carries the stem with the curled sides facing up.
+          this.rotation.set(0,-PI/2-c.g.heading,-.043+.16*c.g.bank,'YXZ')
+        }else grip.getWorldQuaternion(this.quaternion)
       }
       super.updateMatrixWorld(force)
     }
@@ -298,16 +323,36 @@ function bundle(c,material){
   for(let j=0;j<6;j++)blade(pen,[.026+.0039*j,.003,0],0,.013,j%2?.009:-.006,.003,.002,light)
   const straw=pen.finish('Pip · a strand of gold')
   spoon(pen)
-  const water=pen.finish('Pip · a leaf of water',.03)
-  return carry=>{
+  const water=pen.finish('Pip · a leaf of water',.027)
+  droplet(pen)
+  const dew=pen.finish('Pip · a drop',.0468,.0026)
+  const empty=water.clone()
+  empty.name='Sanctuary · the empty leaf'
+  c.root.add(empty)
+  const mat=c.local.spots.mat
+  return (carry,flags)=>{
+    const t=c.local.offering?c.local.sipTime:0
+    const release=t>=1.46
+    empty.visible=release||!!flags.freeWater
+    if(empty.visible){
+      const k=release?Math.min(1,(t-1.46)/.231):1
+      empty.position.set(mat.x+.093+.006*k,mat.y+.002-.031*k*k,mat.z+.074*k)
+      empty.rotation.set(.16*sin(PI*k),-PI-.91*k,-.043+.081*k,'YXZ')
+    }
+    dew.scale.setScalar(1-T.MathUtils.smoothstep(t,.938,1.124))
+    dew.visible=carry==='water'&&!release
     bill.visible=!!carry && !c.hidePip
     down.visible=carry==='down'
     straw.visible=carry==='straw'
-    water.visible=carry==='water'
+    water.visible=carry==='water'&&!release
     if(!grip && bill.visible){
       const {pitch=0,heading=0,bank=0}=c.g
       bill.rotation.set(c.perched?0:-.85*pitch,-heading,c.perched?0:bank,'YXZ')
       bill.position.set(0,c.perched?.005:.018,.03).applyQuaternion(bill.quaternion).add(c.g)
+      if(carry==='water'){
+        if(c.grip)bill.position.lerp(c.grip.point,c.grip.weight)
+        bill.rotation.set(0,-PI/2-heading,-.043+.16*bank,'YXZ')
+      }
     }
   }
 }
@@ -315,23 +360,24 @@ function bundle(c,material){
 export function makeGarden(c,spots){
   newBasket(c)
   const pip=()=>c.g, friend=()=>c.local.friend
-  // Pip already has a cast shadow in the basket.
-  contact(c.root.getObjectByName('Window · lotus basket'),friend)
+  contact(c.root.getObjectByName('Window · lotus basket'),friend,pip)
   const material=paint(c.gardens)
   const pen=site=>workshop(c.root,material,site)
   const {branch:rose,fork,mat,straw,down}=spots
-  contact(branch(pen(rose),rose,true),pip,friend)
+  if(!c.branch)jasmineBranch(c)
   const drift=petals(c,pen(rose),rose)
   if(c.id===21)return {update:(_,carry,time)=>drift(time)}
   contact(branch(pen(fork),fork,false),pip,friend)
   const first=nest(pen(rose),rose,'Rose')
   const second=nest(pen(fork),fork,'Inlet')
   const patient=bed(c,pen(mat),mat)
-  supplies(c,pen(straw),straw,false)
-  supplies(c,pen(down),down,true)
+  const stalks=paint(c.gardens,c.g)
+  supplies(c,workshop(c.root,stalks,straw),straw,false)
+  supplies(c,workshop(c.root,stalks,down),down,true)
   const bill=bundle(c,material)
   const pool=pen(spots.pool)
   spoon(pool)
+  droplet(pool)
   const leaf=pool.finish('Inlet · a curled leaf',-.42,.015,.54)
   function update(flags,carry,time){
     drift(time)
@@ -341,7 +387,7 @@ export function makeGarden(c,spots){
     leaf.visible=carry!=='water'&&!flags.freeCare
     leaf.position.y=.014+.003*sin(time*3)
     leaf.rotation.y=.4+.28*sin(time*1.8)
-    bill(carry)
+    bill(carry,flags)
   }
   update(c.flags,'',c.time)
   return {update,leaf}

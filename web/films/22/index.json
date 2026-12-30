@@ -1,24 +1,57 @@
 [
   {
-    "sequence": "[\"\",[\"Pip\",\"That’s my scarf.\"],[\"Gardener\",\"She caught her wing on a shutter. I thought you’d let her borrow it.\"],[\"Gardener\",\"Will you bring her a drop from the inlet?\"],[\"Pip\",\"I know just the leaf.\"]]",
+    "sequence": "[\"garden-3/window\",[\"Pip\",\"Is that my scarf?\"],[\"Mullai\",\"She flew into the window in the rain.\"],[\"Mullai\",\"I thought you’d let her borrow it.\"]]",
     "starts": [
       0,
-      2.65,
-      7.983333333333333,
-      11.583333333333334
+      2.1166666666666667,
+      5.166666666666667
     ],
-    "file": "c0746abbfd98a4d1.mp4",
-    "duration": 14.25
+    "file": "8aaa95396cd3ca02.mp4",
+    "duration": 8.033333333333333
   },
   {
-    "sequence": "[\"\",[\"Pip\",\"That’s my scarf.\"],[\"Gardener\",\"She caught her wing on a shutter. She likes a little room, too.\"],[\"Gardener\",\"Will you bring her a drop from the inlet?\"],[\"Pip\",\"I know just the leaf.\"]]",
+    "sequence": "[\"garden-3/branch-woven\",[\"\",\"\",2.786]]",
+    "starts": [
+      0
+    ],
+    "file": "28c0cb423d66e4c1.mp4",
+    "duration": 2.8
+  },
+  {
+    "sequence": "[\"garden-3/basket\",[\"\",\"\",1.034],[\"First bird\",\"Move over.\"],[\"Parakeet\",\"I did.\"]]",
     "starts": [
       0,
-      2.65,
-      7.666666666666667,
-      11.266666666666667
+      1.05,
+      3.183333333333333
     ],
-    "file": "9fee0af55bd3add4.mp4",
-    "duration": 13.933333333333334
+    "file": "ad9f8f6bb0d91019.mp4",
+    "duration": 5.316666666666666
+  },
+  {
+    "sequence": "[\"garden-3/branch\",[\"Pip\",\"Is that my scarf?\"],[\"Mullai\",\"She flew into the window in the rain.\"],[\"Mullai\",\"I thought you’d let her borrow it.\"]]",
+    "starts": [
+      0,
+      2.1166666666666667,
+      5.166666666666667
+    ],
+    "file": "dd9639fc94c84dcb.mp4",
+    "duration": 8.033333333333333
+  },
+  {
+    "sequence": "[\"garden-3/fork-woven\",[\"\",\"\",2.786]]",
+    "starts": [
+      0
+    ],
+    "file": "52a7b869da89539d.mp4",
+    "duration": 2.8
+  },
+  {
+    "sequence": "[\"garden-3/drop\",[\"\",\"\",1.886],[\"\",\"\",0.756]]",
+    "starts": [
+      0,
+      1.9
+    ],
+    "file": "e310680fcb48bbc4.mp4",
+    "duration": 2.6666666666666665
   }
 ]

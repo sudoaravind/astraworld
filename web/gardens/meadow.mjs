@@ -242,19 +242,29 @@ export function meadow(nature,material,mask,height,bank){
   bank.uniforms.turf={value:shade.map}
   bank.uniforms.turfBounds={value:shade.origin}
   const radius=longGrass+11
-  return (eye,aerial)=>{
+  const reserved=new Set()
+  function build(i,j,key){
+    const patch=swath(i,j,material,mask,height,buffers,pressed.get(key))
+    cells.set(key,{i,j,patch})
+    if(patch)group.add(patch.mesh)
+    return patch
+  }
+  function distance(i,j,eye,dy){
+    return Math.hypot(Math.max(0,Math.abs((i+.5)*size-eye.x)-size/2),
+                      Math.max(0,Math.abs((j+.5)*size-eye.z)-size/2),dy)
+  }
+  function update(eye,aerial){
     if(aerial){
       group.visible=false
       return
     }
     group.visible=true
     const dy=Math.max(0,eye.y-16)
-    const gap=(i,j)=>Math.hypot(Math.max(0,Math.abs((i+.5)*size-eye.x)-size/2),
-                                Math.max(0,Math.abs((j+.5)*size-eye.z)-size/2),dy)
+    const gap=(i,j)=>distance(i,j,eye,dy)
     for(const [key,cell] of cells){
       const distance=gap(cell.i,cell.j)
       if(distance>=radius && cell.patch)cell.patch.mesh.visible=false
-      if(distance>radius+9){
+      if(distance>radius+9&&!reserved.has(key)){
         if(cell.patch){
           group.remove(cell.patch.mesh)
           cell.patch.mesh.geometry.dispose()
@@ -263,12 +273,6 @@ export function meadow(nature,material,mask,height,bank){
       }
     }
     let lead=radius, next
-    function build(i,j,key){
-      const patch=swath(i,j,material,mask,height,buffers,pressed.get(key))
-      cells.set(key,{i,j,patch})
-      if(patch)group.add(patch.mesh)
-      return patch
-    }
     for(let i=Math.floor((eye.x-radius)/size);i<=(eye.x+radius)/size;i++){
       for(let j=Math.floor((eye.z-radius)/size);j<=(eye.z+radius)/size;j++){
         const d=gap(i,j)
@@ -292,4 +296,28 @@ export function meadow(nature,material,mask,height,bank){
     if(spare)spare.mesh.visible=false
     if(eye.y<40)shade.update(eye)
   }
+  update.reserve=eye=>{
+    reserved.clear()
+    if(!eye)return
+    const pending=[],dy=Math.max(0,eye.y-16)
+    for(let i=Math.floor((eye.x-radius)/size);i<=(eye.x+radius)/size;i++){
+      for(let j=Math.floor((eye.z-radius)/size);j<=(eye.z+radius)/size;j++){
+        if(distance(i,j,eye,dy)>=longGrass+2)continue
+        const key=i*1024+j
+        reserved.add(key)
+        if(!cells.has(key))pending.push([i,j,key])
+      }
+    }
+    return ()=>{
+      while(pending.length){
+        const tile=pending.pop()
+        if(cells.has(tile[2]))continue
+        const patch=build(...tile)
+        if(patch)patch.mesh.visible=false
+        return true
+      }
+      return false
+    }
+  }
+  return update
 }

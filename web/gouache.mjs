@@ -63,9 +63,11 @@ varying vec2 st;
 varying vec3 look;
 uniform sampler2D picture, depth, marks;
 uniform vec2 clip;
-uniform float scale, strength;
+uniform float scale, strength, focalPlane;
 uniform bool contact;
-uniform vec4 walker;
+uniform vec4 walker[2];
+uniform int lit;
+uniform vec4 lamp[8];
 ${valleyView}
 
 float value(vec3 c){ return dot(c,vec3(.28,.59,.13)); }
@@ -160,12 +162,15 @@ void main(){
   // Close feathers stay finely divided against the broad distant wash.
   float far=smoothstep(1.,43.,z);
   float nearBrush=clear?1.:smoothstep(.42,2.4,z);
-  // Keep the grain of the painted landscape off Mullai’s eyes and mouth.
+  // Keep the grain of the painted landscape off the actors’ eyes and mouths.
   // The depth sample distinguishes her from scenery behind the silhouette.
-  if(walker.w>0. && !clear){
-    vec3 local=cameraPosition+look*z-walker.xyz;
+  float actorMask=0.;
+  if(!clear)for(int i=0;i<2;i++){
+    if(walker[i].w==0.)break;
+    vec3 local=(cameraPosition+look*z-walker[i].xyz)/walker[i].w;
     float figure=(1.-smoothstep(.55,.82,length(local.xz)))*smoothstep(-.05,.11,local.y);
     nearBrush*=mix(1.,mix(.29,.065,smoothstep(1.16,1.38,local.y)),figure);
+    actorMask=max(actorMask,figure*smoothstep(.93,1.28,local.y)*(1.-smoothstep(1.71,1.886,local.y)));
   }
   float weight=strength*nearBrush;
   float width=mix(.46,1.23,nearBrush)*(.85+.49*far);
@@ -212,6 +217,42 @@ void main(){
   paint+=weight*vec3(-.018,.002,.031)*(1.-light);
   paint+=strength*(paint-vec3(value(paint)))*.073;
   paint*=1.-shade*vec3(1.,.88,.69);
+  // Open the lens on close portraits. Keep a generous sharp band for a
+  // second subject, with a soft change to broader strokes beyond it.
+  if(focalPlane>0. && !clear){
+    float coc=smoothstep(.27,.92,1.-focalPlane/max(.001,z));
+    float softness=coc*(1.-smoothstep(1.38,3.7,focalPlane));
+    float radius=1.+5.6*softness;
+    vec2 aperture=px*radius;
+    float mip=log2(radius*scale);
+    vec3 mid=textureLod(picture,st,mip).rgb;
+    vec3 bg=.28*mid;
+    for(int k=0;k<6;k++){
+      float angle=float(k)*1.04719755;
+      vec2 uv=st+aperture*vec2(cos(angle),sin(angle))*.81;
+      vec3 sampleColor=textureLod(picture,uv,mip-.12).rgb;
+      bg+=.12*sampleColor*(1.+.24*smoothstep(.59,.98,value(sampleColor)));
+    }
+    paint=mix(paint,bg+tooth*.032*loaded,softness*.91);
+  }
+  if(lit>0 && !clear){
+    // Warm the pigments in the light pool of each wick. The depth buffer
+    // keeps the wash on the figures, stone and fruit as the lens moves.
+    vec3 pos=cameraPosition+look*z;
+    float heat=0.;
+    for(int k=0;k<8;k++){
+      if(k>=lit)break;
+      vec3 v=(lamp[k].xyz-pos)/lamp[k].w;
+      heat+=1.-smoothstep(.03,1.,dot(v,v));
+    }
+    // The faces already have a warm rim from the wicks. Let their
+    // reflected skylight survive inside a pool of lamplight.
+    heat=(1.-exp(-1.064*heat))*(1.-actorMask*.56);
+    paint+=heat*(vec3(.97,.62,.013)*paint+vec3(.067,.018,-.044))*(1.-paint);
+    // Leave an edge of the moon along the near wing in the unlit bays.
+    float wing=(1.-smoothstep(.27,.84,z))*(1.-.78*actorMask);
+    paint+=wing*(vec3(.359,.213,-.015)*paint+vec3(.022,.015,-.014))*(1.-paint);
+  }
   gl_FragColor=vec4(paint,1.);
 }`
 
@@ -226,7 +267,8 @@ export function makeGouache(renderer,scene,samples,player){
   })
   const uniforms={
     picture:{value:paper.texture},depth:{value:paper.depthTexture},marks:{value:marks},
-    walker:{value:new Float32Array(4)},contact:{value:false},
+    lit:{value:0},lamp:{value:new Float32Array(32)},
+    walker:{value:new Float32Array(8)},contact:{value:false},focalPlane:{value:0},
     clip:{value:new T.Vector2()},scale:{value:1},strength:{value:1},
   }
   const layer=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
@@ -242,9 +284,14 @@ export function makeGouache(renderer,scene,samples,player){
     paper.setSize(width,height)
     uniforms.clip.value.set(view.near,view.far)
     uniforms.contact.value=!!flight.contact
+    uniforms.lit.value=flight.lamps?.length/4||0
+    if(flight.lamps)uniforms.lamp.value.set(flight.lamps)
+    uniforms.focalPlane.value=flight.focalPlane??0
     uniforms.scale.value=Math.max(1,Math.min(width/1250,height/740))
-    if(flight.walking){
-      const {x,y,z}=flight.game
+    uniforms.walker.value.fill(0)
+    if(flight.portraits)uniforms.walker.value.set(flight.portraits)
+    else if(flight.walking||flight.portrait){
+      const {x,y,z}=flight.portrait??flight.game
       uniforms.walker.value.set([x,y,z,1])
     }
     uniforms.strength.value=flight.aerial ? .38 : flight.editing ? .65 : flight.interior ? .79 : 1
@@ -253,6 +300,10 @@ export function makeGouache(renderer,scene,samples,player){
     renderer.setRenderTarget(null)
     renderer.render(layer,view)
   }
+  // The last colour and depth attachments survive presentation. A story
+  // edit can recover that exact image without redrawing or freezing the valley.
+  draw.prepare=space=>displayPigments(space,marks,prepared,true)
+  draw.recall=view=>renderer.render(layer,view)
   draw.compile=async view=>{
     // Compile against the same colour space as the first painted frame.
     renderer.setRenderTarget(paper)

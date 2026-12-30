@@ -100,3 +100,35 @@ test('sprays and rice are prefetched before the fade and share their distance wi
     assert.equal(growth.getW(0),reach)
   }
 })
+
+test('a cutaway keeps a second patch hidden, reuses it and frees it after the shot',()=>{
+  const here={x:2,y:2,z:2},away={x:-193,y:2,z:126}
+  const ground=new Group(),mask=new Uint8Array(width*depth)
+  for(let row=depth/2-25;row<depth/2+25;row++)mask.fill(255,row*width+width/2-25,row*width+width/2+25)
+  const grass=meadow(ground,null,mask,()=>1,{uniforms:{}})
+  const garden=new Group()
+  const {brush,flush}=brushwork(garden,null)
+  const u=768-2/scale,v=512-2/scale
+  brush(0,[u,1,v],[u+1,3,v],[2,0,.5],0x225234,0xbbaa44,.1)
+  flush('broad leaves')
+  const leaves=closePlanting(garden,null)
+  for(const [update,pieces] of [[leaves,()=>garden.children.slice(1)],[grass,()=>ground.children.at(-1).children.slice()]]){
+    const prepare=update.reserve(here)
+    let n=0
+    while(prepare())assert.ok(++n<256)
+    const first=pieces()
+    assert.ok(first.length>0&&first.every(m=>!m.visible))
+    update(away,false)
+    assert.ok(first.every(m=>pieces().includes(m)&&!m.visible))
+    update(here,false)
+    assert.ok(first.every(m=>pieces().includes(m)&&m.visible))
+    update(away,false)
+    assert.ok(first.every(m=>pieces().includes(m)&&!m.visible))
+    let disposed=0
+    for(const m of first)m.geometry.addEventListener('dispose',()=>disposed++)
+    update.reserve(null)
+    update(away,false)
+    assert.equal(disposed,first.length)
+    assert.ok(!pieces().some(m=>first.includes(m)))
+  }
+})

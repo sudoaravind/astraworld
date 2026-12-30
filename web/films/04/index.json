@@ -1,65 +1,58 @@
 [
   {
-    "sequence": "[\"\",[\"Gardener\",\"They’ve found the drop of nectar on your beak.\"],[\"Gardener\",\"How many can we get on the basket before you sneeze?\"]]",
+    "sequence": "[\"garden-3/\",[\"\",\"\",1.12],[\"Mullai\",\"Pip. By a beak.\"]]",
     "starts": [
       0,
-      3.9166666666666665
+      1.1333333333333333
     ],
-    "file": "ade0b2e778f77a5e.mp4",
-    "duration": 8.216666666666667
+    "file": "0b5e7910a863bca5.mp4",
+    "duration": 3.2666666666666666
   },
   {
-    "sequence": "[\"\",[\"Gardener\",\"Seven! One on the tip of your tail. That counts.\"],[\"Gardener\",\"Through all three garlands, Pip! Beat the swallows to my hat on the bank.\"]]",
+    "sequence": "[\"garden-3/\",[\"\",\"\",1.12],[\"Mullai\",\"That fork-tail’s quick.\"]]",
     "starts": [
       0,
-      4.033333333333333
+      1.1333333333333333
     ],
-    "file": "6ddf0baaee866201.mp4",
-    "duration": 9.683333333333334
+    "file": "b8560fa83834c4d9.mp4",
+    "duration": 3.35
   },
   {
-    "sequence": "[\"\",[\"Gardener\",\"Pip by a beak! I owe you a flower.\"],[\"Gardener\",\"See them climbing? They want to try the high course.\"]]",
+    "sequence": "[\"garden-3/high\",[\"\",\"\",1.12],[\"Mullai\",\"Again? You’ll wear me out just watching.\"]]",
     "starts": [
       0,
-      3.15
+      1.1333333333333333
     ],
-    "file": "bdf34cfe7de09624.mp4",
-    "duration": 7.45
+    "file": "311ff5d593d23b30.mp4",
+    "duration": 4.366666666666666
   },
   {
-    "sequence": "[\"\",[\"Gardener\",\"Off they go! You never could keep still.\"],[\"Gardener\",\"Through all three garlands, Pip! Beat the swallows to my hat on the bank.\"]]",
+    "sequence": "[\"garden-3/high\",[\"\",\"\",1.12],[\"Mullai\",\"That fork-tail’s quick.\"]]",
     "starts": [
       0,
-      3.5166666666666666
+      1.1333333333333333
     ],
-    "file": "70759da3e9c72fc7.mp4",
-    "duration": 9.166666666666666
+    "file": "b678bcfcd9bc8641.mp4",
+    "duration": 3.35
   },
   {
-    "sequence": "[\"\",[\"Gardener\",\"The little fork-tail got here first. He’s showing off now.\"],[\"Gardener\",\"Once more? I promise to watch with both eyes this time.\"]]",
+    "sequence": "[\"garden-3/kite\",[\"Child\",\"That’s Mullai’s tune.\"],[\"Child\",\"She never lets us sing the end.\"],[\"Child\",\"She says somebody else has that bit.\"]]",
     "starts": [
       0,
-      4.683333333333334
+      2.1166666666666667,
+      4.816666666666666
     ],
-    "file": "311c34b790519395.mp4",
-    "duration": 9.183333333333334
+    "file": "d5d862e9ff5ca5ae.mp4",
+    "duration": 7.8
   },
   {
-    "sequence": "[\"high\",[\"Gardener\",\"Pip by a beak! I owe you a flower.\"],[\"Gardener\",\"Five garlands! You’ve flown the petals off my best marigolds.\"]]",
+    "sequence": "[\"garden-3/landing\",[\"Child\",\"That’s Mullai’s tune.\"],[\"Child\",\"She never lets us sing the end.\"],[\"Child\",\"She says somebody else has that bit.\"]]",
     "starts": [
       0,
-      3.15
+      2.1166666666666667,
+      4.816666666666666
     ],
-    "file": "5741ea63a2ad2799.mp4",
-    "duration": 8.033333333333333
-  },
-  {
-    "sequence": "[\"high\",[\"Gardener\",\"The little fork-tail got here first. He’s showing off now.\"],[\"Gardener\",\"Once more? I promise to watch with both eyes this time.\"]]",
-    "starts": [
-      0,
-      4.683333333333334
-    ],
-    "file": "773d86f92d0387e8.mp4",
-    "duration": 9.183333333333334
+    "file": "2e7d4d4e894d01c5.mp4",
+    "duration": 7.8
   }
 ]

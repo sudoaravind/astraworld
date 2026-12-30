@@ -286,10 +286,13 @@ export function rigBird(scene, gltf) {
     const listen = look(.88,1.06,1.51,1.77) - .81 * look(4.04,4.18,4.55,4.83)
     const dip = look(1.28,1.38,1.42,1.59) + look(6.73,6.87,7.16,7.33)
     const flick = look(.93,1.06,1.09,1.38) + look(4.43,4.56,4.6,4.83) + look(7.08,7.17,7.19,7.51)
-    const looking = rest * smoothstep(f?.callAge ?? 999,.91,1.39)
+    // The two birds keep their eyes on a shared flower or a taut
+    // thread. A large idle glance would twist the bill out of its grip.
+    const attention = f?.carry==='silk'?.09:1
+    const looking = rest * smoothstep(f?.callAge ?? 999,.91,1.39)*attention
     glance = damp(glance, looking * (.96*left - .86*right + .1*Math.sin(time*2)) - game.yawSpeed*.15, 19, dt)
-    tilt = damp(tilt, rest * .32 * listen, 18, dt)
-    nod = damp(nod, rest * (.27*dip - .09*(left+right)), 21, dt)
+    tilt = damp(tilt, rest * .32 * listen*attention, 18, dt)
+    nod = damp(nod, rest * (.27*dip - .09*(left+right))*attention, 21, dt)
     wag = damp(wag, rest * flick, 22, dt)
     laden = damp(laden, f?.carry ? 1 : 0, 18, dt)
 
@@ -327,7 +330,7 @@ export function rigBird(scene, gltf) {
   }
 
   return {
-    player, update,
+    player, update, clip,
     paint(values) {
       zones.forEach((key, i) => colors.get(key).forEach(m => tintMaterial(m, values[i])))
     },

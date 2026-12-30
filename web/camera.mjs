@@ -13,14 +13,14 @@ const closeAngles={sapling:[1.12,.65],dev:[.82,-.25],berm:[.52,.06]}
 
 // Sweep the whole line, including the eye. A perch can be just 3 cm
 // above its support, so taper the probe at that end of the line.
-function clearance(world,from,to) {
+function clearance(world,from,to,padding=0) {
   const dx=to.x-from.x, dy=to.y-from.y, dz=to.z-from.z
   const length=hypot(dx,dy,dz)
-  const radius=clamp(length*.026,.045,.11)
-  const steps=Math.ceil(length/(radius*1.6))
+  const radius=clamp(length*.026,.045,.11)+padding
+  const steps=Math.ceil(length/((radius-padding)*1.6))
   for(let i=1;i<=steps;i++){
     const t=i/steps, x=from.x+t*dx, y=from.y+t*dy, z=from.z+t*dz
-    const r=min(radius,.022+length*t*.24)
+    const r=min(radius,.022+length*t*.24+padding*t)
     if(y<world.height(x,z)+min(.04,r) || world.blocked(x,y,z,r))return (i-1)/steps
   }
   return 1
@@ -179,5 +179,5 @@ export function makeFlightCamera(camera,world,scene) {
     subject.copy(target)
     foliage.value=width
   }
-  return {update,takeOver,focus}
+  return {update,takeOver,focus,clear:(p,q,pad)=>clearance(world,p,q,pad)}
 }

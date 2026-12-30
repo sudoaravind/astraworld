@@ -1,10 +1,19 @@
 import * as T from '../vendor/three.js'
-import {makeMemory} from '../story/cinema-memory.mjs'
+import {makeFledgling} from './fledgling.mjs'
 import {paint, workshop, gold, ink, light, mix} from '../story/landmark-paint.mjs'
-import {insectModel, swallowModel} from '../story/wildlife-paint.mjs'
+import {insectModel} from '../story/wildlife-paint.mjs'
+import {forkTail,flySwallow} from '../wildlife/swallow.mjs'
 
-const {sin,cos,PI}=Math
+const {sin,cos,PI,abs}=Math
 const {smoothstep}=T.MathUtils
+
+// Shared by the cloth mesh and the birds settling onto it. The folds
+// rise almost a foot-length between the centre and the stitched rim.
+const lining=(t,a)=>-.004+.028*smoothstep(t,.16,.76)+t*(.003*cos(a*12)+.002*sin(a*7+t))
+export function onLining(b,x,z,feet=.029){
+  const u=x/1.2
+  return {x:b.x+x,z:b.z+z,y:b.y+feet+lining(Math.hypot(u,z)/.191,Math.atan2(z,u))}
+}
 
 // After the wrens inherit the old cradle, a new plait folds over the
 // wicker. Keep the feather, the sill and the perch at their old marks.
@@ -20,8 +29,7 @@ export function newBasket(c){
   const fold=(i,j)=>{
     const a=i*PI/36,petal=.78-.032*(i%6-3)**2
     const t=j<=8?petal*j/8:petal+(1-petal)*(j-8)/4
-    const h=-.004+.028*smoothstep(t,.16,.76)+t*(.003*cos(a*12)+.002*sin(a*7+t))
-    return edge(i,.191*t,h)
+    return edge(i,.191*t,lining(t,a))
   }
   const stitch=k=>edge(k,.192,k%2?-.027:.011)
   for(let i=0;i<72;i++){
@@ -48,32 +56,151 @@ export function newBasket(c){
 
 // The lowest leaves hug the slope. Keep the near side flat enough to
 // see the injured wing from ground level. Raindrops run down the ribs.
-function shelter(c,paper){
-  const pen=workshop(c.root,paper,c.g)
-  const ribs=[]
-  for(let k=0;k<11;k++){
-    const a=k*2.4,r=.088+.043*sin(k*11)**2
-    const height=.014+.084*Math.max(0,cos(a)-sin(a))
-    const rib=(t,side=0)=>{
-      const u=t*r,v=side*.024*sin(t*PI)**.72
-      const x=cos(a)*u-sin(a)*v,z=sin(a)*u+cos(a)*v
-      const y=c.height(c.g.x+x,c.g.z+z)-c.g.y
-      return [x,y+.011+height*t*t+.006*sin(t*PI)+.27*Math.abs(v),z]
+// The beads on the raised ribs and the single drop on the spoon use the
+// same small lens. A dark reflected canopy sits over the lighter belly.
+function bead(honey=false){
+  const geometry=new T.SphereGeometry(1,30,20)
+  const profile=geometry.attributes.position
+  for(let i=0;i<profile.count;i++){
+    const x=profile.getX(i),y=profile.getY(i),z=profile.getZ(i)
+    const radius=honey?.00298*(1-.312*y-.24*smoothstep(y,.26,1)):.00314*(1-.309*y)
+    profile.setXYZ(i,radius*x,honey?.00359*y+.00078*y*y:.00243*(y+.83),radius*z)
+  }
+  geometry.computeVertexNormals()
+  return new T.Mesh(geometry,new T.ShaderMaterial({
+    transparent:true,depthWrite:false,
+    uniforms:{amber:{value:+honey}},
+    vertexShader:`
+      varying vec3 N,V;
+      void main(){
+        vec4 world=modelMatrix*vec4(position,1.);
+        V=cameraPosition-world.xyz;
+        N=mat3(modelMatrix)*normal;
+        gl_Position=projectionMatrix*viewMatrix*world;
+      }`,
+    fragmentShader:`
+      varying vec3 N,V;
+      uniform float amber;
+      void main(){
+        vec3 n=normalize(N),v=normalize(V);
+        float edge=pow(1.-max(0.,dot(n,v)),2.);
+        float light=pow(max(0.,dot(n,normalize(v+vec3(-.2,1.,.35)))),59.);
+        float streak=smoothstep(.975,.99,dot(n,normalize(v+vec3(.26,.48,-.43))));
+        float hall=smoothstep(-.23,.03,n.y);
+        vec3 glass=mix(vec3(.55,.93,.89),vec3(.05,.31,.27),hall);
+        vec3 gold=mix(vec3(.95,.41,.029),vec3(1.,.845,.19),hall);
+        vec3 wash=mix(glass,gold,amber)+edge*vec3(.35,.54,.57);
+        gl_FragColor=vec4(mix(wash,vec3(1.,.99,.85),min(1.,1.63*light+.59*streak)),min(1.,.63+.21*amber+.4*edge+light));
+      }`,
+  }))
+}
+
+// The same open loop that turns up on the indigo cloth. As the
+// primaries lift, the loose end comes free and settles on the leaf.
+function cutWire(leaves,paper){
+  const pen=workshop(leaves,paper,{x:0,z:0})
+  const loop=t=>[-.033+.023*cos(t),.015+.0011*sin(3*t)+.00039*t
+    +.0063*smoothstep(t,1.66,2.61)-.0031*smoothstep(t,3.4,5.75),.005+.021*sin(t)]
+  for(let i=0;i<54;i++){
+    const t=.401+i*.101
+    pen.rod(loop(t),loop(t+.101),.000625,i%13<3?0xffd685:0xea9441,8,false)
+  }
+  pen.rod(loop(.401),[-.025,.013,.024],.0006,0xffbd69,8)
+  pen.rod(loop(.401+.101*54),[-.009,.014,-.014],.0006,0xffcd7c,8)
+  const snare=pen.finish('Rain · severed wire')
+  const water=bead()
+  snare.add(water)
+  const tint=snare.geometry.attributes.color
+  const base=tint.array.slice()
+  const points=snare.geometry.attributes.position
+  return c=>{
+    const s=c.local
+    const caught=(s.wing||0)*(1-(s.press||0))
+    const strain=smoothstep(c.callAge,.61,1.29)-smoothstep(c.callAge,1.33,1.64)
+    const loose=smoothstep(s.press||0,.167,.63)
+    const lift=.052*strain+.161*caught
+    snare.rotation.z=lift
+    snare.position.set(-.016*loose,.051*lift-.004*loose,-.003*loose)
+    water.position.fromArray(loop(1.16+.114*strain+.283*caught))
+    water.scale.setScalar(.691*(1-loose))
+    // Move a reflection along the wet copper when it turns.
+    const line=-.041-.013*sin(c.time*2.184)-.084*lift
+    for(let j=0;j<tint.count;j++){
+      const d=(points.getX(j)-line)*197
+      const shine=.88/(1+d*d)
+      for(let k=3*j;k<3*j+3;k++)tint.array[k]=base[k]+(255-base[k])*shine
     }
-    for(let i=0;i<10;i++){
-      const t=i/10,u=(i+1)/10
-      pen.rod(rib(t),rib(u),.00063,0x94b959,4)
+    tint.needsUpdate=true
+  }
+}
+
+function shelter(c,paper){
+  const origin={x:c.g.x,y:c.g.y,z:c.g.z}
+  const pen=workshop(c.root,paper,origin)
+  const {rand,face,rod}=pen
+  const ribs=[]
+  // New curled leaves catch the rain. Use one continuous wash across
+  // each leaf, with secondary veins set into it and a narrow light rim.
+  const ground=(x,z)=>c.height(origin.x+x,origin.z+z)-origin.y
+    +.074*(1-smoothstep(Math.hypot(x,z),.093,.286))
+  for(let k=0;k<22;k++){
+    const a=k*2.4+.21*rand(),r=k<11?.091+.066*rand():.16+.135*rand()
+    const behind=Math.max(0,cos(a)-sin(a))
+    const height=.014+(.023+rand()*.052)*behind
+    const curl=.31+.56*rand(),base=.014+rand()*.006-.012*Number(k>=11)
+    const w=.016+.013*rand()+r*.084
+    const wave=rand()*PI
+    const rib=(t,side=0,vein=0)=>{
+      const tip=sin(t*PI)**.742
+      const v=side*w*tip*(.93+.11*sin(wave+t*5.3)),u=r*t+.005*side*tip
+      const x=cos(a)*u-sin(a)*v,z=sin(a)*u+cos(a)*v
+      const leaf=height*t*t+.007*tip+.022*t*tip+.013*t*sin(4*t+wave)
+      const y=ground(x,z)+base+leaf+.383*abs(v)+curl*v*v*2.24+.0029*side*sin(9*t+wave)
+      // The weight of the chick has pressed the leaves flat under
+      // the hurt wing and wire. Keep a soft bank behind her.
+      const m=smoothstep(-x,.001,.016)*smoothstep(z,-.054,-.016)
+      const pressed=Math.min(y,.012+.053*(-x)-.147*z)
+      return [x,y+(pressed-y)*m+vein,z]
+    }
+    const upper=[0x3a924f,0x428245,0x278467,0x65a94b,0x195944,0x367238][k%6]
+    const shade=(t,s)=>{
+      const shade=.141+.578*t+.047*sin(17*t+wave)+.234*abs(s)
+      const tint=mix(0x0e3231,upper,shade)
+      return mix(tint,0xc8d965,(abs(s)>.93?.201:.0)+.13*Number(s>0)*t)
+    }
+    for(let i=0;i<21;i++){
+      const t=i/21,u=(i+1)/21
       for(const d of [-1,1]){
-        const edge=d>0?0x277456:0x509451
-        pen.face([0x113e39,0x216352,edge,0x183841],rib(t),rib(u),rib(u,d),rib(t,d))
-        if(i%2 && i<8)pen.rod(rib(t),rib(t+.2,d*.88),.00038,0x6e9e54,3)
+        for(let j=0;j<5;j++){
+          const b=j*d/5,m=(j+1)*d/5
+          face([shade(t,b),shade(u,b),shade(u,m),shade(t,m)],rib(t,b),rib(u,b),rib(u,m),rib(t,m))
+        }
+        if(i%3===1&&i<17){
+          const v=k=>rib(t+k*.109,d*k*.83,.000148)
+          const w=k=>rib(t+k*.109+.0029*(1-k),d*k*.83,.000152)
+          for(let l=0;l<5;l++)face(mix(upper,light,.136),v(l/5),v((l+1)/5),w((l+1)/5),w(l/5))
+        }
       }
+      rod(rib(t),rib(u),.00056*(1-.7*t),mix(0x345e3d,0xcbdb71,.26+.36*t),5,false)
     }
     if(k%2===0)ribs.push(rib)
   }
   const leaves=pen.finish('Rain · curled leaves',0,c.g.y)
-  pen.turned(0,0,0,[[0,.002,0x096b6e],[.002,.003,0x86cac1],[.004,.001,0xe6fbe1]],7)
-  const drop=pen.finish('Rain · beads of water')
+  const flex=cutWire(leaves,paper)
+  // Her hand follows the slope. The leaves in its path fold down,
+  // starting at the tips, then spring back behind her wrist.
+  const foliage=leaves.geometry.attributes.position
+  const rest=foliage.array.slice()
+  const fold=(x,y,z)=>{
+    const d=.68*x+.733*z
+    const depth=smoothstep(d,-.022,.038)
+    const reach=1-smoothstep(abs(.733*x-.68*z),.062,.103)
+    return Math.max(0,y+.011+.053*depth)*smoothstep(d,-.027,.005)*reach
+  }
+  const bend=Float32Array.from({length:foliage.count},(_,i)=>fold(...rest.subarray(3*i,3*i+3)))
+  let last=0
+  const drop=bead()
+  drop.name='Rain · beads of water'
   const drops=ribs.map((rib,i)=>{
     const bead=i?drop.clone():drop
     leaves.add(bead)
@@ -91,6 +218,13 @@ function shelter(c,paper){
   return visible=>{
     leaves.visible=visible
     if(!visible)return
+    flex(c)
+    const weight=smoothstep(c.local.wing||0,.197,.57)*(1-smoothstep(c.local.up||0,.17,.66))
+    if(last!==weight){
+      for(let i=0;i<bend.length;i++)foliage.setY(i,rest[3*i+1]-weight*bend[i])
+      foliage.needsUpdate=true
+      last=weight
+    }
     for(let i=0;i<streaks.count/3;i++){
       const t=(i*.62+c.time*(3+.26*sin(i)))%1
       const x=.198*sin(i*2.4)+.047*t,y=.24-.32*t,z=.16*cos(13*i)
@@ -101,54 +235,27 @@ function shelter(c,paper){
     streaks.needsUpdate=true
     drops.forEach((m,i)=>{
       const t=(c.time*.72+i*.38)%1
-      m.position.fromArray(ribs[i](.94-.51*t*t))
+      const [x,y,z]=ribs[i](.94-.51*t*t)
+      m.position.set(x,y-weight*fold(x,y,z),z)
       m.scale.setScalar(sin(PI*t)**.4)
     })
   }
 }
 
-// The wet primaries trail on the leaf. Hinge the fan at the shoulder so
-// the tips come off the ground together and then fall under their weight.
-function hurtWing(down,paper){
-  const pen=workshop(down,paper,{x:0,z:0})
-  for(let i=0;i<8;i++){
-    const angle=-.59+.13*i, length=.041+.018*sin(.4+i*.5)
-    const vane=(t,w=0)=>{
-      const span=t*length, width=w*.005*sin(PI*t)**.72
-      return [-span*cos(angle)+width*sin(angle),-(.025-.0028*i)*t*t+.004*sin(PI*t)-.001*w*w,
-        -span*sin(angle)-width*cos(angle)]
-    }
-    for(let j=0;j<9;j++){
-      const t=j/9,u=(j+1)/9
-      for(const side of [-1,1]){
-        const edge=j===7?gold:side<0?0x18384c:0x457a78
-        const dye=j<3?0xcb763b:j===7?light:0x65afa1
-        pen.face([dye,dye,edge,edge],vane(t),vane(u),vane(u,side),vane(t,side))
-      }
-    }
-  }
-  const wing=pen.finish('Pip · rain-soaked wing')
-  wing.position.set(-.021,.034,-.004)
-  return wing
-}
-
-// The chick and the folded silk are the same ones seen in the old window.
 // Keep the sling on the breathing part of this instance, clear of the head.
 export function sickbed(c) {
-  const memory=makeMemory(c.root), sill=c.sites.basket
-  const [down,silk]=memory.group.children[0].children
-  const head=down.children[0]
+  const memory=makeFledgling(c.root,c.sunbird),sill=c.sites.basket
+  const {group,down,silk}=memory
   const paper=paint(c.gardens), origin={x:0,z:0}
   const leaves=shelter(c,paper)
-  const wing=hurtWing(down,paper)
   const band=workshop(down,paper,origin)
   for(let i=0;i<20;i++){
     const p=(i,j)=>{
       const a=i*PI/10
-      return [-.022+.014*cos(a),.027+.019*sin(a)+.003*j,-.013+.008*j]
+      return [-.0071+.0049*cos(a),.0142+.0093*sin(a)+.0012*j,-.005+.0038*j]
     }
     for(let j=-1;j<=1;j++){
-      const dye=j===0?0xe5954e:0xffe8b3
+      const dye=j===0?0xcb6934:0xffe8b3
       band.face([dye,dye,light,light],p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1))
     }
   }
@@ -169,52 +276,49 @@ export function sickbed(c) {
     }
   }
   const spoon=pen.finish('Pip · folded leaf')
-  pen.turned(0,0,0,[[-.006,.001,0xeb721d],[-.003,.005,gold],[.001,.006,0xffffab],[.008,.001,light]],14)
-  const dew=pen.finish('Pip · flower nectar')
+  const dew=bead(true)
+  dew.name='Pip · flower nectar'
+  memory.group.add(dew)
   const bill=new T.Vector3()
-  return ()=>{
+  function tend(){
     const s=c.local,found=s.phase==='rain'
     leaves(found)
-    const age=c.time-(s.sip??Infinity), lift=smoothstep(age,.43,1.51)
-    const sip=smoothstep(age,0,.23)-smoothstep(age,.43,.82)
+    const age=c.time-(s.sip??Infinity), lift=smoothstep(age,.51,1.2)
+    const sip=smoothstep(age,0,.23)-smoothstep(age,.445,.82)
+    const beadSize=1-smoothstep(age,.23,.44)
     const peep=smoothstep(c.callAge,0,.32)-smoothstep(c.callAge,.57,1.32)
     const waking=s.phase==='nurse' && c.line?.index===0
-    const awake=waking?smoothstep(c.elapsed,1.93,3.32):1
-    const pose=found?.46+.97*peep:waking?.28+1.48*awake:
-      c.callAge<1.7?3.9+c.callAge:1.6+(c.time%2.2)
-    memory.update(pose,found?c.g:sill)
+    const awake=waking?smoothstep(c.elapsed,.5,1.42):1
+    const blink=found&&s.lifting?smoothstep(c.elapsed,.34,.806)-smoothstep(c.elapsed,.931,1.58):0
+    const strain=smoothstep(c.callAge,.61,1.29)-smoothstep(c.callAge,1.33,1.64)
+    const chirp=smoothstep(c.callAge,0,.137)*(1-smoothstep(c.callAge,.26,.526))
+    group.position.copy(found?s.chickAt||c.g:sill)
     down.visible=c.hidePip
-    wing.visible=found
-    sling.visible=!found
-    silk.visible=!found
-    down.rotation.x=-.112*sip
-    if(found){
-      const strain=smoothstep(c.callAge,.61,1.29)-smoothstep(c.callAge,1.33,1.64)
-      wing.rotation.z=-.44*strain+.024*sin(c.time*28)
-      head.rotation.z+=.09*sin(c.time*10)*peep
-      head.rotation.x+=.06*sin(c.time*6)-.14*peep
-      down.position.y+=.001*sin(c.time*7)
-    }else{
-      head.rotation.x+=.046*sin(c.time*3)-.16*(smoothstep(age,.5,.74)-smoothstep(age,.74,1.21))
-      head.rotation.y+=.11*lift+.09*peep
-    }
+    sling.visible=silk.visible=!found
+    down.rotation.x=-.101*sip
+    down.position.y=(found?.0049:-.00326)+.00038*sin(c.time*6.52)+.00064*peep
+    const raise=(s.wing||0)*(.178+.822*smoothstep(s.press||0,.234,.795))
+    memory.pose({time:c.time,found,peep,awake,blink,sip,strain:.38*strain,lift,chirp,raise,up:s.up||0})
     const offer=s.phase==='nurse'&&(!c.line||c.line.shot===s.pip)
     const away=offer && c.line?1-smoothstep(c.elapsed,.16,2.02):lift
-    spoon.position.set(.013+away*.13,.079+.084*away+.001*sin(c.time*2),.057+.205*away)
+    spoon.position.set(-.0006+away*.115,.027+.072*away+.0006*sin(c.time*2),.035+.183*away)
     if(sip){
-      head.updateMatrix()
-      down.updateMatrix()
-      bill.set(0,.002,.045).applyMatrix4(head.matrix).applyMatrix4(down.matrix)
-      bill.y+=.006
+      memory.tip(bill)
+      // The last bead runs off the leaf onto the tip of the bill.
+      bill.z+=.00116+.00158*beadSize
+      bill.y+=.00257+.00061*(1-beadSize)
       spoon.position.lerp(bill,sip)
     }
     spoon.rotation.set(-.2,.37+.21*lift,.08*sin(c.time))
     dew.position.copy(spoon.position)
-    dew.position.y-=.006+.002*smoothstep(age,0,.3)
-    dew.scale.setScalar(1-smoothstep(age,.23,.44))
+    dew.position.y-=.00395+.00035*(1-beadSize)
+    dew.scale.setScalar(beadSize)
     spoon.visible=offer || (s.phase==='fed' && age<1.51)
+    s.spoon=spoon.visible?spoon.localToWorld(new T.Vector3(0,.014,.139)):null
     dew.visible=spoon.visible && age<.44
   }
+  tend.dispose=memory.dispose
+  return tend
 }
 
 const wildlifePaint=()=>new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false})
@@ -225,7 +329,7 @@ function flap(model,angle){
 
 // Linger and the butterflies settle around the bird. Whistle and they
 // scatter in a turning column. The closest one hesitates on the rim.
-export function butterflies(c) {
+export function butterflies(c,centre=c.sites.basket) {
   const paint=wildlifePaint()
   const models=[insectModel(paint,'blue'),insectModel(paint,'gold')]
   const cloud=Array.from({length:7},(_,i)=>models[i%2].clone())
@@ -237,9 +341,11 @@ export function butterflies(c) {
       const flee=Math.max(0,away-.043*i)
       const a=2.4*i+.25*sin(t)+1.1*flee+(1-fold)*sin(t*1.6)
       const r=.143+.018*(i%3)+(1-fold)*(.35+.15*cos(t*2.4))+flee*(.67+.15*cos(i))
-      const b=c.sites.basket
-      m.position.set(b.x+r*sin(a),b.y+.019+(1-fold)*(.24+.15*sin(t*3))+flee*(.63+.36*sin(i)),
-        b.z+Math.max(-.12,r*cos(a))+.45*flee)
+      const b=centre
+      // Gather beyond the open hand, leaving the lane to the lens clear.
+      m.position.set(b.x+r*sin(a),b.y+.067+(1-fold)*(.24+.15*sin(t*3))+flee*(.63+.36*sin(i)),
+        b.z-.18-.39*Math.abs(r*cos(a))-.19*flee)
+      m.scale.setScalar(.58+.11*(i%3))
       m.rotation.set(.12*sin(t),a+PI,.21*sin(t*2),'YXZ')
       flap(m,.72+(.17+.56*smoothstep(1-fold+flee,0,.36))*sin(t*(30-18*fold)))
       m.visible=flee<3
@@ -247,8 +353,10 @@ export function butterflies(c) {
   }
 }
 
+export const raceTime=high=>high?4.64:5.17
+
 export function swallows(c,start,track,end,high) {
-  const first=swallowModel(wildlifePaint()), flock=[first,first.clone(),first.clone()]
+  const flock=Array.from({length:3},forkTail),first=flock[0]
   c.root.add(...flock)
   // Approach the arch level with the eaves, then cut around its river
   // side. Distance along the curve keeps the birds moving through the turn.
@@ -257,7 +365,7 @@ export function swallows(c,start,track,end,high) {
   // The flock flies on to the hat but the timer stops at the final garland,
   // on the same plane as Pip. Sample arc length at each authored control point.
   const lengths=path.getLengths((track.length+1)*48)
-  const run=lengths[track.length*48],duration=high?4.64:5.17
+  const run=lengths[track.length*48],duration=raceTime(high)
   const pace=(run-1.17)/duration
   const distance=t=>t*pace+1.17+(high?.7:3.15)*sin(PI*Math.min(1,t/duration))
   const splits=track.map((point,i)=>{
@@ -286,7 +394,7 @@ export function swallows(c,start,track,end,high) {
       m.visible=scale>0
       m.scale.setScalar(scale)
       m.rotation.set(.07*sin(7*t+i),Math.atan2(dir.x,dir.z)+a,.16*sin(17*k+i)-.44*Math.min(1,a),'YXZ')
-      flap(m,.15+(.63+.35*cos(3*t+i))*sin(35*t+2*i))
+      flySwallow(m,35*t+2*i,smoothstep(cos(3*t+i),-.91,.39))
     }
   }
   // At the line only the fork-tail that set the time is in the close-up.
@@ -295,7 +403,7 @@ export function swallows(c,start,track,end,high) {
     first.position.copy(p)
     first.scale.setScalar(1)
     first.rotation.set(-.04,yaw,bank,'YXZ')
-    flap(first,.16+.79*sin(15*t+.8))
+    flySwallow(first,15*t+.8,.94)
   }
   return {draw,duration,splits,rival,hide(){for(const m of flock)m.visible=false}}
 }
@@ -329,32 +437,6 @@ export function wingFlash(c){
   return strength=>{
     sheen.visible=strength>0
     sheen.material.opacity=strength
-  }
-}
-
-// The Captain's binding silk carries the same saffron stripes as the
-// gardener's sling. Keep the loose end hanging down as the wrist turns.
-export function binding(c){
-  const pen=workshop(c.root,paint(c.gardens),{x:0,z:0})
-  const fold=(i,j)=>{
-    const u=i/10,t=j/28
-    const width=.057+.057*smoothstep(t,0,.4)
-    return [(u-.5)*width+.025*sin(t*5),-.34*t+.013*t*sin(u*5),
-      .014*sin(9*u+t*3)+.018*sin(t*8)]
-  }
-  for(let i=0;i<10;i++)for(let j=0;j<28;j++){
-    const thread=i===0||i===9?gold:j===22||j===24?0xd97839:0xffedcc
-    pen.face([thread,light,thread,thread],fold(i,j),fold(i+1,j),fold(i+1,j+1),fold(i,j+1))
-  }
-  const sash=pen.finish('Captain · binding silk')
-  let hand
-  return (actor,unroll)=>{
-    hand??=actor?.getObjectByName?.('Spine')?.children.filter(o=>o.name==='Wrist').at(-1)
-    sash.visible=!!hand && unroll>0
-    if(!sash.visible)return
-    hand.localToWorld(sash.position.set(0,-62,0))
-    sash.scale.y=unroll
-    sash.rotation.set(.11*sin(5*c.time),-.48+.14*cos(3*c.time),.18*sin(4*c.time))
   }
 }
 

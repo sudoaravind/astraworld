@@ -1,14 +1,11 @@
 import * as T from '../vendor/three.js'
-import {lastFlight} from './freedom-release.mjs'
-import {ease,offset,pairShot,shot} from './freedom-flight.mjs'
+import {CatmullRomCurve3,Vector3} from '../vendor/three.js'
+import {hold} from './direction.mjs'
+import {otherSeat} from './freedom-release.mjs'
+import {bearing,between,ease,offset,shot} from './freedom-flight.mjs'
 
-const titles=[
-  ['A S T R A   W O R L D','The Third Note'],
-  ['I N   F L I G H T','Pip & the golden bird'],
-  ['A T   T H E   W I N D O W','The Gardener'],
-  ['F O R   T U R N I N G   B A C K','Thank you'],
-]
-const duration=4.2
+const {sin,cos,atan2,PI,min}=Math
+const titles=[['A S T R A   W O R L D','The Third Note']]
 
 // A single transparent leaf in front of the lens. Keep the stage live
 // behind it, including falling petals, shadows and the birds' breathing.
@@ -25,7 +22,8 @@ function lettering(c) {
   leaf.renderOrder=500
   c.root.add(leaf)
   let last
-  return (index,opacity)=>{
+  return (view,opacity)=>{
+    const index=0
     if(index!==last){
       last=index
       const [credit,name]=titles[index]
@@ -58,49 +56,77 @@ function lettering(c) {
       }
       map.needsUpdate=true
     }
-    const {eye,target,fov}=c.shot
+    const {eye,target,fov}=view
     const depth=.45, height=2*depth*Math.tan(fov*Math.PI/360)
     const width=height*Math.min(.98,1.12*c.camera.aspect)
     leaf.position.copy(eye).lerp(target,depth/leaf.position.distanceTo(target))
     leaf.lookAt(eye.x,eye.y,eye.z)
-    leaf.translateY((index===0?.314:.213)*height)
-    if(index===0 && c.local.perch===c.local.spots.branch)
-      leaf.translateX(.343*height*ease((c.camera.aspect-1)/.68))
+    leaf.translateY(.282*height)
     leaf.scale.set(width,width/4,1)
     paint.opacity=opacity
   }
 }
 
-export function credits(c) {
-  const sign=lettering(c)
-  const {perch,spots:{branch,window}}=c.local
-  const {basket}=c.sites
-  return age=>{
-    const index=Math.floor(age/duration), t=age/duration-index, k=ease(t)
-    c.cinematic=index<titles.length-1
-    if(index>=titles.length)return c.next()
-    // The feather in the old cradle is the one visible in the prologue.
-    // Revisit it before she opens that wing over the inlet.
-    switch(index){
-      // Leave the type in the sky. At the rose, look past the trunk
-      // with the Gardener framed between the two birds.
-      case 0:{
-        const narrow=ease((1.37-c.camera.aspect)/.74)
-        c.shot=perch===window?
-          shot(offset(window,-.063,.087,.01),-.349+.031*k+narrow*(.156-.021*k),
-            -.052+.033*narrow,-.12+.011*k-.072*narrow,48+13*narrow):
-          pairShot(c,offset(branch,-.078,.081,-.018),-.261-.009*k,-.039,.477-.033*k,41)
-        break
-      }
-      case 1:c.shot=perch===window?
-        pairShot(c,offset(window,-.061,.057,.01),.081-.157*k,.082-.05*k,.33-.04*k,40):
-        pairShot(c,offset(branch,-.095,.061,.01),-.112+.2*k,.066-.04*k,-.43+.07*k,40);break
-      case 2:c.shot=shot(offset(basket,.046+.128*k,.15-.04*k,.04+.073*k),-.23+.18*k,.23-.13*k,.64-.39*k,41);break
-      case 3:
-        c.local.flying=true
-        c.shot=lastFlight(c,t)
-        break
-    }
-    sign(index,ease(t*5)*ease((1-t)*5))
-  }
+const duration=5.38
+export function skyPath(spot,perch){
+  const route=spot.window===perch?[
+    perch,offset(perch,.053,.079,.117),offset(perch,.149,.521,.578),
+    offset(perch,.659,.908,1.373),offset(perch,1.016,1.171,2.844)
+  ]:[perch,offset(perch,.042,.051,.116),offset(perch,.264,.311,.806),offset(perch,.164,.688,1.73)]
+  route.push(...[[51.31,6.545,44.779],[50.581,6.728,47.079],[48.036,6.891,50.15],
+    [43.199,7.379,53.38],[36.025,7.667,55.49],[30.29,7.867,55.391]].map(a=>new Vector3(...a)))
+  return new CatmullRomCurve3(route.map(q=>new Vector3().copy(q)))
 }
+
+export function free(c,fly){
+  const l=c.local
+  const home=l.perch,b=otherSeat(l)
+  const path=skyPath(l.spots,home)
+  c.shot=null
+  c.prompt('')
+  c.silentCall=c.lock=true
+  c.variant=l.perch===l.spots.window?'window':'branch'
+  const end=()=>{
+    if(fly){
+      const q=path.getPointAt(1),v=path.getTangentAt(1)
+      const heading=atan2(-v.x,v.z)
+      c.spawn(q,q.clone().add(v))
+      c.g.speed=6.51
+      c.relay={fly:true,friend:offset(q,-.156,.06,-.179),heading}
+    }else c.relay={fly:false,friend:b,window:l.perch===l.spots.window}
+    c.next()
+  }
+  if(!fly)return end()
+  const title=lettering(c)
+  l.phase='flying'
+  c.sound('wing')
+  const turn=(a,b,t)=>a+t*atan2(sin(b-a),cos(b-a))
+  l.outgoing=()=>{
+    const t=min(1,c.elapsed/duration)
+    const u=(t**1.91)*(.71+.29*ease(t/.25))
+    const k=ease(t/.183)
+    const s=ease(t/.419)
+    const q=path.getPointAt(u),v=path.getTangentAt(u)
+    const r=path.getPointAt(Math.max(0,u-.0034))
+    const yaw=turn(-bearing(home,b),atan2(-v.x,v.z),k)
+    c.perched=t<.032
+    Object.assign(c.g,{x:q.x,y:q.y,z:q.z,heading:yaw,chase:yaw,pitch:v.y*k,bank:-.43*sin(PI*2*u),speed:6.51*k})
+    const side=offset(r,-.173*ramp(t)*v.z,.047,.173*ramp(t)*v.x)
+    const h=between(b,side,ease((t-.061)/.161))
+    h.y+=.086*sin(PI*ease((t-.063)/.179))
+    l.friend=h
+    const bird=c.bird('Royal',h,turn(bearing(b,home),-yaw,ease((t-.047)/.19)),t<.078,1.08)
+    bird.rotation.z=.317*sin(5*PI*u)
+    const aim=between(q,h,.478)
+    const back=.441+s*.156
+    const angle=1.91*(1-ease(t/.337))
+    const az=angle+atan2(v.x,v.z)*s
+    const view=shot(aim,-back*sin(az),.053-.061*ease((t-.189)/.39),-back*cos(az),47)
+    view.focus=0
+    title(view,ease((t-.302)/.152)*(1-ease((t-.796)/.173)))
+    return view
+  }
+  c.say([hold(duration,()=>l.view)],end)
+}
+
+const ramp=t=>.83+.17*sin(PI*t)

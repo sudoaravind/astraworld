@@ -1,4 +1,5 @@
 import * as T from '../vendor/three.js'
+import {ringneck} from './ringneck.mjs'
 import { makeHuman } from '../story/human.mjs'
 import { makeGlbLibrary } from '../story/cast-glb.mjs'
 
@@ -402,9 +403,24 @@ function birdShape(colours,material){
   return root
 }
 
+// The flock has a fixed set of plumages. Paint each one once and give
+// each scene its own disposable buffers, shared by birds of that colour.
+const patterns=new Map()
 function songbird({model,index,material,templates}){
   const colours=model==='Royal'?royal:model==='Parrot'?parrot:flock[index%flock.length]
-  if(!templates.has(colours))templates.set(colours,birdShape(colours,material))
+  if(!templates.has(colours)){
+    if(!patterns.has(colours))patterns.set(colours,birdShape(colours,material))
+    const model=patterns.get(colours).clone()
+    const copies=new Map()
+    model.traverse(part=>{
+      if(!part.isMesh)return
+      const g=part.geometry
+      if(!copies.has(g))copies.set(g,g.clone())
+      part.geometry=copies.get(g)
+      part.material=material
+    })
+    templates.set(colours,model)
+  }
   const root=templates.get(colours).clone()
   const part=name=>root.getObjectByName(name)
   const body=part('Breast'), head=part('Head'), eyes=part('Eyes'), jaw=part('Lower bill')
@@ -445,9 +461,9 @@ function songbird({model,index,material,templates}){
 // A role can be a rig factory or a local GLB descriptor. Numbered characters
 // inherit their base role unless given an entry of their own.
 export const registry={
-  Gardener:human, Captain:human, Guard:human, Scout:human, Catcher:human,
+  Gardener:human, Keeper:human, Captain:human, Guard:human, Scout:human, Catcher:human,
   Merchant:human, Villager:human, Child:human,
-  Royal:songbird, Parrot:songbird, Flock:songbird,
+  Royal:songbird, Parrot:ringneck, Flock:songbird,
 }
 
 // A named file lets artists compare new models against the normal cast without
@@ -508,7 +524,7 @@ export function speech(t,line){
   return weight*(.53+.29*sin(t*23)+.18*sin(t*35))*(.74+.26*sin(t*6.8))
 }
 
-const voices={Scout:'Guard',Parakeet:'Parrot','Royal bird':'Royal','First bird':'Royal'}
+const voices={Mullai:'Gardener','First bird':'Royal','Fruit seller':'Merchant0',Coppersmith:'Merchant1','Flower seller':'Merchant2',Scout:'Guard',Parakeet:'Parrot','Royal bird':'Royal'}
 
 export function makeActors(c){
   const people=new Map(), birds=new Map(), templates=new Map(), loading=new Set(), failures=[]
@@ -541,7 +557,7 @@ export function makeActors(c){
   function create(name,isBird){
     const model=name.replace(/\d+$/,''), index=Number(name.slice(model.length))
     const role={name,model,index,material,templates}
-    const standard=isBird?songbird:human
+    const standard=isBird?songbird:c.portrait??human
     const entry=demo&&name==='Gardener'?indigoGardener:
       c.castModels?.[name]??c.castModels?.[model]??registry[name]??registry[model]??standard
     const group=new T.Group()
@@ -567,7 +583,7 @@ export function makeActors(c){
       group.userData.castModel=label
     }
     function paintDefault(){
-      if(!usingDefault)install(standard(role),'painted',true)
+      if(!usingDefault)install(standard===c.portrait?standard(role,c):standard(role),standard===c.portrait?'river court':'painted',true)
     }
     function fallback(error){
       if(disposed)return
@@ -584,12 +600,11 @@ export function makeActors(c){
       frame.dialogue=speaking?c.line:null
       frame.elapsed=c.elapsed??0
       frame.speech=speaking && frame.action!=='whistle'?speech(c.elapsed??time,c.line):0
-      // Only acknowledge Pip in front of the figure. A sentry on patrol
-      // must not turn to follow a player sneaking up from behind.
+      // A glance follows the bird only when she is in the actor's eyeline.
       frame.look=null
       if(!isBird && c.g && (model==='Gardener'||speaking||frame.action==='point')){
         const dx=c.g.x-group.position.x, dz=c.g.z-group.position.z, a=group.rotation.y
-        if(dx*sin(a)+dz*cos(a)>.58*Math.hypot(dx,dz))frame.look=c.g
+        if(dx*sin(a)+dz*cos(a)>.21*Math.hypot(dx,dz))frame.look=c.g
       }
       try{rig.pose(frame)}
       catch(error){
@@ -598,7 +613,7 @@ export function makeActors(c){
         rig.pose(frame)
       }
     }
-    if(entry===standard)paintDefault()
+    if(entry===standard || entry===human)paintDefault()
     else try{
       const factory=typeof entry==='function'
       const next=factory?entry(role):glb(role,{
@@ -639,16 +654,18 @@ export function makeActors(c){
     return group
   }
   function actor(name,p,heading=0,action='idle',amount=1,blocking){
-    return place(people,name,p,heading,action,amount,false,1,blocking)
+    const figure=place(people,name,p,heading,action,amount,false,1,blocking)
+    if(name==='Gardener')c.mullai=figure
+    return figure
   }
-  function bird(name,p,heading=0,perched=false,scale=1){
-    return place(birds,name,p,heading,perched?'perch':'fly',1,!!perched,scale)
+  function bird(name,p,heading=0,perched=false,scale=1,blocking){
+    return place(birds,name,p,heading,perched?'perch':'fly',1,!!perched,scale,blocking)
   }
   function update(dt=0){
     time+=dt
     // Anchor Pip's toes to the pale fabric. The lining sits just under
     // the basket's origin and the rig's feet are 29 mm below its centre.
-    if(c.basket){
+    if(c.basket&&c.id!==22){
       const {g,basket:b}=c
       const seated=c.perched && !c.hidePip && Math.hypot(g.x-b.x,g.z-b.z)<.1 && abs(g.y-b.y-.029)<.013
       if(seated){

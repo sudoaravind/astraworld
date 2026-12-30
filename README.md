@@ -4,13 +4,13 @@ Run `make run` with Python 3 and open [Astra World](http://localhost:8080/). The
 
 ## The Third Note
 
-Choose **Begin story** in Free Flight, press **Enter**, or [play The Third Note](http://localhost:8080/?mode=story). A gardener once healed Pip's wing and left his window open. Three years later she returns, just as the king asks him to catch a second golden bird.
+Choose **Begin story** in Free Flight, press **Enter**, or [play The Third Note](http://localhost:8080/?mode=story). Mullai once nursed Pip through a broken wing. Three years later, a bird under the palace finishes their private whistle.
 
-Press **X** to call through the rain. **Enter** advances a line, **P** switches autoplay, **K** skips the current conversation and **Esc** opens the pause menu. Fly with **WASD**, rise with **Space** and dive with **Shift**. On a touchscreen, drag on the sky. The story saves at each scene and leaves the gardens open after the credits.
+Call with **X**, then hold **Space** to lift Pip’s wing. Fly with **WASD**, rise with **Space** and dive with **Shift**. Hold **B** for a power stroke or **V** to tuck. Drag on the sky on a touchscreen. **Enter** chooses the first action or advances a caption. **P** toggles autoplay, **K** skips the conversation and **Esc** pauses.
 
-The [player and recording guide](docs/The-Third-Note.md) covers all 22 scenes, the controls, rehearsal and video export. The [cast guide](docs/Note-Cast.md) explains how to swap in new human or bird models. The [Blender set guide](docs/The-Third-Note.md#edit-the-scenery) links the editable workshop, aviary and cavern. Use `make films SCENES=1` to replace the opening at 60 fps in the game. Use `make record SCENES=1` for a separate review copy with gameplay, captions and sound.
+Pause a scene and choose **Free Flight from here** to explore its location. The [player guide](docs/The-Third-Note.md) includes routes, checkpoints and rehearsal links. Visit the [window](http://localhost:8080/?mode=free&start=window), [quay](http://localhost:8080/?mode=free&start=quay), [gallery](http://localhost:8080/?mode=free&start=gallery) or [river gate](http://localhost:8080/?mode=free&start=sluice) in Free Flight. Go under the red cloth and turn back toward daylight to fly out.
 
-The [playtest report](docs/The-Third-Note-Playtest.md) includes the three reviewers’ scores, a short review route and remaining limitations.
+Read the [script and alternate scenes](docs/The-Third-Note-Script.md) for both endings. Use the [cast guide](docs/Note-Cast.md) to rebuild Mullai B and the other actors or try a new performer. See [Edit the scenery](docs/The-Third-Note.md#edit-the-scenery) for the playable locations. `make films SCENES=1` updates the in-game opening. `make journey` records one continuous flight with chapter markers, captions and sound. The [playtest report](docs/The-Third-Note-Playtest.md) lists checks, review findings and remaining limits.
 
 ## The Garden That Let the River Through
 
@@ -114,8 +114,8 @@ On desktop, use the keyboard to fly. Dragging the mouse orbits the camera indepe
 
 Use Blender MCP to inspect and edit the live Blender scene. Keep editable scenes and references under `assets/<name>/`. Follow the [sunbird build instructions](assets/sunbird/README.md) and run `make sunbird` to copy the GLB into the browser game and run the tests.
 
-The bundled [Three.js](web/vendor/three.LICENSE.txt) runtime includes GLTFLoader. To regenerate it after installing the sunbird viewer dependencies, run the following from the project root.
+The bundled [Three.js](web/vendor/three.LICENSE.txt) runtime includes GLTFLoader. The [bundler](tools/build-renderer.cjs) lets static story atlases use a single WebGL texture upload. Free Flight keeps its existing upload path. To regenerate the runtime with the [sunbird viewer dependencies](assets/sunbird/README.md), run this command from the project root.
 
 ```sh
-NODE_PATH="$PWD/assets/sunbird/.work/node_modules" assets/sunbird/.work/node_modules/.bin/esbuild web/vendor/entry.js --bundle --format=esm --minify --outfile=web/vendor/three.js
+NODE_PATH="$PWD/assets/sunbird/.work/node_modules" node tools/build-renderer.cjs
 ```

@@ -1,209 +1,181 @@
-import test from 'node:test'
+import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { Group } from '../web/vendor/three.js'
-import { relief } from '../web/gardens/ground.mjs'
-import { makeSites } from '../web/story/sites.mjs'
-import { cottage } from '../web/story/landmark-cottage.mjs'
-import { makeCampaign } from '../web/note/campaign.mjs'
-import { scenes } from '../web/note/river.mjs'
+import {chapter,actions} from './note-sim.mjs'
+import {readSave} from '../web/note/campaign.mjs'
+import {cutDelta,inlet,throat} from '../web/note/inlet.mjs'
+import {ferryLog,snagTime} from '../web/note/river-drift.mjs'
+import {shoal} from '../web/note/river-art.mjs'
+import {offset,point as p} from '../web/note/river-camera.mjs'
+import {performanceClock} from '../web/note/capture.mjs'
+import {distance} from '../web/story/flight.mjs'
 
-const gardens=relief(readFileSync(new URL('../web/gardens/relief.bin',import.meta.url)))
-const sites=makeSites(gardens.height)
-const home=cottage({scene:new Group(),sites},null)
-const outdoors={height:gardens.height,blocked:(x,y,z,r=0)=>home(x,y,z,r)}
-const titles=Array.from({length:23},()=>({title:'Other chapter'}))
-const {abs,atan2,cos,hypot,sin}=Math
-
-// Drive the actual fixed-step flight and campaign clocks. The cast is
-// stubbed so that the tests also run without a WebGL context or assets.
-function start(id,hz=30){
-  let save=JSON.stringify({id,auto:false})
-  const game=makeCampaign({
-    scenes:{...titles,...scenes},gardens,sites,outdoors,
-    storage:{getItem:()=>save,setItem:(_,value)=>{save=value}},
-    mount(c){
-      c.root=new Group()
-      c.actor=()=>({})
-      c.bird=()=>({})
-      c.sound=(name,position)=>c.cues.push({name,position})
-      return {update(){},dispose(){}}
-    }
-  })
-  const step=input=>{
-    const ui=game.tick(1/hz,input??{})
-    game.current.cues.length=0
-    return ui
-  }
-  function fly(x,z){
-    for(let i=0;i<hz*9;i++){
-      const {g,line}=game.current
-      if(line||game.transitioning||hypot(g.x-x,g.z-z)<.72)return
-      const a=atan2(g.x-x,z-g.z)-g.heading
-      const turn=atan2(sin(a),cos(a))
-      step({turn:turn*2.3,thrust:abs(turn)<.65?Math.min(.8,hypot(g.x-x,g.z-z)/4):0})
-    }
-    assert.fail('Flight stalled on the way to '+x+', '+z)
-  }
-  function wait(seconds){
-    for(let i=0;i<hz*seconds && !game.transitioning;i++)step()
-  }
-  return {game,step,wait,fly,send:game.send,read:()=>JSON.parse(save)}
+function home(flags={}){
+  const a=chapter(14,flags,{places:true})
+  a.until(()=>a.c.line,6,{thrust:1})
+  return a
 }
 
-test('the confession waits for Pip, and either answer persists into the boat lesson',()=>{
-  for(const choice of ['window','branch']){
-    const {game,send,wait,step,read}=start(14)
-    const c=game.current
-    wait(3)
-    assert.equal(c.line,null)
-    if(choice==='branch')send('call')
-    for(let i=0;i<110&&!c.line;i++)step({thrust:1})
-    assert.equal(c.line.speaker,'Pip')
-    send('advance')
-    send('advance')
-    assert.match(c.line.text,/trap.*wing/)
-    send('skip')
-    wait(8)
-    assert.equal(game.transitioning,false)
-    assert.ok(c.lock)
-    send(choice==='window'?'main':'alt')
-    assert.equal(c.distance(sites.basket)<.1,choice==='window')
-    assert.equal(read().flags.riverReunion,choice)
-    send('skip')
-    step()
-    assert.equal(game.current.id,15)
-    for(let i=0;i<3;i++)send('advance')
-    assert.equal(game.current.line.text.includes('distance'),choice==='branch')
+function read(a){
+  const spoken=[]
+  while(a.c.line){
+    if(a.c.line.text)spoken.push(a.c.line.text)
+    a.send('advance')
+  }
+  return spoken
+}
+
+test('Pip can ask about either bird, take time and keep her distance after the confession',()=>{
+  for(const wing of [true,false]){
+    const a=home({wildAskedWing:wing})
+    const words=read(a)
+    assert.equal(words[0],wing?'Was it your wire?':'He knows our whistle.')
+    assert.ok(words.includes(wing?'I’d have taken you straight to the palace.':'I set the wire.'))
+    assert.ok(words.includes('One bird paid for the tiles.'))
+    assert.ok(words.includes('You let me think you just found me.'))
+    a.step(8)
+    assert.ok(a.c.perched)
+    assert.equal(a.s.phase,'space')
+    assert.equal(a.ui.main,'Fly to the river')
+    assert.equal(a.ui.alt,'Stay on the branch')
+    assert.equal(a.ui.extra,'Cross to her')
+    assert.equal(a.c.flags.riverReunion,undefined)
+    a.press(wing?'alt':'extra')
+    assert.ok(read(a).includes('Can you get us in?'))
+    assert.ok(a.game.transitioning)
+    a.tick(0)
+    const saved=readSave(a.storage)
+    assert.equal(saved.id,15)
+    assert.equal(saved.flags.riverReunion,wing?'branch':'window')
+    assert.equal(saved.flags.sawSnag,undefined)
   }
 })
 
-test('the lesson requires flight, a warning on the move, a nearby distraction and a fresh call',()=>{
-  const {game,send,step,wait,fly}=start(15)
-  const c=game.current
-  send('skip')
-  send('land')
-  assert.ok(!c.perched)
-  send('call')
-  wait(1)
-  assert.equal(c.local.boat.z,0)
-  send('main')
-  assert.equal(c.line,null)
-  send('call')
-  fly(1,5.5)
-  assert.ok(c.local.boat.z>.3)
-  send('main')
-  const stopped=c.local.boat.z
-  assert.equal(c.line.speaker,'Gardener')
-  send('skip')
-  send('alt')
-  assert.equal(c.line,null)
-  fly(4.5,5.5)
-  for(let i=0;i<56;i++)step({lift:1})
-  send('alt')
-  assert.equal(c.line,null,'too high above the sparrows')
-  for(let i=0;i<56;i++)step({lift:-1})
-  send('alt')
-  assert.equal(c.line.speaker,'Gardener')
-  send('skip')
-  fly(3.5,13)
-  wait(2)
-  assert.equal(c.local.boat.z,stopped)
-  assert.equal(game.transitioning,false)
-  send('call')
-  wait(5)
-  assert.ok(game.transitioning)
-  step()
-  assert.equal(game.current.id,16)
-})
-
-test('an unbroken straight flight meets a patrol across frame rates and recovers at a safe crossing',()=>{
-  for(const hz of [15,30,60,120]){
-    const {game,send,step}=start(16,hz)
-    const c=game.current
-    send('skip')
-    send('call')
-    for(let i=0;i<hz*16&&!c.line;i++)step({thrust:1})
-    assert.equal(c.line?.speaker,'Guard','at '+hz+' fps')
-    send('skip')
-    assert.ok(c.local.boat.z<c.g.z)
-    assert.ok(!game.world.blocked(c.g.x,c.g.y,c.g.z))
-    assert.equal(c.local.follow,false)
-    assert.equal(step().progress,null)
+test('the river gives Pip something to discover while Mullai waits, on either bank',()=>{
+  for(const side of [-1,1]){
+    const a=home({sawBolt:true})
+    const {c,s}=a
+    a.skip()
+    a.press('main')
+    a.step(2)
+    const early=s.log.at.x
+    a.step(snagTime)
+    assert.ok(early>ferryLog.x+1)
+    assert.ok(Math.abs(s.log.at.x-ferryLog.x)<.24)
+    c.spawn(offset(ferryLog,0,4,side*3),s.rest)
+    a.tick()
+    assert.ok(c.flags.sawSnag)
+    assert.equal(c.flags.ferryGap,undefined)
+    c.spawn(offset(ferryLog,0,.52,side*3),s.rest)
+    a.tick()
+    assert.equal(c.flags.ferryGap,side)
+    c.spawn(offset(s.rest,0,.15,.31),s.rest)
+    assert.equal(a.step(.1).main,'Settle on the branch')
+    a.press('main')
+    a.until(()=>s.phase==='space')
+    assert.equal(a.ui.main,'Cross to her')
+    a.press('main')
+    assert.ok(read(a).includes('I can’t lift the bolt by myself.'))
+    a.tick(0)
+    const next=a.game.current
+    assert.equal(next.id,15)
+    assert.equal(next.local.side,side)
+    assert.equal(next.flags.riverBank,side)
+    assert.equal(next.line.speaker,'Pip')
+    assert.match(next.line.text,side>0?/quay/:/near bank/)
   }
 })
 
-test('a warning prevents detection and distracting both patrols permits an escorted passage',()=>{
-  const {game,send,step,wait,fly}=start(16)
-  const c=game.current
-  send('skip')
-  send('land')
-  assert.ok(!c.perched)
-  send('call')
-  let danger
-  for(let i=0;i<180&&!danger;i++)danger=step({thrust:1}).progress
-  assert.ok(danger)
-  send('main')
-  const stopped=c.local.boat.z
-  wait(2)
-  assert.equal(c.line,null)
-  assert.equal(c.local.boat.z,stopped)
-  assert.equal(step().progress,null)
-  fly(4,12)
-  send('alt')
-  assert.ok(c.local.patrols[0].away>c.t)
-  send('call')
-  fly(3.4,27)
-  send('alt')
-  assert.ok(c.local.patrols[1].away>c.t)
-  fly(3.4,45)
-  fly(3.4,53)
-  wait(6)
-  assert.equal(c.line?.speaker,'Pip')
-  assert.ok(c.local.boat.z>48)
-  send('skip')
-  assert.ok(game.transitioning)
+test('a call signals a visible gap from above, a low pass speaks for itself',()=>{
+  for(const side of [-1,1])for(const high of [true,false]){
+    const {c,s,skip,step,press}=chapter(15,{}, {places:true})
+    skip()
+    c.spawn(offset(ferryLog,0,3,0),inlet)
+    press('call')
+    assert.ok(!s.side)
+    c.spawn(offset(ferryLog,0,high?4:.56,side*3),inlet)
+    step(.1)
+    if(high){
+      assert.ok(!s.side)
+      press('call')
+    }
+    assert.equal(c.flags.riverBank,side)
+    step(8.08)
+    assert.ok(Math.abs(s.boat.x-ferryLog.x)<4)
+    assert.ok(side*(s.boat.z-ferryLog.z)>2)
+  }
 })
 
-test('a pilot can avoid both lanterns by changing banks and must bring the boat through the hidden arch',()=>{
-  const {game,send,wait,fly}=start(16)
-  const c=game.current
-  send('skip')
-  const {blocked}=game.world
-  assert.ok(blocked(-3.4,1.4,48))
-  assert.ok(blocked(0,1.4,48))
-  assert.ok(blocked(3.4,5,48))
-  assert.ok(!blocked(3.4,1.4,48))
-  fly(-4,2)
-  send('call')
-  fly(-4,23)
-  wait(2)
-  fly(4,26)
-  fly(4,43)
-  wait(2)
-  assert.equal(c.line,null)
-  send('main')
-  fly(3.4,53)
-  wait(2)
-  assert.equal(c.line,null,'Pip reached the cave alone')
-  assert.equal(game.transitioning,false)
-  send('call')
-  wait(5)
-  assert.equal(c.line?.speaker,'Pip')
-  send('skip')
-  assert.ok(game.transitioning)
+test('flying over the tree costs rowing time but never strands the skiff',()=>{
+  const {c,s,skip,step}=chapter(15)
+  skip()
+  step(9)
+  assert.ok(s.boat.x>ferryLog.x)
+  assert.ok(!s.side)
+  c.spawn(p(4.8,7,55),inlet)
+  step(.1)
+  assert.ok(s.cautious)
+  assert.equal(c.flags.riverBank,undefined)
+  step(7)
+  assert.ok(s.boat.x<ferryLog.x)
 })
 
-test('the towpath remains perchable between solid columns and the sluice respects clearance',()=>{
-  const {game,send}=start(16)
-  const c=game.current
-  send('skip')
-  assert.ok(game.world.blocked(7.4,1.7,3))
-  assert.ok(!game.world.blocked(7.4,1.7,5))
-  c.spawn({x:7.4,y:1.7,z:5},{x:7.4,y:1.7,z:6})
-  send('land')
-  assert.ok(c.perched)
-  assert.ok(c.g.y>.64)
-  assert.ok(game.world.blocked(5.67,1.25,48,.1))
-  assert.ok(!game.world.blocked(5.67,1.25,48))
+test('ride the skiff through the water gate without a jump in seat, lens, keel or stroke',()=>{
+  const a=chapter(15,{}, {places:true,auto:true})
+  const clock=performanceClock(a.game,a.send)
+  // Stay aboard after the question about the wicker. Record the actual
+  // last outdoor frame, one tick before the transition becomes pending.
+  const ride=actions[15].filter(e=>e.at<10)
+  let last
+  for(let i=0;i<60*50&&!a.game.transitioning;i++){
+    last={bird:{...a.g},boat:{...a.s.boat},shot:a.c.shot,work:a.s.rowingWork}
+    clock(1/60,ride)
+  }
+  assert.ok(a.game.transitioning)
+  assert.equal(a.c.flags.riverBank,-1)
+  assert.ok(a.c.flags.riverBasket&&a.c.flags.skimmedCrossing&&a.c.relay.boarded)
+  a.tick(0)
+  const b=a.game.current
+  assert.ok(b.id===16&&b.local.boarded&&b.perched)
+  const matches=(outer,inside)=>assert.ok(distance(outer,offset(inside,cutDelta.x,0,cutDelta.z))<1e-10)
+  matches(last.bird,b.g)
+  matches(last.boat,b.local.boat)
+  matches(last.shot.eye,b.shot.eye)
+  matches(last.shot.target,b.shot.target)
+  assert.equal(last.shot.fov,b.shot.fov)
+  assert.equal(last.boat.axis,b.local.boat.axis)
+  assert.equal(last.work,b.local.rowingWork)
+  a.press('main')
+  assert.ok(!b.perched&&!b.lock&&!b.local.boarded)
+  assert.ok(b.g.speed>0)
+})
+
+test('either channel takes the boat around the broken pier and on to the landing',()=>{
+  for(const side of [-1,1])for(const rate of [30,60]){
+    const {s,c,game,run}=chapter(16)
+    run(actions[16].map(e=>e.turn?{...e,turn:e.turn*side}:e),26,rate)
+    assert.ok(game.transitioning)
+    assert.equal(c.flags.channelBank,side)
+    assert.deepEqual(c.relay,{moored:true,side})
+    assert.ok(Math.hypot(s.boat.x-.522,s.boat.z+.76)<.0001)
+  }
+})
+
+test('Pip fits through the middle of the pier but must show the skiff a wider passage',()=>{
+  const {c,s,step,press,game}=chapter(16)
+  assert.ok(c.blocked(shoal.x+1.2,1.4,shoal.z))
+  assert.ok(!c.blocked(shoal.x,1.4,shoal.z))
+  assert.ok(c.blocked(throat.x,3,throat.z))
+  c.spawn(p(shoal.x,1.4,shoal.z),throat)
+  step(8)
+  press('call')
+  assert.ok(!s.side&&s.boat.z<shoal.z-5)
+  assert.ok(!game.transitioning)
+  c.spawn(p(3.9,1.23,-15),throat)
+  assert.ok(!c.blocked(3.9,1.23,-15)&&c.blocked(3.9,1.23,-16))
+  press('land')
+  assert.ok(c.perched&&c.g.y>.64)
+  press('call')
+  assert.equal(s.side,1)
+  step(8)
+  assert.ok(s.boat.z>shoal.z&&!game.transitioning)
 })

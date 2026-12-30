@@ -92,7 +92,8 @@ export function makeWeather({scene,sites,gardens}) {
     const hidden=f.aerial || f.editing
     const daylight=free && (!sun || sun==='day')
     gardens.setLamplight(hidden || !free ? 0 : phase.z+.53*phase.y)
-    if(hidden || daylight){
+    const squall=free ? .46*ease(f.game.y,17,29) : 0
+    if(hidden || daylight && !squall){
       lighting(0,0,0,0)
       rain.visible=wind.visible=drops.visible=insects.visible=false
       mist.visible=!hidden && view.position.distanceTo(sites.falls)<90
@@ -104,7 +105,7 @@ export function makeWeather({scene,sites,gardens}) {
     // Entering a new chapter brings its weather in over a few seconds.
     // The last shower carries through the fall of the old tree.
     const clearing=step===24 ? ease(age,2,7) : Number(step>24)
-    const storm=free ? 0 : step===24 ? 1-clearing :
+    const storm=free ? squall : step===24 ? 1-clearing :
       T.MathUtils.lerp(priorStorm[step] ?? f.storm,f.storm,ease(age,0,2.6))
     const night=free ? phase.z : 0, dusk=free ? phase.y : 0
     const dawn=free ? phase.x : clearing

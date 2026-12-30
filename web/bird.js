@@ -148,6 +148,13 @@ export function rigBird(scene, gltf) {
   toes.x = 0
   const land = mixer.clipAction(clip.clone()).play()
   const leap = mixer.clipAction(clip.clone()).play()
+  // Borrow the stacked feathers from the perch, keeping legs retracted.
+  // The flying tuck has its own shoulder and wrist motion below.
+  const tuckClip=clip.clone()
+  tuckClip.tracks=tuckClip.tracks.filter(track=>track.name.startsWith('Plumage'))
+  const tucked=mixer.clipAction(tuckClip).play()
+  tucked.time=207/60
+  const tuckAngles = new T.Euler(0,0,0,'ZYX')
   const wingLift = new T.Quaternion(), wingAxis = new T.Vector3(0,1,0)
   // Restore the sampled pose first. Three skips writes on unchanged tracks,
   // including when the game is paused or the color editor is open.
@@ -155,18 +162,26 @@ export function rigBird(scene, gltf) {
     .map(part => [part, part.quaternion.clone()])
   const { smoothstep, damp } = T.MathUtils
   let cycle = 0, glide = 0, glance = 0, tilt = 0, nod = 0, wag = 0
-  let idle = 0, speed = 0, brake = 0
+  let idle = 0, speed = 0, brake = 0, tuckedBody = 0
   let settled, launching = false, laden = 0
 
   function update(game, dt, editing, f) {
     const time = game.ticks / 60
     const forward = Math.min(1, Math.max(0, game.speed / 4.8))
+    const manual = f?.step<0 && !f.gliding && !f.perched && !editing
+    const tuck = manual ? game.fold ?? 0 : 0
+    const closed = smoothstep(tuck,.32,1)
+    // Keep the tail in view as the wings reopen and the dive steepens.
+    tuckedBody = manual ? damp(tuckedBody, tuck, tuck > tuckedBody ? 18 : 7, dt) : 0
+    const stroke = manual && game.stroke>0
     const effort = Math.max(0, game.climb) / 2.55
+    const beating = manual ? Math.min(1,effort) : effort
     const cruise = smoothstep(forward, .54, .93) * (1 - effort)
     const soar = smoothstep(Math.sin(time * 3.3), -.2, .28)
-    const target = Math.max(smoothstep(-game.climb, .85, 2.4), cruise * (.08 + .9 * soar))
-    glide = damp(glide, target, 9, dt)
-    cycle = (cycle + dt * (.79 + .2 * forward + .26 * effort - .16 * glide)) % 1
+    const target = stroke ? 0 : manual && (game.soaring || game.flare) ? 1 :
+      Math.max(smoothstep(-game.climb, .85, 2.4), cruise * (.08 + .9 * soar))
+    glide = damp(glide, Math.max(tuck,target), 9, dt)
+    cycle = (cycle + dt * (.79 + (stroke ? .48 : 0) + .2 * forward + .26 * beating - .16 * glide)) % 1
     // Blend into touchdown at frame 190, fold through 207, then crouch and
     // spring on 287–310. Reverse an interrupted move along the same path.
     const perch = !!f?.perched
@@ -177,7 +192,8 @@ export function rigBird(scene, gltf) {
     const contact = editing ? 0 : smoothstep(settled, 0, launching ? .5 : .39)
     const push = launching ? 1 - smoothstep(settled,.84,1) : 0
     flight.time = editing ? 0 : cycle
-    flight.weight = 1 - contact
+    flight.weight = (1-contact)*(1-closed)
+    tucked.weight=closed*(1-contact)
     land.time = (launching ? 207 : Math.max(190,179 + settled*28)) / 60
     land.weight = contact * (1-push)
     leap.time = (310 - settled*23) / 60
@@ -186,7 +202,7 @@ export function rigBird(scene, gltf) {
     mixer.update(0)
     for (const [part, base] of pose) base.copy(part.quaternion)
     player.position.set(game.x, game.y, game.z)
-    const downstroke = wind(game,dt,time,cycle,glide,editing,contact)
+    const downstroke = wind(game,dt,time,cycle,glide,editing,Math.max(contact,tuck))
     const song = bill(editing ? null : f?.carry, editing ? 999 : f?.callAge ?? 999, time)
     if (editing) {
       for (const eye of eyes) eye.scale.y = 1
@@ -201,8 +217,21 @@ export function rigBird(scene, gltf) {
     const lift = launching
       ? .45 * smoothstep(settled,.51,.65) * (1-smoothstep(settled,.67,.87))
       : .32 * smoothstep(settled,.49,.61) * (1-smoothstep(settled,.66,.76))
+    // Lead with the wrists, sweep the arms back and only then stack
+    // the primaries. Use the same arc in reverse on a short tap.
+    const bend = smoothstep(tuck,0,.45)
+    const sweep = smoothstep(tuck,.08,1)
     for (const [bone, spread] of wings) {
-      bone.quaternion.slerp(spread, glide*(1-contact))
+      bone.quaternion.slerp(spread, glide*flight.weight)
+      if (tuck) {
+        const side = Math.sign(bone.position.x)
+        if (bone.parent === chest) {
+          tuckAngles.set(-.14-.46*sweep, -side*(.12-.20*sweep), side*(.39+.95*sweep))
+        } else {
+          tuckAngles.set(-.08*(1-sweep), side*.12*(1-sweep), side*(.6-.32*sweep))
+        }
+        bone.quaternion.slerp(wingLift.setFromEuler(tuckAngles),bend)
+      }
       if (lift && bone.parent === chest)
         bone.quaternion.premultiply(wingLift.setFromAxisAngle(wingAxis,-Math.sign(bone.position.x)*lift))
     }
@@ -233,13 +262,13 @@ export function rigBird(scene, gltf) {
     speed = damp(speed, forward, 4, dt)
     brake = damp(brake, Math.max(0, speed-forward)*2.9, 12, dt)
     const flare = Math.min(1, Math.abs(game.bank) + Math.max(0,-game.speed)*.42 + brake + wag*.68)
-    for (let i=0; i<tail.length; i++) tail[i].rotateY((4-i)*(.017+.065*flare))
-    fan.rotateX(.31*wag - .2*brake*(1-contact) + .21*contact + .09*song)
+    for (let i=0; i<tail.length; i++) tail[i].rotateY((4-i)*(.017+.065*flare-.04*tuckedBody))
+    fan.rotateX(-.1*tuckedBody + .31*wag - .2*brake*(1-contact) + .21*contact + .09*song)
     fan.rotateY(-.11*glance + .22*game.bank)
 
     // Rock around the grip with each breath. The perch is 3 cm below
     // the site centre, with the curved tips wrapping over its edge.
-    const streamline = forward * .33 * (1-contact)
+    const streamline = forward * (.33 - .14*tuckedBody) * (1-contact)
     const balance = contact * (.25 + .017*Math.sin(5.4*time) - .034*song)
     mesh.rotation.x = streamline + balance
     mesh.position.copy(toes).applyQuaternion(mesh.quaternion)
@@ -252,7 +281,7 @@ export function rigBird(scene, gltf) {
     // skull is still relative to the Blender chest bone, whose up is Z.
     const q = head.quaternion
     neck.quaternion.set(q.x,-q.z,q.y,q.w)
-    player.rotation.set(-game.pitch*.85*(1-contact), -game.heading, game.bank*(1-contact), 'YXZ')
+    player.rotation.set(-game.pitch*(.85-.4*tuckedBody)*(1-contact), -game.heading, game.bank*(1-contact), 'YXZ')
     return downstroke
   }
 

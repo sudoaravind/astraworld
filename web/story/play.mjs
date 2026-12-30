@@ -1,3 +1,4 @@
+import {makeOutcrop} from '../outcrop.mjs'
 import {navigation, bankAroundRoof} from './navigation.mjs'
 import {makeChallenges} from './challenges.mjs'
 import {makeWeave} from './weave.mjs'
@@ -58,7 +59,17 @@ export function makeAdventure(ctx, options, host) {
   if(options.has('start')||options.get('mode')==='free')story.mode='free'
   else if(options.get('mode')==='story' && story.mode!=='story')story.select(story.checkpoint===beats.length?'after':'story')
   else if(options.get('mode')==='after' && story.finished)story.select('after')
+  const outcrop=makeOutcrop(ctx)
+  const blocked=world.blocked
+  world.blocked=(x,y,z,r)=>blocked(x,y,z,r) || (story.step<0 && outcrop.blocked(x,y,z,r))
   const bow=new Vector3()
+  const spots=['safe','steps','palace','ridge','ravi','field']
+  const rides=[bow,outcrop.branch,...wildlife.backs,sites.nest,...spots.map(key=>sites[key])]
+  const touchdown=new Vector3()
+  let settling=0
+  function nearby(){
+    return rides.find(p=>p.y>0 && Math.hypot(p.x-g.x,p.z-g.z)<.34 && g.y>p.y-.09 && g.y<p.y+.5)
+  }
   let g, time=0, perch=null, route=null, landing=null, waypoint=null, prior=null, tilt=0
   const f={sites,boat,actors:people.actors,water:flood.water}
   const hud=makeHud(ctx,story,{action,choose,watch,point})
@@ -77,6 +88,7 @@ export function makeAdventure(ctx, options, host) {
   function cancelFlight() {
     route=landing=waypoint=null
     perch=null
+    settling=0
     story.resetCircle()
     tilt=0
     host.center()
@@ -219,10 +231,24 @@ export function makeAdventure(ctx, options, host) {
   function land() {
     if(near() && story.goal.action==='land')return settle(goal(),story.goal.site)
     if(perch){lift();return}
-    const spots=['safe','steps','palace','ridge','ravi','field']
-    if(story.step<24 || story.outcome.salvaged)spots.push('nest')
-    if(story.step>=24)spots.push('sapling')
-    let target=spots.map(key=>sites[key]).concat(bow).find(p=>distance(p,g)<2.5)
+    if(story.step<0){
+      const p=nearby() ?? perchBelow(g,world,world.water)
+      if(!p || g.y-p.y>.55 || world.blocked(p.x,p.y+.05,p.z,.035))return hud.tell('Come within half a metre of the perch')
+      if(Math.hypot(g.speed,g.climb)>2.2)return hud.tell('Brake before landing')
+      host.resetInput()
+      route=waypoint=null
+      g.fold=g.stroke=g.braking=0
+      g.creep=g.soaring=g.flare=false
+      touchdown.subVectors(g,p)
+      settling=.18
+      perchedAt(p)
+      rest(g,g)
+      return
+    }
+    const perches=spots.map(key=>sites[key])
+    if(story.step<24 || story.outcome.salvaged)perches.push(sites.nest)
+    if(story.step>=24)perches.push(sites.sapling)
+    let target=perches.concat(bow).find(p=>distance(p,g)<2.5)
     if(!target)target=perchBelow(g,world,world.water)
     if(!target)return hud.tell('Fly lower over a branch, roof or dry ground')
     settle(target)
@@ -285,7 +311,7 @@ export function makeAdventure(ctx, options, host) {
     }
   }
   function move(dt,controls){
-    const input=controls.turn||controls.lift||controls.thrust
+    const input=controls.turn||controls.lift||controls.thrust||story.step<0 && (controls.boost || !perch && controls.fold)
     const cut=story.cinematic
     if(cut && cut.t>=cut.duration)finishScene(false)
     if(weave.active)return
@@ -314,7 +340,7 @@ export function makeAdventure(ctx, options, host) {
     }
     if(perch){
       g.ticks+=dt*60
-      if(perch===bow)rest(g,bow)
+      if(story.step<0)g.reserve=Math.min(1,g.reserve+dt*.8)
       return
     }
     if(route){
@@ -331,8 +357,11 @@ export function makeAdventure(ctx, options, host) {
       }
     }else{
       if(story.goal?.action==='circle')controls=bankAroundRoof(g,goal(),controls)
-      g.frame(dt,controls)
-      drift(g,world,sites,storm(story.step),dt,time)
+      if(story.step<0)g.frame(dt,{...controls,manual:true})
+      else {
+        g.frame(dt,controls)
+        drift(g,world,sites,storm(story.step),dt,time)
+      }
     }
     const beat=story.goal
     if(!waypoint && !story.cinematic && beat && (!route || story.assist) &&
@@ -393,6 +422,18 @@ export function makeAdventure(ctx, options, host) {
     landmarks.update(f)
     routes.update(f)
     wildlife.update(f)
+    outcrop.update(f)
+    if(story.step<0 && perch){
+      // Match the grasp phase of the authored animation. Keep the
+      // displacement local to the moving support throughout touchdown.
+      settling=Math.max(0,settling-dt)
+      const t=(settling/.18)**2
+      rest(g,perch)
+      g.x+=t*touchdown.x
+      g.y+=t*touchdown.y
+      g.z+=t*touchdown.z
+    }
+    f.footing=story.step<0 && !perch && nearby()
     challenges(f,dt)
     if(f.question!=null && !story.replay)
       f.challengeHint=f.question<.62?'Kayal whistles twice…':'Two notes. A space for yours.'

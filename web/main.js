@@ -29,6 +29,19 @@ let templeIntro = 0
 function spawn() {
   const initial = new Game(journey?.world ?? gardens,waterFloor)
   if(journey && journey.story.mode!=='free')return initial
+  const shortcuts={
+    thermal:[169.5,10,-17.7,1.22],
+    split:[159,1.45,-15,Math.PI/2],
+    branch:[155,4.72,-14.24,Math.PI/2],
+    ducks:[172.05,.47,-19.15,0],
+    ferry:[8.84,1.67,-50.74,Math.PI],
+    falls:[155,4,90,-.84],
+    monsoon:[169.5,29,-17.7,1.22],
+  }
+  if(Object.hasOwn(shortcuts,startSite)){
+    const [x,y,z,heading]=shortcuts[startSite]
+    return Object.assign(initial,{x,y,z,heading,chase:heading})
+  }
   if (startSite === 'cloister') return Object.assign(initial,cloisterStart,{chase:cloisterStart.heading})
   if (startSite === 'pavilion') return Object.assign(initial,pavilionStart,{chase:pavilionStart.heading})
   // Plan coordinates, altitude over water, heading and initial camera tilt.
@@ -89,6 +102,34 @@ let mouse = null
 const orbit = { yaw: 0, pitch: 0, manual: false }
 let flightCamera
 let previous, hintTimer
+let cruising=false, flap=false
+const fingers=new Map()
+let steady=matchMedia('(prefers-reduced-motion: reduce)').matches
+try { steady=JSON.parse(localStorage.getItem('pip-steady')) ?? steady } catch {}
+function showCamera(){
+  $('steady').setAttribute('aria-pressed',String(steady))
+  $('steady').textContent=steady ? 'Steady camera · On' : 'Steady camera · Off'
+}
+showCamera()
+$('steady').onclick=()=>{
+  steady=!steady
+  try { localStorage.setItem('pip-steady',JSON.stringify(steady)) } catch {}
+  showCamera()
+}
+for(const button of $('wings').children){
+  button.onpointerdown=e=>{
+    e.preventDefault()
+    button.setPointerCapture(e.pointerId)
+    fingers.set(e.pointerId,button)
+    button.classList.add('pressed')
+    if(button.dataset.code==='KeyB')flap=true
+    hideHints()
+  }
+  button.onpointerup=button.onpointercancel=button.onlostpointercapture=e=>{
+    fingers.delete(e.pointerId)
+    button.classList.remove('pressed')
+  }
+}
 
 function centerCamera() {
   orbit.yaw = orbit.pitch = 0
@@ -107,6 +148,9 @@ function stopDrag() {
 function resetInput() {
   previous = undefined
   keys.clear()
+  flap=cruising=false
+  for(const button of fingers.values())button.classList.remove('pressed')
+  fingers.clear()
   stopDrag()
 }
 function hideHints() {
@@ -134,7 +178,10 @@ function reset() {
 }
 function show(which) {
   setOverview(false)
-  if (which==='paused') journey.menu()
+  if (which==='paused') {
+    journey.menu()
+    $('steady').hidden=journey.story.step>=0
+  }
   for (const s of menu.querySelectorAll('section')) s.hidden = s.id !== which
   if (!menu.open) menu.showModal()
 }
@@ -246,6 +293,20 @@ window.addEventListener('keydown', e => {
     }
     return
   }
+  if(!overview && journey.story.step<0){
+    if(e.repeat && !keys.has(e.code) && (flightKeys.includes(e.code) || e.code==='KeyV')){
+      e.preventDefault()
+      return
+    }
+    if(e.code==='KeyB' && !e.repeat)flap=true
+    if(e.code==='KeyV' || e.code==='KeyZ'){
+      e.preventDefault()
+      if(e.code==='KeyV')keys.add(e.code)
+      else if(!e.repeat)cruising=!cruising
+      hideHints()
+      return
+    }
+  }
   if (flightKeys.includes(e.code)) {
     e.preventDefault()
     if (overview) return
@@ -306,13 +367,20 @@ canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = e =>
   if (mouse?.id === e.pointerId || touch?.id === e.pointerId) stopDrag()
 }
 canvas.ondblclick = centerCamera
-const held = (...codes) => Number(codes.some(code => keys.has(code)))
+const held = (...codes) => Number(codes.some(code => keys.has(code)) ||
+  [...fingers.values()].some(button=>codes.includes(button.dataset.code)))
 function controls() {
+  const manual=journey.story.step<0
+  const reverse=held('KeyS','ArrowDown')
+  if(reverse)cruising=false
+  const forward=Number(!!touch || held('KeyW','ArrowUp') || manual && cruising)
   return {
-    thrust: Math.max(Number(!!touch),held('KeyW','ArrowUp')) - held('KeyS','ArrowDown'),
+    thrust: manual && reverse ? -1 : forward-reverse,
+    creep: manual && !!(forward && reverse),
     turn: held('KeyD','ArrowRight') - held('KeyA','ArrowLeft') + (touch?.turn || 0),
     lift: held('Space','KeyE') - held('ShiftLeft','ShiftRight','KeyQ','ControlLeft','ControlRight') + (touch?.lift || 0),
-    boost: keys.has('KeyB'),
+    boost: !!held('KeyB') || manual && flap,
+    fold: manual && !!held('KeyV'),
   }
 }
 
@@ -329,7 +397,26 @@ for (let i=-12;i<=84;i++) {
   }
   $('dial').append(tick)
 }
-function telemetry() {
+function telemetry(flight) {
+  const free=flight.step<0
+  hud.classList.toggle('free',free)
+  if(free){
+    const {speed,climb,air,reserve,fold}=game
+    const ready=flight.footing && Math.hypot(speed,climb)<=2.2
+    $('land').classList.toggle('ready',!!ready)
+    $('energy').hidden=reserve>=1
+    $('energy').value=reserve
+    const status=flight.gliding || flight.perched ? '' :
+      flight.footing ? (ready ? 'Perch now' : 'Brake to perch') :
+      fold>.5 ? 'Wings tucked' : game.flare ? 'Flare' : game.creep ? 'Slow flight' :
+      air?.spray>.12 && speed>1 ? 'Waterfall spray' :
+      climb < -4 ? 'Dive' : game.y<.31 && speed>3 ? 'Skimming' :
+      air?.thermal>.3 && speed>3 && climb>.2 ? 'Thermal  +'+climb.toFixed(1)+' m/s' :
+      climb>3.5 ? 'Pull-up' : air?.wind>.15 ? 'Wind SW  '+Math.hypot(air.x,air.z).toFixed(1)+' m/s' :
+      cruising ? 'Cruise' : game.soaring ? 'Glide' : ''
+    if($('air').textContent!==status)$('air').textContent=status
+  }
+
   const turns = game.heading/(2*Math.PI)
   $('dial').style.transform = 'translateX('+ (Math.floor(turns)-turns)*1008 +'px)'
   $('alt').textContent = game.y.toFixed(game.y < 1 ? 2 : 1)
@@ -393,7 +480,7 @@ async function start() {
   resize()
   const target = new T.Vector3(), right = new T.Vector3()
   flightCamera = makeFlightCamera(camera,journey.world,scene)
-  let pullback=0
+  let pullback=0, reach=0, skimView=0, approachView=0
   const recording=options.has('take')
   function frame(now) {
     if(!recording)requestAnimationFrame(frame)
@@ -408,6 +495,7 @@ async function start() {
     const input=controls()
     if(touch && journey.story.steering)input.thrust=touch.lift
     const flight = journey.update(game,dt,input,aerial,editing,paused)
+    if(dt && (game.stroke>0 || game.reserve<=.05 || input.thrust<0 || input.fold))flap=false
     const downstroke = bird.update(game,dt,editing,flight)
     flight.downstroke=downstroke
     const p = bird.player.position
@@ -421,14 +509,22 @@ async function start() {
     pullback+=(Number(stopped)-pullback)*(1-Math.exp(-dt*(stopped?5:2)))
     const fast = Math.min(1, Math.abs(game.speed)/8)
     // At water level keep the sunbird and its reflection in the same shot.
-    const skim = jade && !editing ? 1-T.MathUtils.smoothstep(p.y,.12,1.4) : 0
+    const manual=flight.step<0 && !editing && !flight.gliding
+    const calm=manual && steady
+    const proximity=manual && flight.perched ? 0 : 1-T.MathUtils.smoothstep(p.y,.12,1.4)
+    approachView=T.MathUtils.damp(approachView,Number(!!game.creep || flight.perched),5,dt)
+    skimView=T.MathUtils.damp(skimView,proximity,7,dt)
+    const skim=manual ? (calm ? 0 : skimView) : jade && !editing ? proximity : 0
+    reach=T.MathUtils.damp(reach,Math.min(1,Math.max(0,game.speed)/12),5,dt)
     const distance = editing ? .199 * Math.max(1,.76/camera.aspect) :
-      (.237 + fast*.024 + intro*.065 + skim*(.163 + .16*fast) + (flight.perched?.108:0)+pullback*1.12)*Math.max(1,.865/camera.aspect)
+      (manual ? (calm ? .42 : .314 + reach*.22 + skim*.135 + pullback*.21) :
+        .237 + fast*.024 + intro*.065 + skim*(.163 + .16*fast) + (flight.perched?.108:0)+pullback*1.12)*Math.max(1,.865/camera.aspect)
     const heading = editing ? game.heading - 2.08 : game.chase + orbit.yaw
     const dx = -Math.sin(heading), dz = Math.cos(heading)
-    const rise = .252 - .34*game.pitch - .112*skim
+    const pitch=calm ? 0 : manual ? Math.min(.39,game.pitch) : game.pitch
+    const rise = .252 - .34*pitch - .112*skim
     camera.position.set(p.x-dx*distance,p.y+distance*rise,p.z-dz*distance)
-    target.set(p.x+dx*.1,p.y+distance*(.109-.202*skim)+.1*game.pitch,p.z+dz*.1)
+    target.set(p.x+dx*.1,p.y+distance*(.109-.202*skim)+.1*pitch,p.z+dz*.1)
     if (editing) {
       const stacked = canvas.clientWidth <= 690
       const offset = stacked ? 0 : Math.min(.46, 204/canvas.clientWidth) * camera.aspect
@@ -437,7 +533,8 @@ async function start() {
     }
     camera.position.y += intro*distance*.094
     target.y += intro*distance*.094
-    const chaseTilt = .55*T.MathUtils.smoothstep(p.y,1,38) - .315*intro + flight.tilt
+    const approachTilt=manual && !calm && !orbit.manual ? approachView*.37 : 0
+    const chaseTilt = (calm ? .11 : .55*T.MathUtils.smoothstep(p.y,1,38)) - .315*intro + flight.tilt + approachTilt
     if (!editing) {
       // Limit the orbit before it flips over the bird or hits the water.
       // Keeping the full orbit radius avoids zooming into the bird at low altitude.
@@ -454,12 +551,12 @@ async function start() {
     target.sub(p).applyAxisAngle(right,tilt).add(p)
     flightCamera.update(p,target,flight,journey.story.goal,orbit)
     camera.lookAt(target)
-    if (!editing) camera.rotateZ(game.bank * .085)
+    if (!editing && !calm) camera.rotateZ(game.bank * (manual ? .035 : .085))
     const view = aerial ? survey : camera
     bird.player.visible = !aerial
     journey.camera(view)
     water.update(view,game,downstroke)
-    gardens.update(view,p,aerial,game.ticks/60,jade ? bird.player : null)
+    gardens.update(view,p,aerial,game.ticks/60,jade || manual && p.y<1 ? bird.player : null)
     if (aerial) {
       const marker = $('location')
       const point = target.set(p.x,0,p.z).project(survey)
@@ -469,7 +566,7 @@ async function start() {
     }
     const motion = aerial || editing ? Infinity : Math.hypot(game.speed,game.climb,game.yawSpeed)
     pollen(game.ticks/60,renderer.getPixelRatio(),motion)
-    telemetry()
+    telemetry(flight)
     renderer.render(scene,view)
   }
   $('load').hidden = true

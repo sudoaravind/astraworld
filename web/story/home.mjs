@@ -21,7 +21,7 @@ const sun=V(.46,.71,.53)
 
 // Anchor the garden's dry strokes to the turning surface, at the scale
 // of the bird rather than the landscape seen from above.
-function gouache(strokes){
+export function gouache(strokes){
   if(!strokes)return ink
   return new T.ShaderMaterial({
     side:T.DoubleSide,vertexColors:true,uniforms:{strokes:{value:strokes}},
@@ -48,7 +48,7 @@ function gouache(strokes){
 
 // One indexed surface per moving part. Rings carry alternating dark grain
 // and sunlit ridges all the way around the bends in a strand.
-function painting(){
+export function painting(){
   const positions=[],colors=[],indices=[],tint=new T.Color()
   function point(p,palette,shade){
     const i=positions.length/3

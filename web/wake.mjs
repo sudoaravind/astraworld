@@ -105,3 +105,41 @@ export class Wake {
     }
   }
 }
+
+// Leave wider, sunlit ripples behind the short pressure field. Space the
+// impressions by distance so a fast pass still draws a continuous wake.
+export function skimTrail(ring) {
+  let last, previous, carry=0
+  const ripples=[]
+  return ({game:g,step,time,perched})=>{
+    if(step>=0 || previous!==g || perched){
+      ripples.length=0
+      last=null
+      carry=0
+      previous=g
+      if(step>=0 || perched)return
+    }
+    const {x,y,z,heading,bank,fold}=g
+    const distance=last ? Math.hypot(x-last.x,z-last.z) : 0
+    if(distance>0 && distance<2 && g.speed>2 && Math.min(y,last.y)<reach){
+      const dx=Math.cos(heading),dz=Math.sin(heading)
+      for(;carry<distance;carry+=.085){
+        const t=carry/distance
+        const h=last.y+(y-last.y)*t
+        for(const side of [-1,1]){
+          const strength=wingProximity(h,bank,side)**2*(1-fold)
+          if(strength<.02)continue
+          ripples.push({x:last.x+(x-last.x)*t+side*dx*.044,z:last.z+(z-last.z)*t+side*dz*.044,
+            heading:-heading,side,time:last.time+(time-last.time)*t,strength})
+        }
+      }
+      carry-=distance
+    }
+    last={x,y,z,time}
+    while(ripples.length && (time-ripples[0].time>.55 || ripples.length>32))ripples.shift()
+    for(const p of ripples){
+      const age=(time-p.time)/.55
+      ring(p.x,0,p.z,.016+.32*age,.084+.21*age,p.heading,.38-.3*age,p.strength*(1-age)*.72,false,p.side)
+    }
+  }
+}

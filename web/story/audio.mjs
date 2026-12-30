@@ -337,6 +337,8 @@ function makeMix(ac,noise,ctx) {
       splash(.155*rowing,x)
     }
     const speed = Math.abs(p.speed), flight = clamp(speed/9.5)
+    const fast = step<0 && !f.gliding ? clamp((speed-6)/8) : 0
+    const lift = step<0 && p.soaring ? clamp(p.climb/3.8) : 0
     const {rush,balance,lapping,wake} = waterMix(f,ctx)
     const gust = .5 + .29*sin(time*1.84+p.z*.1) + .21*sin(time*2.2)
     const shelter = Math.max(near(p,sites.reeds,30),near(p,sites.lake,30))*clamp((5-p.y)/2)
@@ -345,8 +347,8 @@ function makeMix(ac,noise,ctx) {
     const focus = (id === 'gate' && t < 3.8 || callAge < 2 || id === 'ending' || id === 'bell') ? .48 : 1
     if ((nextMix-=dt) <= 0) {
       nextMix = .026
-      wind((.045+.29*breeze+.089*flight)*focus,126+95*gust+91*flight)
-      leaves((.017+.048*breeze+.065*flight*shelter)*focus,1050+1210*gust)
+      wind((.045+.29*breeze+.089*flight+.13*fast)*focus,126+95*gust+91*flight+335*fast,fast ? .12 : .17)
+      leaves((.017+.048*breeze+.065*flight*shelter+.063*lift)*focus,1050+1210*gust+620*lift)
       rain(storm*(.048+.031*gust)*focus,3110+1640*gust)
       current.pan.setTargetAtTime(balance,now,.095)
       falls(.61*rush*focus,192+135*gust)

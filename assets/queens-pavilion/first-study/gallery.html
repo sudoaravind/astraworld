@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reedwater · Queen’s Garden</title>
+<style>
+:root{color-scheme:dark;background:#0e2021;color:#f3e1bd;font:16px/1.5 system-ui,sans-serif}
+body{width:min(1160px,94%);margin:48px auto}h1{font:clamp(3rem,8vw,6rem)/1 Georgia,serif;margin:.18em 0}
+p{color:#bdcfc5;max-width:76ch}header small{letter-spacing:.18em;text-transform:uppercase;color:#f1b35f}
+nav,.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}
+a,button{font:inherit;color:inherit}nav a{margin-right:1em;text-underline-offset:5px}
+section{margin:3em 0}h2{font:2rem/1.1 Georgia,serif;margin:.75em 0}
+button{border:1px solid #547370;border-radius:2em;background:transparent;cursor:pointer;padding:.32em .86em;font-size:.9rem}
+button[aria-pressed=true],button:hover{background:#f0c578;color:#11272a;border-color:transparent}
+figure{margin:0}img,video{display:block;width:100%;height:auto;border-radius:4px;background:#183131}
+figcaption{color:#bdcfc5;margin-top:.7em}footer{border-top:1px solid #405654;padding:1.5em 0}
+</style>
+<header><small>Astra World &nbsp; / &nbsp; Queen’s Garden</small><h1>Reedwater</h1>
+<p>One open pavilion for the island. The flower at the ridge opens a second time inside the roof. Look beneath the lintel for a pair of herons stalking the fish woven into the mat.</p>
+<nav><a href="#air">Flight</a><a href="#close">Details</a><a href="#test">Export comparison</a><a href="Reedwater.blend">Blender master</a><a href="Reedwater.glb">Flight GLB</a><a href="Reedwater-skyline.glb">Skyline GLB</a></nav></header>
+<main>
+<section id="sides" aria-label="Exterior views"></section>
+<section id="air"><h2>Below the eaves</h2><video width="1024" height="576" controls playsinline loop muted preload="metadata" poster="views/throat-glb.png" src="views/flight.mp4"></video><p>A six-second flight through the exported model. The reflective pool and painted palm backdrop belong to the studio.</p></section>
+<section id="close"><h2>Inside the timber frame</h2></section>
+<section id="test"><h2>After export</h2></section>
+</main>
+<footer>Independent studio study · No map placement &nbsp; <a href="README.md">Notes &amp; sources</a></footer>
+<script>
+const galleries={
+sides:[
+['refuge','Southwest','Late light on the granite feet. The exposed lower skirt would sit below the soil line on the island.'],
+['shore','At the waterline','Looking up to the carved timber from the studio pool.'],
+['island','Above','Twenty-one overlapping courses turn at each copper hip.'],
+['south','South','The pond approach and the open middle bay.'],
+['east','East','Facing the shaded side from the bridge direction.'],
+['north','North','The northern flight opening beneath the bells.'],
+['west','West','Sun reaches under the roof from the northwest.'],
+['paper','Northwest','The outer pairs of columns frame the walkway.']],
+close:[
+['bolster','Capital','The carved petals broaden into a pair of crossing brackets.'],
+['reedwater','Herons','Reeds and minnows on the long southern face.'],
+['lintel','Reverse','A second view just below the painted tie.'],
+['heart','Ceiling','The central flower sits above the upper flight passage.'],
+['lanyard','Bell','A pendant at the end of the southwest hip.'],
+['mat','Rush mat','A folded flower, pouring vessel and celadon bowl in the southeast bay.'],
+['water','Under the eave','Polished timber at bird height.'],
+['floor','Paving','A low route through the central opening.'],
+['glide','West to east','The sun falls just short of the mat.'],
+['bud','Copper bud','The tip of the finial sits 9.8925 m above the soil plane.']],
+test:[
+['alone','Blender','Editable master in isolation.'],
+['alone-glb','GLB','The full flight model imported into a fresh process.'],
+['alone-skyline','Skyline','Single-draw distance model with simplified roof and capitals.'],
+['throat','Inside · Blender','South entrance, 85 cm above the deck.'],
+['throat-glb','Inside · GLB','Same flight view after a round trip through glTF.'],
+['bolster-glb','Capital · GLB','Reimported bracket pigment and copper detail.']]
+};
+for(const [id,items] of Object.entries(galleries)){
+ const root=document.getElementById(id),bar=document.createElement('div'),figure=document.createElement('figure')
+ bar.className='controls'
+ const a=document.createElement('a'),image=document.createElement('img'),cap=document.createElement('figcaption')
+ image.width=1800;image.height=1080;image.loading=id==='sides'?'eager':'lazy'
+ a.append(image);figure.append(a,cap);root.append(bar,figure)
+ function show(i){
+  const [file,label,desc]=items[i]
+  image.src=a.href='views/'+file+'.png';image.alt=label+' · '+desc;cap.textContent=desc
+  Array.from(bar.children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ }
+ items.forEach((item,i)=>{const b=document.createElement('button');b.textContent=item[1];b.onclick=()=>show(i);bar.append(b)})
+ show(0)
+}
+</script></html>

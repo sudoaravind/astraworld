@@ -1,0 +1,16 @@
+cache/
+__pycache__/
+references/A*
+references/B*
+references/M*
+study/
+
+earlier/*
+!earlier/render/
+earlier/render/*
+!earlier/render/Hall.png
+!earlier/render/Gate.png
+!earlier/render/Screen.png
+!earlier/render/Durbar.png
+!earlier/render/Frieze.png
+!earlier/render/Banners.png

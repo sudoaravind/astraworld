@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Parakeet Hall · Grove light</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#0b191c;color:#efeadb;font:15px/1.55 system-ui,sans-serif}
+main{max-width:1320px;padding:36px clamp(15px,4vw,52px);margin:auto}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+h1{font:normal clamp(34px,5vw,65px)/1.15 Georgia,serif;letter-spacing:-.035em;margin:5px 0}
+small{font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:#deb370}
+nav{display:flex;gap:15px;flex-wrap:wrap}a{color:#f3cf8e;text-underline-offset:4px}p{max-width:840px;color:#b9ccc9}h2{font:normal clamp(24px,3vw,35px)/1.2 Georgia,serif;margin:0}
+section{border-top:1px solid #385257;margin-top:42px;padding-top:18px}
+img,video{display:block;width:100%;height:auto;border-radius:5px}
+figure{margin:0}figcaption{font-size:14px;color:#b9ccc9;margin:8px 0 16px}strong{font-weight:570;color:#f8f2e6}
+.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;row-gap:8px;margin-top:16px;align-items:start}
+.pair{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:15px}
+button{color:#b0c6c6;background:transparent;border:1px solid #3c5455;border-radius:5px;padding:8px 13px;font:inherit;cursor:pointer;margin:2px 0 2px 7px}
+button[aria-pressed=true]{color:#0c2528;background:#e7c18c;border-color:#e7c18c}
+.diptych{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:690px){.grid,.diptych{grid-template-columns:1fr}section{margin-top:25px}button{margin-left:0;margin-right:6px}main{padding-top:20px}}
+</style></head><body><main>
+<header><div><small>Astra World &nbsp; / &nbsp; Royal Palace &nbsp; / &nbsp; Second paint study</small><h1>The Parakeet Hall</h1></div>
+<nav><a href="Palace.blend">Blender</a><a href="export/Palace.glb">Flight GLB</a><a href="export/Palace-skyline.glb">Skyline GLB</a><a href="README.md">Field notes</a></nav></header>
+<figure><a href="render/Standard.png"><img src="render/Standard.png" alt="The river standard catches the light above blue-green masonry"></a>
+<figcaption>The outer stair and the two tiers of the audience hall. Afternoon shadow follows the slope of the tile and falls across the southern wall.</figcaption></figure>
+<section>
+<div class="pair"><h2>Colour studies</h2><div id="paintview"></div></div>
+<div class="pair"><p>Compare the same camera in each version. The light on the architecture belongs to the model. The distant palms, sky and reflective ground are separate studio paintings.</p><div id="wash"></div></div>
+<figure id="revision"></figure>
+</section>
+<section><div class="pair"><h2>Three courts</h2><div id="distance"></div></div><figure id="site"></figure>
+<p>The teal surface belongs to the studio backdrop. The basins are open through the model. All views were rendered in isolation.</p></section>
+<section><h2>From the steps to the inner court</h2><p>The camera passes the two painted panels, climbs the audience stair in perspective and slips under a second, lower roof. The final descent enters the empty basin. This silent ten-second flight uses the reimported GLB.</p>
+<video src="render/Flight.mp4" preload="metadata" controls playsinline poster="render/Lintel.png"></video>
+<figure id="entry"></figure><div class="grid" id="approach"></div></section>
+<section><div class="pair"><h2>The seat under the parasol</h2><div id="compare"></div></div><figure id="chair"></figure>
+<div class="grid" id="details"></div><div class="diptych" id="small"></div></section>
+<section><h2>Through the screens</h2><div class="grid" id="water"></div></section>
+<section><h2>The rooms behind the verandas</h2><div class="grid" id="suites"></div></section>
+<section><div class="pair"><h2>Reopened and reimported</h2><div id="paired"></div></div>
+<div class="diptych" id="proofs"></div>
+<p>Each pair uses one camera. The unlit pair shows the architecture on a solid background with distance colour turned off. The screen, roof tiles and the art inside the gate use the same embedded colour atlas as the distant walls. Select a view to open its full-size render.</p>
+<nav><a href="export/Palace-inspection.json">Flight clearances</a><a href="export/colour-check.json">Colour checks</a><a href="export/Parakeet.png">Original painting</a></nav></section>
+</main><script>
+const el=id=>document.getElementById(id)
+function img(key,title,caption) {
+ return '<a href="render/'+key+'.png"><img loading="lazy" src="render/'+key+'.png" alt="'+title+'"></a><figcaption><strong>'+title+'</strong> &nbsp;'+caption+'</figcaption>'
+}
+function series(id,items){el(id).innerHTML=items.map(item=>'<figure>'+img(...item)+'</figure>').join('')}
+function switcher(id,choices,change){
+ const menu=el(id)
+ for(const [i,name] of choices.entries()){
+ const button=document.createElement('button');button.textContent=name
+ button.onclick=()=>{for(const b of menu.children)b.setAttribute('aria-pressed',b===button);change(i)}
+ menu.append(button)
+ }
+ menu.firstChild.click()
+}
+let view=0,second=0
+function choose(){
+ const [k,title]=[['Hall','Twin roofs'],['Banners','River approach'],['Gate','In the gateway'],['Screen','Covered walk'],['Durbar','Royal seat'],['Frieze','Painted eye']][view]
+ el('revision').innerHTML=img((second?'../earlier/render/':'')+k,title,second?'Earlier study':'Revised paint')
+}
+switcher('wash',['Revised','Earlier'],i=>{second=i;choose()})
+switcher('paintview',['Hall','Standards','Gate','Screen','Interior','Detail'],i=>{view=i;choose()})
+el('entry').innerHTML=img('Passage','From the gateway','Three garlands dip between the lintels above the central flight path.')
+switcher('distance',['Detailed','Skyline'],i=>el('site').innerHTML=img(i?'GLB-sky-Three courts':'Three courts',i?'Skyline export':'Complete palace','The gate faces the viewer. The western pool sits well behind the front gallery, the eastern one just beyond it.'))
+series('approach',[
+ ['River','Just above the river line','The long southern wall catches reflected green light.'],
+ ['First light','Double ridge','The roof of the hall rises just above the long walks.'],
+ ['Gate','South gate','The outer stair descends beyond the terrace.'],
+ ['Banners','Two standards','Woven borders finish the long drops of vermilion cloth.'],
+ ['Lintel','Between the parakeets','A low view through the entrance.'],
+ ['Long view','South elevation','The standards to either side of the gate.'],
+ ['Threshold','Gate passage','Painted parakeets frame the flight line.'],
+ ['Portico','Audience stair','Twin lamps flank the way in.']])
+switcher('compare',['Blender','Exported GLB'],i=>el('chair').innerHTML=img(i?'GLB-Durbar':'Durbar',i?'Imported flight model':'Reopened master','Turn west in the central aisle to see the royal seat.'))
+series('details',[
+ ['Silk','Silk and jasmine','The lotus drawing bends with the cloth.'],
+ ['Kolam','At the threshold','A worn drawing in white and red.'],
+ ['Aisle','From the floor','Light crosses the aisle below the silk hangings.'],
+ ['Audience','Side bays','Turned timber rests on granite feet.'],
+ ['Ridge','Upper roof','Three pitches carry the tile courses out to the eave.'],
+ ['Joinery','The joint','A corbel with a flower boss takes the end of a beam.']])
+series('small',[['Frieze','Painted eye','A detail of the gate panel.'],['Lantern','Brass and enamel','The same bird sits on the oil lamp.']])
+series('water',[
+ ['Screen','Western screen walk','The louvres cast thin strips of light across the floor.'],
+ ['North court','Looking north','The central pool through the reading gallery.'],
+ ['Water stairs','East basin','Seven risers descend toward the waterline.'],
+ ['Courtyard','Reverse view','The back of the audience hall rises beyond the gallery.'],
+ ['Pool','Low in the western basin','Damp stone gives way to sunlit plaster.'],
+ ['The turn','At the junction','The corner opens into a second covered walk.']])
+series('suites',[
+ ['Wing','Eastern apartments','Three rooms face the water stairs.'],
+ ['Rooms','North veranda','The private doors open on a shaded passage.'],
+ ['West gallery','The long crossing','Open bays between sections of screen.'],
+ ['East doorway','Private chamber','A low writing stand and lamp flank a woven mat.']])
+switcher('paired',['Unlit','Rooftops','Entrance','Audience','Paint','Skyline'],i=>{
+ const k=['Proof','Hall','Passage','Durbar','Frieze','sky-Three courts'][i]
+ series('proofs',[[k,'Blender','Cycles · Standard'],['GLB-'+k,'GLB','Fresh import · unlit']])
+})
+</script></body></html>

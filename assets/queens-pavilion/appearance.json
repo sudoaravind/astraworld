@@ -1,0 +1,17 @@
+{
+  "alone": {
+    "mean_rgb_error_8bit": 0.0,
+    "p99_rgb_error_8bit": 0.0,
+    "pixel_fraction_any_channel_over_12": 0.0
+  },
+  "bolster": {
+    "mean_rgb_error_8bit": 0.0047,
+    "p99_rgb_error_8bit": 0.0,
+    "pixel_fraction_any_channel_over_12": 2e-05
+  },
+  "throat": {
+    "mean_rgb_error_8bit": 0.0059,
+    "p99_rgb_error_8bit": 0.0,
+    "pixel_fraction_any_channel_over_12": 0.0001
+  }
+}

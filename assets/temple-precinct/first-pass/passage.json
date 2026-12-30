@@ -1,0 +1,10 @@
+{
+  "length": 43.2,
+  "spacing": 0.025,
+  "minRadius": 1.1335,
+  "samples": 1729,
+  "textures": [
+    "Quiet",
+    "Walk"
+  ]
+}

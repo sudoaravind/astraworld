@@ -1,0 +1,11 @@
+{
+  "length": 43.2,
+  "spacing": 0.025,
+  "minRadius": 1.1345,
+  "samples": 1729,
+  "textures": [
+    "delta.png",
+    "Quiet",
+    "Walk"
+  ]
+}

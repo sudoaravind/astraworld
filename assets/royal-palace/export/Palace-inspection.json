@@ -1,0 +1,489 @@
+{
+  "name": "Palace.glb",
+  "bytes": 45608328,
+  "vertices": 634488,
+  "triangles": 336716,
+  "meshes": 39,
+  "materials": 1,
+  "primitives": 39,
+  "min_XYZ_blender": [
+    -99.0929183959961,
+    -20.249000549316406,
+    -2.0940001010894775
+  ],
+  "max_XYZ_blender": [
+    99.0929183959961,
+    58.88999938964844,
+    13.549799919128418
+  ],
+  "size_XYZ_blender": [
+    198.1858367919922,
+    79.13899993896484,
+    15.643800020217896
+  ],
+  "counts_by_mesh": {
+    "01 \u00b7 Gate of the two standards": [
+      25370,
+      13316
+    ],
+    "02a \u00b7 Hall / stair and floor": [
+      1932,
+      974
+    ],
+    "02b \u00b7 Hall / carved columns": [
+      92848,
+      53976
+    ],
+    "02c \u00b7 Hall / painted ceiling": [
+      3912,
+      1956
+    ],
+    "02d \u00b7 Hall / clerestory": [
+      41058,
+      21106
+    ],
+    "02e \u00b7 Hall / silk and lamps": [
+      51602,
+      27430
+    ],
+    "02f \u00b7 Hall / western dais": [
+      9472,
+      6266
+    ],
+    "03 \u00b7 Spine 1 / tilework": [
+      5416,
+      2724
+    ],
+    "03 \u00b7 Spine 1 / veranda": [
+      21948,
+      11338
+    ],
+    "03 \u00b7 Spine 2 / tilework": [
+      5416,
+      2724
+    ],
+    "03 \u00b7 Spine 2 / veranda": [
+      21948,
+      11338
+    ],
+    "03 \u00b7 Spine 3 / tilework": [
+      5416,
+      2724
+    ],
+    "03 \u00b7 Spine 3 / veranda": [
+      21948,
+      11338
+    ],
+    "03 \u00b7 Spine 4 / tilework": [
+      5416,
+      2724
+    ],
+    "03 \u00b7 Spine 4 / veranda": [
+      21948,
+      11338
+    ],
+    "04 \u00b7 North suite 1 / chambers": [
+      11936,
+      6412
+    ],
+    "04 \u00b7 North suite 1 / tilework": [
+      8232,
+      4168
+    ],
+    "04 \u00b7 North suite 1 / veranda": [
+      24588,
+      12742
+    ],
+    "04 \u00b7 North suite 2 / chambers": [
+      12008,
+      6448
+    ],
+    "04 \u00b7 North suite 2 / tilework": [
+      7272,
+      3688
+    ],
+    "04 \u00b7 North suite 2 / veranda": [
+      18540,
+      9606
+    ],
+    "04 \u00b7 North suite 3 / chambers": [
+      11932,
+      6410
+    ],
+    "04 \u00b7 North suite 3 / tilework": [
+      7848,
+      3976
+    ],
+    "04 \u00b7 North suite 3 / veranda": [
+      21564,
+      11174
+    ],
+    "05 \u00b7 South walk 1 / tilework": [
+      6760,
+      3396
+    ],
+    "05 \u00b7 South walk 1 / veranda": [
+      31500,
+      16226
+    ],
+    "05 \u00b7 South walk 2 / tilework": [
+      6760,
+      3396
+    ],
+    "05 \u00b7 South walk 2 / veranda": [
+      31100,
+      16026
+    ],
+    "06 \u00b7 Reading gallery / tilework": [
+      4360,
+      2196
+    ],
+    "06 \u00b7 Reading gallery / veranda": [
+      16112,
+      8336
+    ],
+    "07 \u00b7 Eastern apartments / chambers": [
+      8962,
+      4814
+    ],
+    "07 \u00b7 Eastern apartments / tilework": [
+      6648,
+      3376
+    ],
+    "07 \u00b7 Eastern apartments / veranda": [
+      16788,
+      8702
+    ],
+    "07b \u00b7 Linking porches": [
+      8052,
+      4102
+    ],
+    "08 \u00b7 Walled precinct": [
+      29344,
+      15960
+    ],
+    "09 \u00b7 Eastern pool": [
+      2752,
+      1384
+    ],
+    "09 \u00b7 Inner pool": [
+      2752,
+      1384
+    ],
+    "09 \u00b7 Western pool": [
+      2752,
+      1384
+    ],
+    "10 \u00b7 Paving": [
+      276,
+      138
+    ]
+  },
+  "routes": {
+    "South gate to inner pool": {
+      "radius_lower_bound_m": 0.753,
+      "points_XYZ_blender": [
+        [
+          0,
+          -23,
+          1.94
+        ],
+        [
+          0,
+          19,
+          1.94
+        ],
+        [
+          0,
+          27,
+          -0.38
+        ]
+      ],
+      "bottleneck_sample": [
+        0.0,
+        -16.360000610351562,
+        1.940000057220459
+      ]
+    },
+    "West screen walk": {
+      "radius_lower_bound_m": 1.37,
+      "points_XYZ_blender": [
+        [
+          -22.2,
+          -8,
+          1.83
+        ],
+        [
+          -22.2,
+          45.49,
+          1.83
+        ]
+      ],
+      "bottleneck_sample": [
+        -22.200000762939453,
+        -6.520829677581787,
+        1.8300000429153442
+      ]
+    },
+    "West side": {
+      "radius_lower_bound_m": 1.49,
+      "points_XYZ_blender": [
+        [
+          -87.6,
+          -7,
+          1.95
+        ],
+        [
+          -87.6,
+          45.49,
+          1.95
+        ]
+      ],
+      "bottleneck_sample": [
+        -87.5999984741211,
+        -6.560251235961914,
+        1.9500000476837158
+      ]
+    },
+    "Eastern passage": {
+      "radius_lower_bound_m": 1.33,
+      "points_XYZ_blender": [
+        [
+          28.2,
+          -8,
+          1.79
+        ],
+        [
+          28.2,
+          45.49,
+          1.79
+        ]
+      ],
+      "bottleneck_sample": [
+        28.200000762939453,
+        -6.520829677581787,
+        1.7899999618530273
+      ]
+    },
+    "Eastern return": {
+      "radius_lower_bound_m": 1.46,
+      "points_XYZ_blender": [
+        [
+          87.9,
+          -8,
+          1.92
+        ],
+        [
+          87.9,
+          45.49,
+          1.92
+        ]
+      ],
+      "bottleneck_sample": [
+        87.9000015258789,
+        -6.520829677581787,
+        1.9199999570846558
+      ]
+    },
+    "North verandas": {
+      "radius_lower_bound_m": 0.975,
+      "points_XYZ_blender": [
+        [
+          -87.3,
+          45.49,
+          1.9
+        ],
+        [
+          87.74,
+          45.49,
+          1.9
+        ]
+      ],
+      "bottleneck_sample": [
+        -78.66197967529297,
+        45.4900016784668,
+        1.899999976158142
+      ]
+    },
+    "Reception route": {
+      "radius_lower_bound_m": 0.981,
+      "points_XYZ_blender": [
+        [
+          -90.8,
+          -3.16,
+          2.12
+        ],
+        [
+          -15.6,
+          -3.16,
+          2.12
+        ],
+        [
+          -14.92,
+          -4.51,
+          2.12
+        ],
+        [
+          -0.3,
+          -4.51,
+          2.12
+        ],
+        [
+          -0.3,
+          0,
+          2.12
+        ],
+        [
+          -6.14,
+          0,
+          2.12
+        ]
+      ],
+      "bottleneck_sample": [
+        -6.139999866485596,
+        0.0,
+        2.119999885559082
+      ]
+    },
+    "East pool to apartments": {
+      "radius_lower_bound_m": 1.078,
+      "points_XYZ_blender": [
+        [
+          59,
+          8,
+          -0.57
+        ],
+        [
+          59,
+          14,
+          1.9
+        ],
+        [
+          59,
+          28,
+          1.9
+        ]
+      ],
+      "bottleneck_sample": [
+        59.0,
+        26.639999389648438,
+        1.899999976158142
+      ]
+    },
+    "Western basin": {
+      "radius_lower_bound_m": 1.006,
+      "points_XYZ_blender": [
+        [
+          -50.7,
+          14,
+          -0.56
+        ],
+        [
+          -50.7,
+          27,
+          -0.56
+        ]
+      ],
+      "bottleneck_sample": [
+        -50.70000076293945,
+        14.0,
+        -0.5600000023841858
+      ]
+    },
+    "Across the reading gallery": {
+      "radius_lower_bound_m": 1.295,
+      "points_XYZ_blender": [
+        [
+          -21.43,
+          12.3,
+          1.76
+        ],
+        [
+          28.1,
+          12.3,
+          1.76
+        ]
+      ],
+      "bottleneck_sample": [
+        -18.471792221069336,
+        12.300000190734863,
+        1.7599999904632568
+      ]
+    },
+    "South walk": {
+      "radius_lower_bound_m": 1.14,
+      "points_XYZ_blender": [
+        [
+          -88,
+          -3.16,
+          2.2
+        ],
+        [
+          -15.65,
+          -3.16,
+          2.2
+        ],
+        [
+          -14.92,
+          -4.51,
+          2.2
+        ],
+        [
+          14.92,
+          -4.51,
+          2.2
+        ],
+        [
+          15.65,
+          -3.16,
+          2.2
+        ],
+        [
+          88,
+          -3.16,
+          2.2
+        ]
+      ],
+      "bottleneck_sample": [
+        -14.920000076293945,
+        -4.510000228881836,
+        2.200000047683716
+      ]
+    },
+    "Eastern suite passage": {
+      "radius_lower_bound_m": 1.054,
+      "points_XYZ_blender": [
+        [
+          28.16,
+          32.56,
+          1.84
+        ],
+        [
+          32.02,
+          32.56,
+          1.84
+        ],
+        [
+          35.4,
+          31.21,
+          1.84
+        ],
+        [
+          39.68,
+          28.61,
+          1.84
+        ],
+        [
+          88,
+          28.61,
+          1.84
+        ]
+      ],
+      "bottleneck_sample": [
+        48.52000045776367,
+        28.610000610351562,
+        1.840000033378601
+      ]
+    }
+  }
+}

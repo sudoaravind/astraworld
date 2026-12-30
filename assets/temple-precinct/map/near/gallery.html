@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lotus Court · A wing above the roof</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:1460px;width:92%;margin:0 auto;padding:3vw 0 7vw;background:#0e1b20;color:#f6e8cf;font:16px/1.55 system-ui}
+h1,h2{font:normal clamp(42px,5.4vw,76px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:.25em 0}
+h2{font-size:clamp(31px,4.2vw,48px);margin-top:1.5em}
+nav,footer,.controls{display:flex;gap:1.1em;align-items:center;justify-content:space-between;flex-wrap:wrap}
+nav,footer{border-bottom:1px solid #445151;padding:1.3em 0;margin-bottom:1em}
+small{letter-spacing:.16em;color:#d5af6e}
+a{color:#f5c573;text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover,a:focus{color:white}
+p,figcaption{color:#c4d0c9;max-width:77ch}
+button,select{background:#16292d;color:#f4e6cc;border:1px solid #53706d;border-radius:5px;font:inherit;padding:.34em .66em;cursor:pointer}
+select{max-width:100%}
+button:hover,select:hover{border-color:#f5c573}
+.controls{margin:1.4em 0 .85em}
+.stage{--x:36%;position:relative;aspect-ratio:8/5;isolation:isolate;background:#192d30}
+.stage img, .stage input{position:absolute;inset:0;width:100%;height:100%;margin:0;display:block}
+.stage input{opacity:0;cursor:ew-resize;touch-action:pan-y}
+#old{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.stage:focus-within{outline:2px solid #ffcd79;outline-offset:4px}
+.rule{position:absolute;left:var(--x);top:0;bottom:0;width:2px;background:#f8eac9;box-shadow:1px 0 5px #0008}
+.rule:after{content:'⟷';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#0a1519dc;color:white;border:1px solid #fff8;border-radius:100%;padding:.4em .55em;line-height:1.4}
+.tag{position:absolute;top:1em;left:1em;font-size:14px;color:white;letter-spacing:.05em;background:#0a1519c9;border-radius:4px;padding:.2em .6em}
+.tag.right{left:auto;right:1em}
+.stage .tag,.stage .rule{pointer-events:none}
+figure{margin:0}
+video{display:block;width:100%;height:auto}
+aside{display:grid;grid-template-columns:1.75fr 1fr;gap:2em;align-items:center;margin:1.25em 0}
+#note{min-height:3em}
+@media(max-width:680px){aside{grid-template-columns:1fr;gap:.5em}.controls{gap:.7em}button,select{font-size:14px}}
+</style>
+<nav><small>ASTRA WORLD &nbsp; / &nbsp; LOTUS COURT</small><a href="../gallery.html">Wider views</a></nav>
+<main>
+<h1>A wing above the roof</h1>
+<p>Drag across the bird to compare the same flight position before and after the surface pass. Use the list to visit each of the fifteen locations. Both frames come from the game’s chase camera.</p>
+<div class="controls">
+<label for="choice">View &nbsp;<select id="choice"></select></label>
+<div><button id="prev">Previous</button> <button id="next">Next</button></div>
+</div>
+<figure>
+<div class="stage" id="stage">
+<img id="now" src="eave.png" alt="Current painted clay courses">
+<img id="old" src="eave-before.png" alt="Previous roof surface">
+<span class="tag">Before</span><span class="tag right">Now</span><i class="rule"></i>
+<input type="range" aria-label="Amount of previous surface visible" value="36" min="0" max="100">
+</div>
+<div class="controls"><a href="eave-before.png" id="a">Open before</a><a href="eave.png" id="b">Open current</a></div>
+<figcaption id="note"></figcaption>
+</figure>
+<h2>In motion</h2>
+<aside>
+<video controls muted playsinline loop preload="metadata" poster="eave.png" src="flight.mp4"></video>
+<div><small>WEST CLOISTER &nbsp; / &nbsp; ¼ SPEED</small>
+<p>The bird flies 1.8 metres north along the pitched roof as the camera turns through 21 degrees. The 36 consecutive game frames play at 15 frames per second. Each brush mark follows the same pan as it passes beneath the wings.</p>
+<a href="flight.mp4">Open the clip</a> · <a href="flight.json">Motion measurements</a></div>
+</aside>
+</main>
+<footer><a href="http://localhost:8080/?start=cloister">Fly the west cloister</a><a href="../../README.md">Paint and geometry</a><a href="../surface.mjs">Chase camera checks</a></footer>
+<script>
+const views=[
+ ['eave','Sunlit clay','Follow the lip across the curved facets. The new clay courses share one continuous edge.'],
+ ['clay','Below the ridge','Cool shadow spreads down the slope and warmer brush marks catch the edges of the pans.'],
+ ['ridge','Ridge caps','The rounded caps have their own course spacing and run along the roof.'],
+ ['hip','Northwest hip','Each side of the roof tapers to the same corner of the cap.'],
+ ['feet','Paving and petals','A slant of sunlight reaches the offering flowers. The bird hovers 15.6 cm above the paving.'],
+ ['shaft','Granite shaft','The shaft carries vertical tool marks. The southwest shrine is across the aisle.'],
+ ['step','Pier foot','Short strokes follow the mouldings and the painted band at the foot of the pillar.'],
+ ['gate','Lotus relief','At the bridge entrance, the cut facets of the flower hold separate patches of light.'],
+ ['wood','Rafters','Fine lines run the length of each beam under the deep eave.'],
+ ['teak','Underside of the roof','The dark roof boards turn with the pitch.'],
+ ['lintel','Corbel','A carved bracket and the painted beam in deep shade.'],
+ ['fresco','Peacock mural','The detailed mural receives a lighter glaze than the surrounding stone.'],
+ ['seat','Tank shelter','A low look over the flowers on the west bank.'],
+ ['copper','Copper petals','The paint follows the folds of the copper skin on the southwest shrine.'],
+ ['stair','Shrine steps','Warm light from the court falls across the front edge of the steps.']
+]
+const $=s=>document.querySelector(s), choice=$('#choice'), slider=$('input')
+views.forEach(([,name],i)=>choice.add(new Option((i+1)+' · '+name,i)))
+function show(i){
+ i=(i+views.length)%views.length
+ const [key,title,note]=views[i]
+ choice.selectedIndex=i
+ $('#now').src=$('#b').href=key+'.png'
+ $('#old').src=$('#a').href=key+'-before.png'
+ $('#now').alt=title+' · current'
+ $('#old').alt=title+' · before'
+ $('#note').textContent=note
+ history.replaceState(null,'','#'+key)
+}
+function split(){
+ $('#stage').style.setProperty('--x',slider.value+'%')
+ $('.tag').hidden=slider.value<10
+ $('.right').hidden=slider.value>90
+}
+choice.onchange=()=>show(choice.selectedIndex)
+$('#next').onclick=()=>show(choice.selectedIndex+1)
+$('#prev').onclick=()=>show(choice.selectedIndex-1)
+slider.oninput=split
+show(Math.max(0,views.findIndex(([key])=>key===location.hash.slice(1))))
+</script>
+</html>

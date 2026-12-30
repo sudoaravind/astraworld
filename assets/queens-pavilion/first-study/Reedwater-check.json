@@ -1,0 +1,193 @@
+{
+  "file": "Reedwater.glb",
+  "bytes": 13044292,
+  "master_objects": 49,
+  "packed": [
+    "Distance.jpg",
+    "Lily.jpg",
+    "Pool.jpg"
+  ],
+  "meshes": 7,
+  "vertices": 166669,
+  "triangles": 97634,
+  "min": [
+    -8.5475,
+    -0.57,
+    -7.4975
+  ],
+  "max": [
+    8.5475,
+    9.8925,
+    7.4975
+  ],
+  "size": [
+    17.095,
+    10.4625,
+    14.995
+  ],
+  "routes": [
+    {
+      "path": "Skim",
+      "start": [
+        -10.0,
+        0.61,
+        0.0
+      ],
+      "end": [
+        10.0,
+        0.61,
+        0.0
+      ],
+      "samples": 668,
+      "radius_m": 0.323
+    },
+    {
+      "path": "South to north",
+      "start": [
+        0.0,
+        1.52,
+        9.0
+      ],
+      "end": [
+        0.0,
+        1.52,
+        -9.0
+      ],
+      "samples": 601,
+      "radius_m": 1.232
+    },
+    {
+      "path": "Bridge direction",
+      "start": [
+        -9.0,
+        2.3,
+        -1.2
+      ],
+      "end": [
+        9.0,
+        2.3,
+        1.52
+      ],
+      "samples": 608,
+      "radius_m": 1.227
+    },
+    {
+      "path": "Under eaves",
+      "start": [
+        -2.12,
+        3.3,
+        8.8
+      ],
+      "end": [
+        -2.12,
+        3.3,
+        -8.8
+      ],
+      "samples": 588,
+      "radius_m": 0.3
+    },
+    {
+      "path": "Through ties",
+      "start": [
+        -2.55,
+        5.55,
+        1.83
+      ],
+      "end": [
+        2.55,
+        5.55,
+        1.83
+      ],
+      "samples": 171,
+      "radius_m": 0.451
+    },
+    {
+      "path": "Ivory tree bearing",
+      "start": [
+        0.0,
+        1.4,
+        0.0
+      ],
+      "end": [
+        -3.8,
+        1.4,
+        -10.2
+      ],
+      "samples": 364,
+      "radius_m": 0.93
+    },
+    {
+      "path": "Near tree bearing",
+      "start": [
+        0.0,
+        1.4,
+        0.0
+      ],
+      "end": [
+        -3.0,
+        1.4,
+        -9.4
+      ],
+      "samples": 330,
+      "radius_m": 1.112
+    },
+    {
+      "path": "Bridge entrance bearing",
+      "start": [
+        0.0,
+        1.4,
+        0.0
+      ],
+      "end": [
+        10.1,
+        1.4,
+        3.0
+      ],
+      "samples": 353,
+      "radius_m": 0.499
+    },
+    {
+      "path": "Northwest side bay",
+      "start": [
+        0.0,
+        1.4,
+        0.0
+      ],
+      "end": [
+        -8.0,
+        1.4,
+        -9.0
+      ],
+      "samples": 403,
+      "radius_m": 0.693
+    },
+    {
+      "path": "Camera polyline",
+      "start": [
+        0.0,
+        0.96,
+        10.6
+      ],
+      "end": [
+        0.0,
+        0.96,
+        -10.6
+      ],
+      "samples": 1001,
+      "radius_m": 1.151
+    }
+  ],
+  "blocked_example": {
+    "start": [
+      0,
+      1.4,
+      0
+    ],
+    "end": [
+      -6.66,
+      1.4,
+      -9.8
+    ],
+    "intersection": true
+  }
+}

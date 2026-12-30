@@ -1,0 +1,20 @@
+{
+  "Pool": {
+    "images": [
+      "delta.png",
+      "fringe.png",
+      "Pool"
+    ],
+    "maxDelta": 0.0,
+    "meanDelta": 0.0
+  },
+  "Crown": {
+    "images": [
+      "Crown",
+      "delta.png",
+      "fringe.png"
+    ],
+    "maxDelta": 0.0,
+    "meanDelta": 0.0
+  }
+}

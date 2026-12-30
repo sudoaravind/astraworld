@@ -1,0 +1,26 @@
+{
+  "Proof": {
+    "meanAbsoluteSRGB8": 0,
+    "fractionOver8": 0
+  },
+  "Hall": {
+    "meanAbsoluteSRGB8": 0.039922210849539404,
+    "fractionOver8": 0.001076180728176634
+  },
+  "Durbar": {
+    "meanAbsoluteSRGB8": 0,
+    "fractionOver8": 0
+  },
+  "Frieze": {
+    "meanAbsoluteSRGB8": 0,
+    "fractionOver8": 0
+  },
+  "Passage": {
+    "meanAbsoluteSRGB8": 0,
+    "fractionOver8": 0
+  },
+  "sky-Three courts": {
+    "meanAbsoluteSRGB8": 0.2842922441965292,
+    "fractionOver8": 0.01403186274509804
+  }
+}

@@ -4,10 +4,45 @@ import {chapter,stone,actions,read} from './note-sim.mjs'
 import {Game,openRadius} from '../web/loop.mjs'
 import {riverBlocked} from '../web/note/river-art.mjs'
 import {inlet,throat,cutDelta,inletBlocked,clearance} from '../web/note/inlet.mjs'
+import {waterGate} from '../web/note/inlet-view.mjs'
+import {perspective} from '../web/renderer.mjs'
+import {Scene,Vector3,FloatType} from '../web/vendor/three.js'
 import {crossGate} from '../web/note/places.mjs'
 import {flightMark,readMark,clearStart} from '../web/note/free-start.mjs'
 import {direction} from '../web/note/direction.mjs'
 import {readSave} from '../web/note/campaign.mjs'
+
+test('the water gate clips at the arch in both directions with either depth convention',()=>{
+  for(const reversedDepthBuffer of [false,true]){
+    const scene=new Scene(),room=new Scene()
+    let target,draws=0
+    const renderer={
+      capabilities:{reversedDepthBuffer},domElement:{width:800,height:600},
+      getRenderTarget:()=>target,setRenderTarget:t=>{target=t},
+      render(space,lens){
+        draws++
+        const door=space===scene?inlet:throat, sign=space===scene?-1:1
+        const depth=(x,dz)=>new Vector3(door.x+x,door.y,door.z+sign*dz).project(lens).z
+        assert.equal(lens.reversedDepth,reversedDepthBuffer)
+        if(reversedDepthBuffer)assert.equal(target.depthTexture.type,FloatType)
+        for(const x of [-1,0,1]){
+          assert.ok(Math.abs(depth(x,0)-(reversedDepthBuffer?1:-1))<1e-6)
+          assert.ok(reversedDepthBuffer?depth(x,-.01)>1:depth(x,-.01)<-1)
+          assert.ok(reversedDepthBuffer?depth(x,.01)<1:depth(x,.01)>-1)
+        }
+      },
+    }
+    const render=waterGate({scene,renderer},()=>room)
+    const camera=perspective(renderer,52,4/3,.018,950)
+    for(const [door,sign] of [[inlet,1],[throat,-1]]){
+      camera.position.set(door.x+.78,door.y+.25,door.z-sign*3)
+      camera.lookAt(door.x,door.y,door.z)
+      render(camera,door===throat?room:null)
+      assert.equal(target,undefined)
+    }
+    assert.equal(draws,2)
+  }
+})
 
 test('crossing the working water gate changes only the coordinate origin',()=>{
   const g={...inlet,z:inlet.z+.18,heading:-.611,speed:7.14,bank:.44,climb:.837,ticks:127}

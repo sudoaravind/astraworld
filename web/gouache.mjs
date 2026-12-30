@@ -1,4 +1,5 @@
 import * as T from './vendor/three.js'
+import {viewDepth} from './renderer.mjs'
 import {valleyView} from './horizon.mjs'
 import {brushSheet} from './brushwork.mjs'
 import {wingTrails} from './wing-trails.mjs'
@@ -72,6 +73,16 @@ ${valleyView}
 
 float value(vec3 c){ return dot(c,vec3(.28,.59,.13)); }
 
+// Reconstruct the same eye-space metres for brush placement, focus and
+// contact shadows. Only the untouched far value belongs to the sky or river.
+#ifdef USE_REVERSED_DEPTH_BUFFER
+  const float clearDepth=0.;
+  float eyeDepth(float d){return clip.x*clip.y/(clip.x+d*(clip.y-clip.x));}
+#else
+  const float clearDepth=1.;
+  float eyeDepth(float d){return exp2(d*log2(1.+clip.y))-1.;}
+#endif
+
 // Alternate two fixed brush sizes. The eye moves across the paint
 // instead of dragging the strokes with the camera.
 vec4 impressions(vec2 uv,float span,float t,float lod){
@@ -137,7 +148,7 @@ float contactShade(float z){
     vec2 offset=round(axis*(2.+float(i)*1.15)*scale);
     vec2 uv=st+offset/vec2(textureSize(depth,0));
     float d=textureLod(depth,uv,0.).r;
-    float depthZ=clip.x*clip.y/(clip.x+(1.-d)*(clip.y-clip.x));
+    float depthZ=eyeDepth(d);
     vec3 delta=(look+offset.x*right+offset.y*up)*depthZ-at;
     float r=max(.00001,length(delta));
     shade+=max(0.,dot(n,delta)/r-.09)*(1.-smoothstep(span*.4,span,r));
@@ -148,9 +159,9 @@ float contactShade(float z){
 
 void main(){
   float d=texture2D(depth,st).r;
-  float z=clip.x*clip.y/(clip.x+(1.-d)*(clip.y-clip.x));
+  float z=eyeDepth(d);
   float shade=contact?contactShade(z):0.;
-  bool clear=d>=1.;
+  bool clear=d==clearDepth;
   // The panorama already has painted strokes at the scale of the peaks.
   if(clear && valleyRay(look,cameraPosition.y).y>=0.){
     gl_FragColor=textureLod(picture,st,0.);
@@ -262,7 +273,7 @@ export function makeGouache(renderer,scene,samples,player){
   const prepared=new WeakSet()
   displayPigments(scene,marks,prepared)
   const paper=new T.WebGLRenderTarget(1,1,{
-    depthTexture:new T.DepthTexture(1,1),samples,
+    depthTexture:viewDepth(renderer)??new T.DepthTexture(1,1),samples,
     generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,
   })
   const uniforms={

@@ -162,11 +162,13 @@ export function makeHud({sites},story,{action,choose,watch,point}) {
     }
   }
   function target(f,p,direction) {
-    v.copy(p).project(f.view)
+    v.copy(p).applyMatrix4(f.view.matrixWorldInverse)
+    const depth=-v.z
+    v.applyMatrix4(f.view.projectionMatrix)
     let x=v.x,y=-v.y
-    const out=v.z>1||v.z< -1||Math.abs(x)>.86||Math.abs(y)>.62
+    const out=depth<f.view.near||depth>f.view.far||Math.abs(x)>.86||Math.abs(y)>.62
     if(out){
-      if(v.z>1 || !Number.isFinite(x+y)){
+      if(depth<=0 || !Number.isFinite(x+y)){
         // Behind the camera, perspective would flip the side of the arrow.
         v.copy(p).applyMatrix4(f.view.matrixWorldInverse)
         x=v.x;y=v.z

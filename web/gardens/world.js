@@ -1,4 +1,5 @@
 import * as T from '../vendor/three.js'
+import { perspective, viewDepth } from '../renderer.mjs'
 import { valleyMist } from '../mist.mjs'
 import { width, depth, margin, spacing, scale, west, north, lotusCourt } from './plan.mjs'
 import { addTerrain, obstacles, relief } from './ground.mjs'
@@ -21,9 +22,18 @@ import { lotusRipples } from './ripples.mjs'
 
 // The scenery uses the same display-space paint as the sky and river.
 // The glTFs already have their own light painted into the pigment.
-const vertexShader = `
+// A fine blade may cover a single MSAA sample. Interpolating at the pixel
+// centre outside that triangle can turn a dark edge into a bright speck.
+const surface = `
+#if !defined(GRASS) && !defined(SPRAYS)
 varying vec3 world, tint, slope;
 varying vec2 st;
+#else
+centroid varying vec3 world, tint, slope;
+centroid varying vec2 st;
+#endif
+`
+const vertexShader = surface + `
 #ifdef BRUSH
 varying float brushRange;
 attribute vec4 growth;
@@ -114,9 +124,7 @@ void main(){
   #endif
   gl_Position=projectionMatrix*viewMatrix*p;
 }`
-const fragmentShader = `
-varying vec3 world, tint, slope;
-varying vec2 st;
+const fragmentShader = surface + `
 #ifdef BRUSH
 varying float brushRange;
 #endif
@@ -304,7 +312,12 @@ void main(){
     #endif
   #endif
   if(casting){
-    float d=gl_FragCoord.z*255.;
+    // lightMatrix and the river both use increasing distance from the sun.
+    #ifdef USE_REVERSED_DEPTH_BUFFER
+      float d=(1.-gl_FragCoord.z)*255.;
+    #else
+      float d=gl_FragCoord.z*255.;
+    #endif
     gl_FragColor=vec4(floor(d)/255.,fract(d),0.,1.);
     return;
   }
@@ -333,7 +346,10 @@ void main(){
   float dist=length(world-cameraPosition);
   vec3 col;
   #ifdef GRASS
-    float t=st.x;
+    // st.y spans -1 to 1 across the blade. As it narrows below a pixel,
+    // average the midrib and tip into the colour of the surrounding tuft.
+    float narrow=smoothstep(.6,2.8,fwidth(st.y));
+    float t=mix(st.x,.57,.78*narrow);
     vec3 bank=texture2D(pigment,.5+vec2(-world.x,world.z)/span).rgb;
     float root=texture2D(roots,.5-world.xz/span).r;
     float dry=texture2D(strokes,world.xz*vec2(.094,.18)).r-.5;
@@ -353,7 +369,7 @@ void main(){
     // The bottom of the blade continues the value of the grass below.
     vec3 footInk=mix(vec3(.082,.19,.142),bank*vec3(.65,.76,.71),sun);
     col=mix(footInk,col,smoothstep(.0,.47,t));
-    col*=tint.r*(1.-.39*root)+.14*dry+.14*tooth;
+    col*=mix(tint.r,.86,.78*narrow)*(1.-.39*root)+.14*dry+.14*tooth;
   #elif defined(BRUSH)
     vec3 ink=sRGBTransferOETF(vec4(mark.rgb,1.)).rgb;
     float shade=shadow(world+vec3(.04,.16,.06));
@@ -852,14 +868,14 @@ export async function makeGardens(scene,renderer,fullQuality,antialias,assets,st
 
   // Mirror the view in the water, then reverse camera-up to preserve
   // handedness. The water shader undoes the vertical flip when sampling.
-  const reflection=new T.WebGLRenderTarget(1,1)
+  const reflection=new T.WebGLRenderTarget(1,1,{depthTexture:viewDepth(renderer)})
   const river={reflection:reflection.texture,reflected:group,strokes,bed,span:uniforms.span.value,channels,
     aerial:uniforms.aerial,lowMist:uniforms.lowMist,lightMatrix,shadows:shadows.texture}
   function setLamplight(value){
     uniforms.lamplight.value=value
     lamps.visible=value>.001
   }
-  const mirror=new T.PerspectiveCamera()
+  const mirror=perspective(renderer)
   mirror.matrixAutoUpdate=false
   function update(camera,position,aerial,seconds=0,reflectedBird=null){
     uniforms.bird.value.copy(position)
@@ -875,6 +891,8 @@ export async function makeGardens(scene,renderer,fullQuality,antialias,assets,st
     market.update(position,aerial)
     crossings.update(position,aerial)
     village.update(position,aerial)
+    mirror.near=camera.near
+    mirror.far=camera.far
     mirror.projectionMatrix.copy(camera.projectionMatrix)
     mirror.matrix.copy(camera.matrixWorld)
     const m=mirror.matrix.elements

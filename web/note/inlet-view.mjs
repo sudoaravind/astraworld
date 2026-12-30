@@ -1,4 +1,5 @@
 import * as T from '../vendor/three.js'
+import {perspective,viewDepth} from '../renderer.mjs'
 import {cutDelta,throat,inlet,clearance} from './inlet.mjs'
 
 // A window sees the other reach of the *live* river, from the same lens,
@@ -48,12 +49,14 @@ function windowAt(place,inside){
 function clipAt(view,z,side){
   const m=view.matrixWorld.elements, q=view.projectionMatrix.elements
   const a=m[2]*side,b=m[6]*side,d=m[10]*side,e=(m[14]-z)*side
-  const denom=a*((Math.sign(a)+q[8])/q[0])+b*((Math.sign(b)+q[9])/q[5])-d+e*(1+q[10])/q[14]
+  const denom=a*((Math.sign(a)+q[8])/q[0])+b*((Math.sign(b)+q[9])/q[5])-d+e/view.far
   if(denom<.001)return false
-  const ratio=2/denom
+  // Map the arch to the near clip boundary and the far corner to the
+  // opposite boundary. Those pairs are (-1,1) or (1,0) in reverse Z.
+  const ratio=(view.reversedDepth?-1:2)/denom
   q[2]=a*ratio
   q[6]=b*ratio
-  q[10]=d*ratio+1
+  q[10]=d*ratio+(view.reversedDepth?-1:1)
   q[14]=e*ratio
   view.projectionMatrixInverse.copy(view.projectionMatrix).invert()
   return true
@@ -62,9 +65,9 @@ function clipAt(view,z,side){
 export function waterGate(ctx,insideSpace){
   const {scene,renderer}=ctx
   const outward=windowAt(throat,true),inward=windowAt(inlet,false)
-  const destination=new T.PerspectiveCamera()
+  const destination=perspective(renderer)
   const line=new T.Vector3(),forward=new T.Vector3()
-  const hole=new T.WebGLRenderTarget(1,1)
+  const hole=new T.WebGLRenderTarget(1,1,{depthTexture:viewDepth(renderer)})
   scene.add(inward)
   let mounted
   function render(view,room,exterior){

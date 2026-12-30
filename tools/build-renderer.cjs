@@ -21,9 +21,15 @@ build({
         const policy='const useTexStorage = ( texture.isVideoTexture !== true );'
         const at=source.indexOf(policy,start)
         if(start<0||at<start||at>=end)throw Error('Review 2D texture uploads in this Three.js version.')
+        // Three r180 reverses the depth test but still biases decals away
+        // from the camera. Preserve the direction of contact shadows and paint.
+        const offset='gl.polygonOffset( factor, units );'
+        if(!source.includes(offset))throw Error('Review reversed polygon offsets in this Three.js version.')
         patched=true
         const rule='const useTexStorage = texture.isVideoTexture !== true && texture.userData.staticAtlas !== true;'
-        return {contents:source.slice(0,at)+rule+source.slice(at+policy.length)}
+        const contents=source.slice(0,at)+rule+source.slice(at+policy.length)
+        return {contents:contents.replace(offset,
+          'if ( depthBuffer.getReversed() ) gl.polygonOffset( -factor, -units ); else '+offset)}
       })
     },
   }],

@@ -220,8 +220,11 @@ def woodland_painter(leaf, sun=lambda a: 0):
             l = Y * (span * 0.87) + radial(a) * R(-1, 1)
             leaf.dab(p, d * 1.49, l * 1.1, col, light * 1.33, i % 8)
             leaf.dab(p, d * 1.35, radial(a) * span + Y * (span * 0.28), light, light * 1.25, (i + 4) % 8)
+            # The highlights share the first stroke's two axes. Give each
+            # its own plane, 2 mm apart, including in the reflected view.
+            layer = d.cross(l).normalized() * 0.002
             for j in range(2 if distant else 7):
-                q = p + d * R(-0.52, 0.52) + l * R(0.09, 0.39)
+                q = p + d * R(-0.52, 0.52) + l * R(0.09, 0.39) + layer * (j + 1)
                 tint = blend(light, tone, R(0.17, 0.8) * warm)
                 brush = R(0.24, 0.74)
                 leaf.dab(

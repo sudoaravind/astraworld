@@ -2,6 +2,7 @@ import * as T from './vendor/three.js'
 import { Game, floor } from './loop.mjs'
 import { makeFlightCamera } from './camera.mjs'
 import { renderScale } from './resolution.mjs'
+import { makeRenderer } from './renderer.mjs'
 import { makeWater, makePollen } from './water.js'
 import { makeBird } from './bird.js'
 import { crossingStart } from './gardens/crossings.mjs'
@@ -381,15 +382,8 @@ function telemetry() {
 export async function start({ stage, asset }) {
   await stage('graphics')
   const painted = options.get('paint') !== 'off'
-  const renderer = new T.WebGLRenderer({ canvas, preserveDrawingBuffer:newStory&&!painted, antialias: !painted, powerPreference: 'high-performance' })
-  const gl = renderer.getContext()
-  // The scene is multisampled once, on the colour and depth pass or on the canvas.
-  const samples = painted ? Math.min(4, renderer.capabilities.maxSamples) : gl.getParameter(gl.SAMPLES)
-  renderer.toneMapping = T.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.09
+  const { renderer, gl, samples, camera, survey } = makeRenderer(canvas,painted,newStory&&!painted)
   const scene = new T.Scene()
-  const camera = new T.PerspectiveCamera(52, 1, .018, 950)
-  const survey = new T.PerspectiveCamera(12, 1, 100, 10000)
   await stage('assets')
   const [water,bird,landscape] = await Promise.all([
     asset('the sky and water',makeWater(scene,jade)),asset('Pip',makeBird(scene)),loadGardenAssets(asset),

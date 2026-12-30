@@ -23,7 +23,7 @@ Run `make run` and open [Banyan Grove](http://localhost:8080/?mode=free&quality=
 | Perch or launch | L | Tap the perch icon |
 | Toggle forward thrust | Z, brake to cancel | Hold the scene |
 
-In the default painted view, a power stroke leaves short gold and turquoise trails at both wingtips. They fade as the wings tuck and respect reduced motion.
+Hold **W** to see gold and turquoise trails at both wingtips. **B** brightens them with each power stroke. They fade when Pip folds his wings or perches. **Pause → Wingtip trails** works with either rendering mode. The trails start off if your device requests reduced motion. You can enable them while keeping the camera steady.
 
 **Z** frees a hand for steering. It supplies forward thrust only. **H** hides the HUD. Drag the mouse to look around and double-click to recenter. **Pause → Steady camera** removes roll, speed-based pullback and automatic pitch changes in manual flight. It defaults to the system reduced-motion preference. Obstacle clearance and heading follow remain active.
 

@@ -2,6 +2,8 @@ import * as T from './vendor/three.js'
 import { Game, floor } from './loop.mjs'
 import { renderScale } from './resolution.mjs'
 import { makeGouache } from './gouache.mjs'
+import { wingTrails } from './wing-trails.mjs'
+import { brushSheet } from './brushwork.mjs'
 import { makeWater, makePollen } from './water.js'
 import { makeBird } from './bird.js'
 import { crossingStart } from './gardens/crossings.mjs'
@@ -107,18 +109,27 @@ const orbit = { yaw: 0, pitch: 0, manual: false }
 let previous, hintTimer
 let cruising=false, flap=false
 const fingers=new Map()
-let steady=matchMedia('(prefers-reduced-motion: reduce)').matches
-try { steady=JSON.parse(localStorage.getItem('pip-steady')) ?? steady } catch {}
-function showCamera(){
-  $('steady').setAttribute('aria-pressed',String(steady))
-  $('steady').textContent=steady ? 'Steady camera · On' : 'Steady camera · Off'
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+function motionSetting(id,defaultOn){
+  const button=$(id), label=button.textContent, key='pip-'+id
+  let preference
+  try { preference=JSON.parse(localStorage.getItem(key)) } catch {}
+  const enabled=()=>preference ?? (defaultOn !== reducedMotion.matches)
+  function show(){
+    button.setAttribute('aria-pressed',String(enabled()))
+    button.textContent=label+(enabled() ? ' · On' : ' · Off')
+  }
+  button.onclick=()=>{
+    preference=!enabled()
+    try { localStorage.setItem(key,JSON.stringify(preference)) } catch {}
+    show()
+  }
+  reducedMotion.addEventListener('change',show)
+  show()
+  return enabled
 }
-showCamera()
-$('steady').onclick=()=>{
-  steady=!steady
-  try { localStorage.setItem('pip-steady',JSON.stringify(steady)) } catch {}
-  showCamera()
-}
+const steady=motionSetting('steady',false)
+const trailsEnabled=motionSetting('trails',true)
 for(const button of $('wings').children){
   button.onpointerdown=e=>{
     e.preventDefault()
@@ -461,6 +472,8 @@ async function start() {
     walk = walking({scene, camera, game, world:journey.world, orbit, canvas, hud, resetInput, centerCamera})
   }
   palette(bird)
+  // The painted renderer already draws the trails with its own brush texture.
+  const plainTrails = !painted && !walking && wingTrails(scene,bird.player,brushSheet())
   const draw = painted ? makeGouache(renderer,scene,samples,bird.player) : view=>renderer.render(scene,view)
   const maxSide = Math.min(renderer.capabilities.maxTextureSize,
     gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS))
@@ -508,6 +521,7 @@ async function start() {
     if(dt && (game.stroke>0 || game.reserve<=.05 || input.thrust<0 || input.fold))flap=false
     const downstroke = bird.update(game,dt,editing,flight)
     flight.downstroke=downstroke
+    flight.trails=trailsEnabled()
     const p = bird.player.position
     // Hold the tower in frame until takeoff, then settle into normal chase.
     if (templeIntro && (templeIntro < 1 || game.speed || game.climb || game.yawSpeed)) {
@@ -520,7 +534,7 @@ async function start() {
     const fast = Math.min(1, Math.abs(game.speed)/8)
     // At water level keep the sunbird and its reflection in the same shot.
     const manual=flight.step<0 && !editing && !flight.gliding
-    const calm=manual && steady
+    const calm=manual && steady()
     const proximity=manual && flight.perched ? 0 : 1-T.MathUtils.smoothstep(p.y,.12,1.4)
     approachView=T.MathUtils.damp(approachView,Number(!!game.creep || flight.perched),5,dt)
     skimView=T.MathUtils.damp(skimView,proximity,7,dt)
@@ -595,6 +609,7 @@ async function start() {
     const motion = aerial || editing ? Infinity : Math.hypot(game.speed,game.climb,game.yawSpeed)
     pollen(game.ticks/60,renderer.getPixelRatio(),motion)
     telemetry(flight)
+    if(plainTrails)plainTrails(flight)
     draw(view,flight)
   }
   $('load').hidden = true

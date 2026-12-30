@@ -201,6 +201,12 @@ test('a flap paints both tips from hover and the tuck clears the old strokes',as
   assert.ok(!trail.visible && game.speed>5)
   for(let i=0;i<15;i++)frame({boost:true})
   assert.ok(trail.visible)
+  for(let i=0;i<90;i++)frame(forward)
+  assert.ok(trail.visible && !game.stroke,'both trails remain visible during a normal glide')
+  draw({game,time:game.ticks/60,step:-1,trails:false})
+  assert.ok(!trail.visible)
+  assert.ok(!frame(forward),'re-enabling trails should start a new stroke')
+  assert.ok(frame(forward))
 })
 
 test('skim crests follow both wings, stay in world space, fade and clear on reset',()=>{

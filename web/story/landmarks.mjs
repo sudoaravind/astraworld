@@ -121,11 +121,12 @@ function landing({scene,sites:{steps,dev},gardens},material){
     [-.44,.271,0xa55c25],[-.37,.27,light],[-.28,.153,gold],[-.243,.085,teak],[-.048,.05,gold]],20)
   belfry.rod([0,-.92,0],[0,-1.48,.73],.026,0xd36a26)
   const bell=belfry.finish('Lotus Court · bronze warning bell',0,beam)
-  function update({step,age}){
+  function update({step,age,relay}){
     fresh.visible=step>=24
-    moss.visible=step<11 || (step===11 && age<.52)
-    const t=age-2.63
-    bell.rotation.x=step===12 && t>0?.44*sin(t*7.34)*Math.exp(-t*.49):0
+    moss.visible=step<12 || (step===12 && age<.52)
+    const repeat=step===15 && relay
+    const t=repeat?age:age-2.63
+    bell.rotation.x=(step===12 || repeat) && t>0?.44*sin(t*7.34)*Math.exp(-t*.49):0
   }
   update({step:-1})
   function blocked(x,y,z,r){

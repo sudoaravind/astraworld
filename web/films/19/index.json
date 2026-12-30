@@ -1,0 +1,32 @@
+[
+  {
+    "sequence": "[\"\",[\"Royal\",\"The river’s moving. I can feel it on my feet.\"],[\"Gardener\",\"The ropes are running out! Get down, both of you!\"],[\"Pip\",\"Watch my tail. Where I go, you go.\"]]",
+    "starts": [
+      0,
+      3.85,
+      7.966666666666667
+    ],
+    "file": "9bb70358476bb0ca.mp4",
+    "duration": 11.116666666666667
+  },
+  {
+    "sequence": "[\"\",[\"Royal\",\"I can’t see you through the cords!\"],[\"Pip\",\"Close your eyes. Listen for me on the other side.\"]]",
+    "starts": [
+      0,
+      3.15
+    ],
+    "file": "cd9fe753e2002d13.mp4",
+    "duration": 7.266666666666667
+  },
+  {
+    "sequence": "[\"\",[\"Gardener\",\"Pip, keep going!\"],[\"Royal\",\"Pip… he’s still in there.\"],[\"Pip\",\"There’s a whole cage of wings behind him.\"],[\"Royal\",\"Pip?\"]]",
+    "starts": [
+      0,
+      4.6,
+      7.266666666666667,
+      10.866666666666667
+    ],
+    "file": "9aa7b8e530925d9b.mp4",
+    "duration": 13.533333333333333
+  }
+]

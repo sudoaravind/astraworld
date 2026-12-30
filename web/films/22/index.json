@@ -1,0 +1,24 @@
+[
+  {
+    "sequence": "[\"\",[\"Pip\",\"That’s my scarf.\"],[\"Gardener\",\"She caught her wing on a shutter. I thought you’d let her borrow it.\"],[\"Gardener\",\"Will you bring her a drop from the inlet?\"],[\"Pip\",\"I know just the leaf.\"]]",
+    "starts": [
+      0,
+      2.65,
+      7.983333333333333,
+      11.583333333333334
+    ],
+    "file": "c0746abbfd98a4d1.mp4",
+    "duration": 14.25
+  },
+  {
+    "sequence": "[\"\",[\"Pip\",\"That’s my scarf.\"],[\"Gardener\",\"She caught her wing on a shutter. She likes a little room, too.\"],[\"Gardener\",\"Will you bring her a drop from the inlet?\"],[\"Pip\",\"I know just the leaf.\"]]",
+    "starts": [
+      0,
+      2.65,
+      7.666666666666667,
+      11.266666666666667
+    ],
+    "file": "9fee0af55bd3add4.mp4",
+    "duration": 13.933333333333334
+  }
+]

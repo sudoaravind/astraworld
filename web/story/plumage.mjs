@@ -150,14 +150,14 @@ export function rigBill(head, displayPaint) {
   grip.add(branch,blades)
   const {smoothstep} = T.MathUtils
   const note = (age,length) => smoothstep(age,0,.04)*(1-smoothstep(age,length-.069,length))
-  return (carry,age,time) => {
+  return (carry,age,time,speech=0) => {
     branch.visible = carry === 'twig'
     blades.visible = carry === 'grass'
     grip.rotation.set(.51+.08*Math.sin(9*time), .07, .106+.039*Math.sin(6*time),'XYZ')
     // Match the three attacks and the held last note in Pip's whistle.
     const open = .81*note(age,.14) + .94*note(age-.165,.177) + note(age-.382,.278)
-    jaw.rotation.x = carry ? .12 : .31*open
+    jaw.rotation.x = carry ? .12 : Math.max(.31*open,.24*speech)
     const lift = smoothstep(age,0,.107)*(1-smoothstep(age,.56,.81))
-    return .65*lift + .35*open
+    return Math.max(.65*lift + .35*open,.14*speech)
   }
 }

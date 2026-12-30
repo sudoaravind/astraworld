@@ -1,4 +1,5 @@
 import { lotusCourt } from '../gardens/plan.mjs'
+import { rescueOrbit, skimRun } from './journey.mjs'
 
 // The same distance and altitude tests apply to manual flight and glides.
 // Gliding is optional. It steers Pip along an arc, and releases on input.
@@ -20,13 +21,13 @@ function easeTurn(g,heading,dt,lookAt) {
   g.bank+=(clamp(d,-.46,.46)-g.bank)*(1-Math.exp(-6*dt))
 }
 
-export function glidePath(start, end, world, landing=false, face) {
+export function glidePath(start, end, world, landing=false, face, maxLift=25) {
   const dx=end.x-start.x,dz=end.z-start.z,dy=end.y-start.y
   const span=Math.hypot(dx,dz)
   const n=Math.max(5,Math.ceil(span/.55))
   const from={x:start.x,y:start.y,z:start.z}
   const path = []
-  const summit = Math.min(25,span*.24)
+  const summit = Math.min(maxLift,span*.24)
   const lift = landing ? Math.min(.42,span*.18) : summit
   // A surface collision query cannot see the hollow interior of the tower.
   // Bow long glides around its 27 m square base, away from the nearest face.
@@ -89,11 +90,34 @@ const visitHeading={
   falls:Math.atan2(-14,15), banyan:Math.atan2(-43,81),
 }
 
+function lakeGuide(g,target,world) {
+  const dx=g.x-target.x,dz=g.z-target.z,span=Math.hypot(dx,dz)
+  const ux=span?dx/span:Math.sin(g.heading),uz=span?dz/span:-Math.cos(g.heading)
+  const point=d=>({x:target.x+ux*d,y:.9,z:target.z+uz*d})
+  // From the reeds, use the same obstacle checks as any glide but skip
+  // the climb. A late start continues through the marker for a full run.
+  const low=(from,to)=>glidePath(from,to,world,false,undefined,0)
+  if(span<=38 && g.y<skimRun.height){
+    return low(g,point(Math.min(0,span-skimRun.length-.5)))
+  }
+  // Arrivals from inland or overhead need space to level out first.
+  const entry=point(skimRun.radius-3)
+  const approach=glidePath(g,entry,world,false,aim(entry,target),span<=38?0:25)
+  const run=low(entry,point(0))
+  let ready=false
+  return (game,dt)=>{
+    if(ready)return run(game,dt)
+    ready=approach(game,dt)
+    return false
+  }
+}
+
 export function guidedFlight(g,target,world,action,site) {
+  if(action==='fly' && site==='lake')return lakeGuide(g,target,world)
   const circle=action==='circle'
-  const radius=6.3
+  const {radius,rise}=rescueOrbit
   let theta=Math.atan2(g.x-target.x,g.z-target.z)
-  const orbit=()=>({x:target.x+Math.sin(theta)*radius,z:target.z+Math.cos(theta)*radius,y:target.y+1.2})
+  const orbit=()=>({x:target.x+Math.sin(theta)*radius,z:target.z+Math.cos(theta)*radius,y:target.y+rise})
   let end
   if(circle)end=orbit()
   // Keep the story perch on the finial. Sightseers see the whole hall
@@ -101,6 +125,7 @@ export function guidedFlight(g,target,world,action,site) {
   else if(action==='visit' && site==='palace')end={x:target.x,y:10,z:target.z-38}
   else if(action==='visit' && site==='falls')end={x:target.x-6,y:7,z:target.z-6}
   else if(action==='visit' && site==='lake')end={...target,y:1.45}
+  else if(site==='dev')end={x:target.x+2.3,y:target.y+.3,z:target.z+.25}
   else if(site==='nest')end={x:target.x+.27,y:target.y+.17,z:target.z+.025}
   else if(site==='twig'||site==='grass')end={x:target.x+.075,y:target.y+.17,z:target.z+.29}
   else if(site==='sapling')end={x:target.x+.13,y:target.y+.21,z:target.z-.41}
@@ -146,7 +171,7 @@ export function perchBelow(game,world,water) {
 
 export function drift(g,world,sites,storm,dt,time) {
   const range=p=>Math.hypot(g.x-p.x,g.z-p.z)
-  const spray=clamp(1-range(sites.falls)/21,0,1)*clamp((16-g.y)/4,0,1)*clamp(Math.abs(g.speed),0,1)
+  const spray=clamp(1-range(sites.falls)/21,0,1)*clamp((16-g.y)/4,0,1)
   const sheltered=g.y<3.1 && Math.min(range(sites.reeds),range(sites.lake))<38
   const gust=storm*(sheltered?.05:1)*clamp(Math.abs(g.speed)/3,0,1)
   if(!spray && !gust)return

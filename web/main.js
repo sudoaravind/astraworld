@@ -12,7 +12,7 @@ import { cloisterStart } from './gardens/precinct.mjs'
 import { loadGardenAssets, makeGardens } from './gardens/world.js'
 import { west, north, lotusCourt, court, palaceHall } from './gardens/plan.mjs'
 import { readPalette, savePalette, swatches, zones } from './pigments.js'
-import { makeAdventure } from './story/play.mjs'
+import { makeAdventure } from './story/play-free.mjs'
 import { loadMullaiPaint } from './story/mullai-mesh.mjs'
 
 const $ = id => document.getElementById(id)

@@ -4,8 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#193f49">
+  <link rel="stylesheet" href="./loading.css">
   <link rel="icon" href="./garden.svg" type="image/svg+xml">
-  <title>Astra World · The Garden That Let the River Through</title>
+  <title>Astra World · The Third Note</title>
+  <script>
+    const query = new URLSearchParams(location.search)
+    if (query.has('take') || ['story','flood','after'].includes(query.get('mode'))) {
+      location.replace('./campaign.html' + location.search + location.hash)
+    }
+  </script>
   <!-- Browsers can still have the pre-flight modules cached from http.server.
        Keep all consumers of the wake and flight code on the same revision. -->
   <script type="importmap">
@@ -18,8 +25,9 @@
     } }
   </script>
   <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="./story/flight.css">
+  <link rel="stylesheet" href="./story/free.css">
   <link rel="stylesheet" href="./panels.css">
+  <link rel="stylesheet" href="./story/discovery.css">
   <link rel="modulepreload" href="./main.js">
 </head>
 <body>
@@ -143,6 +151,7 @@
       <h1>Flight paused</h1>
       <div id="modes">
         <button id="story-mode">Begin story</button>
+        <button id="flood-mode">The Garden That Let the River Through</button>
         <button id="free-mode">Free Flight</button>
         <button id="after-mode" hidden>After the rain</button>
       </div>

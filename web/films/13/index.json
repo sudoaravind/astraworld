@@ -1,0 +1,106 @@
+[
+  {
+    "sequence": "[\"right\",[\"Pip\",\"How did the man with the net know our whistle?\"],[\"Nandhi\",\"Little one, that tickles.\"],[\"Pip\",\"You heard me?\"],[\"Nandhi\",\"Both of us did.\"],[\"Shiva\",\"Pip. Will you sing me what you heard?\"]]",
+    "starts": [
+      0,
+      3.9166666666666665,
+      6.583333333333333,
+      9.25,
+      11.916666666666666
+    ],
+    "file": "e890da0cbbd0e63e.mp4",
+    "duration": 15.25
+  },
+  {
+    "sequence": "[\"right\",[\"Shiva\",\"Two notes. The first bird heard them too.\"],[\"Shiva\",\"Your Gardener taught the Catcher that whistle. Once he called birds into nets for the king.\"],[\"Pip\",\"Did he sing to me so I’d stay?\"],[\"Shiva\",\"When your wing healed, what did he do?\"],[\"Pip\",\"He opened the window.\"],[\"Shiva\",\"He set you free, Pip. That morning, you could have flown away for good.\"],[\"Pip\",\"I still have a question. I want to hear him answer it himself.\"]]",
+    "starts": [
+      0,
+      3.5833333333333335,
+      10.4,
+      13.283333333333333,
+      16.683333333333334,
+      19.35,
+      24.883333333333333
+    ],
+    "file": "d4a17746f36b4850.mp4",
+    "duration": 29.833333333333332
+  },
+  {
+    "sequence": "[\"right\",[\"Pip\",\"Nandhi, if I go home, will he shut the window?\"],[\"Nandhi\",\"Little one, that tickles.\"],[\"Pip\",\"You heard me?\"],[\"Nandhi\",\"Both of us did.\"],[\"Shiva\",\"Pip. Will you sing me what you heard?\"]]",
+    "starts": [
+      0,
+      3.9166666666666665,
+      6.583333333333333,
+      9.25,
+      11.916666666666666
+    ],
+    "file": "3130dce402e477d8.mp4",
+    "duration": 15.25
+  },
+  {
+    "sequence": "[\"right\",[\"Shiva\",\"I remember that little peep. He used to wrap you in his scarf.\"],[\"Shiva\",\"Your Gardener taught the Catcher that whistle. Once he called birds into nets for the king.\"],[\"Pip\",\"Did he sing to me so I’d stay?\"],[\"Shiva\",\"When your wing healed, what did he do?\"],[\"Pip\",\"He opened the window.\"],[\"Shiva\",\"He set you free, Pip. That morning, you could have flown away for good.\"],[\"Pip\",\"I still have a question. I want to hear him answer it himself.\"]]",
+    "starts": [
+      0,
+      4.933333333333334,
+      11.75,
+      14.633333333333333,
+      18.033333333333335,
+      20.7,
+      26.233333333333334
+    ],
+    "file": "ff8a6a4e0c4b4f54.mp4",
+    "duration": 31.183333333333334
+  },
+  {
+    "sequence": "[\"left\",[\"Pip\",\"How did the man with the net know our whistle?\"],[\"Nandhi\",\"Little one, that tickles.\"],[\"Pip\",\"You heard me?\"],[\"Nandhi\",\"Both of us did.\"],[\"Shiva\",\"Pip. Will you sing me what you heard?\"]]",
+    "starts": [
+      0,
+      3.9166666666666665,
+      6.583333333333333,
+      9.25,
+      11.916666666666666
+    ],
+    "file": "34fe535dbffd3fd9.mp4",
+    "duration": 15.25
+  },
+  {
+    "sequence": "[\"left\",[\"Shiva\",\"Two notes. The first bird heard them too.\"],[\"Shiva\",\"Your Gardener taught the Catcher that whistle. Once he called birds into nets for the king.\"],[\"Pip\",\"Did he sing to me so I’d stay?\"],[\"Shiva\",\"When your wing healed, what did he do?\"],[\"Pip\",\"He opened the window.\"],[\"Shiva\",\"He set you free, Pip. That morning, you could have flown away for good.\"],[\"Pip\",\"I still have a question. I want to hear him answer it himself.\"]]",
+    "starts": [
+      0,
+      3.5833333333333335,
+      10.4,
+      13.283333333333333,
+      16.683333333333334,
+      19.35,
+      24.883333333333333
+    ],
+    "file": "0ad2fdddac0eca25.mp4",
+    "duration": 29.833333333333332
+  },
+  {
+    "sequence": "[\"left\",[\"Pip\",\"Nandhi, if I go home, will he shut the window?\"],[\"Nandhi\",\"Little one, that tickles.\"],[\"Pip\",\"You heard me?\"],[\"Nandhi\",\"Both of us did.\"],[\"Shiva\",\"Pip. Will you sing me what you heard?\"]]",
+    "starts": [
+      0,
+      3.9166666666666665,
+      6.583333333333333,
+      9.25,
+      11.916666666666666
+    ],
+    "file": "94fa28f1f5e8f918.mp4",
+    "duration": 15.25
+  },
+  {
+    "sequence": "[\"left\",[\"Shiva\",\"I remember that little peep. He used to wrap you in his scarf.\"],[\"Shiva\",\"Your Gardener taught the Catcher that whistle. Once he called birds into nets for the king.\"],[\"Pip\",\"Did he sing to me so I’d stay?\"],[\"Shiva\",\"When your wing healed, what did he do?\"],[\"Pip\",\"He opened the window.\"],[\"Shiva\",\"He set you free, Pip. That morning, you could have flown away for good.\"],[\"Pip\",\"I still have a question. I want to hear him answer it himself.\"]]",
+    "starts": [
+      0,
+      4.933333333333334,
+      11.75,
+      14.633333333333333,
+      18.033333333333335,
+      20.7,
+      26.233333333333334
+    ],
+    "file": "698327f7487dfa42.mp4",
+    "duration": 31.183333333333334
+  }
+]

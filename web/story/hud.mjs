@@ -1,7 +1,8 @@
+import {saveKey as noteKey} from '../note/campaign.mjs'
 import {Vector3} from '../vendor/three.js'
-import {chapters, chapter, end} from './journey.mjs'
-import {mistLevels, periodSeconds, periods, times} from './daylight.mjs'
-import {distance, aim} from './flight.mjs'
+import {chapters, chapter, end, showLaneHint} from './journey.mjs'
+import {distance} from './flight.mjs'
+import {flightCue} from './navigation.mjs'
 
 const $=id=>document.getElementById(id)
 const write=(node,value)=>{if(node.textContent!==value)node.textContent=value}
@@ -12,11 +13,80 @@ const places={
   field:'Rice fields',cloth:'Village',market:'River market'
 }
 const chapterNames=['I','II','III','IV','V']
+const destinations={
+  twig:'the twig',nest:'the nest',falls:'the waterfall',grass:'the grass',
+  palace:'the palace',dev:'Dev',steps:'the river steps',ravi:'Ravi',field:'the rice fields',
+  ridge:'the ridge',ferry:'Tara',jetty:'the jetty',cloth:'the red cloth',launch:'Kayal',
+  gate:'the gate',berm:'the riverbank',safe:'the cottage roof',sapling:'the young tree'
+}
+
+export function storyPrompt(story,{goal,near,gliding,waypoint,memory}) {
+  if(memory)return {action:'main',label:'Remember the basket'}
+  if(!goal)return null
+  if(gliding)return {action:'glide',label:'Fly manually'}
+  const beat=story.goal
+  if(near && !waypoint && (beat.action==='land'||beat.action==='call')){
+    if(story.step===21 && story.bank==='decide')
+      return {action:'open',label:beat.label,alternative:'Brace to save the tree'}
+    return {action:'main',label:beat.label}
+  }
+  if(waypoint)return {action:'glide',label:'Fly to '+places[waypoint]}
+  if(story.step===6)return {action:'glide',label:'Fly to the lotuses',alternative:'Go straight to the palace'}
+  if(story.step===12)return {action:'glide',label:'Fly to Ravi',alternative:'Let Dev ring the bell'}
+  if(story.step===18)return {action:'glide',label:'Follow the red cloth',alternative:'Call back to Kayal'}
+  if(beat.action==='circle')return {action:'glide',label:story.assist?'Circle the roof':'Line up at the roof'}
+  if(beat.site==='lake')return {action:'glide',label:story.assist?'Skim the lake':'Line up at the reeds'}
+  return {action:'glide',label:'Fly to '+destinations[beat.site]}
+}
+
+// The nearest clear space is either at the projection or along a control's edge.
+function place(x,y,w,h,used) {
+  const gap=5
+  const right=innerWidth-w-gap, bottom=innerHeight-h-gap
+  const left=clamp(x-w/2,gap,right), top=clamp(y-h/2,gap,bottom)
+  const clear=(a,b)=>used.every(r=>a+w+gap<=r.left || a>=r.right+gap ||
+    b+h+gap<=r.top || b>=r.bottom+gap)
+  const box=new DOMRect(left,top,w,h)
+  if(clear(left,top))return box
+  const xs=[left], ys=[top]
+  for(const r of used){
+    xs.push(r.left-w-gap,r.right+gap)
+    ys.push(r.top-h-gap,r.bottom+gap)
+  }
+  let best=Infinity
+  for(const a of xs)for(const b of ys){
+    if(a<gap||a>right||b<gap||b>bottom)continue
+    const d=(left-a)**2+(top-b)**2
+    if(d<best && clear(a,b)){
+      box.x=a;box.y=b;best=d
+    }
+  }
+  return box
+}
+
 export function makeHud({sites},story,{action,choose,watch,point}) {
+  let startedNote=false
+  try{startedNote=!!localStorage.getItem(noteKey)}catch{}
   const hud=$('hud'), mission=$('mission'), marker=$('destination'), cover=$('cinematic')
   const v=new Vector3(), pointer=marker.querySelector('.pointer')
   const anchors=[]
-  let timeout
+  const prompt=$('prompt'), act=$('act'), salvage=$('salvage')
+  const lanes=document.createElement('section')
+  lanes.id='lanes'
+  lanes.setAttribute('role','status')
+  cover.append(lanes)
+  const whistle=document.createElement('button')
+  whistle.id='riverCall'
+  whistle.innerHTML='Whistle across the river <kbd>X</kbd>'
+  whistle.setAttribute('aria-keyshortcuts','X')
+  const quiet=document.createElement('button')
+  quiet.id='riverQuiet'
+  quiet.innerHTML='Stay silent <kbd>S</kbd>'
+  quiet.setAttribute('aria-keyshortcuts','S')
+  cover.append(whistle,quiet)
+  binding(quiet,()=>action('silent'))
+  binding(whistle,()=>action('call'))
+  let timeout, promptAction, alternativeAction
   function binding(btn,fn){
     btn.onclick=()=>{fn();btn.blur()}
   }
@@ -25,43 +95,27 @@ export function makeHud({sites},story,{action,choose,watch,point}) {
     write($('notice'),message)
     if(message)timeout=setTimeout(()=>write($('notice'),''),duration*1000)
   }
-  for(const [key,cmd] of Object.entries({begin:'story',call:'call',land:'land',act:'main',skip:'skip'})){
+  for(const [key,cmd] of Object.entries({begin:'story',call:'call',land:'land',skip:'skip'})){
     binding($(key),()=>action(cmd))
   }
-  function choice(group,key,value,label){
-    const button=document.createElement('button')
-    button.value=value
-    button.textContent=label
-    button.onclick=()=>{choose(key,value);showSky()}
-    $(group).append(button)
-    return button
-  }
-  for(const time of times){
-    const {name,top,rim}=periods[time]
-    const button=choice('periods','sun',time,name)
-    const sky=document.createElement('i')
-    sky.style.setProperty('--top',top)
-    sky.style.setProperty('--rim',rim)
-    button.prepend(sky)
-  }
-  for(const [value,label] of Object.entries(mistLevels))choice('mist','mist',value,label)
-  $('cycle-label').lastElementChild.textContent=times.length*periodSeconds/60+' min'
-  $('cycle').onchange=()=>choose('cycle',$('cycle').checked)
-  function showSky(){
-    write($('sun').lastElementChild,periods[story.sun].name)
-    for(const b of $('periods').children)b.setAttribute('aria-pressed',b.value===story.sun)
-    for(const b of $('mist').children)b.setAttribute('aria-pressed',b.value===story.mist)
-    $('cycle').checked=story.cycle
-  }
+  binding($('note-mode'),()=>choose('note'))
+  binding(act,()=>action(promptAction))
+  binding(salvage,()=>action(alternativeAction))
+  act.onkeydown=e=>{if(e.repeat && e.key==='Enter')e.preventDefault()}
   function menu() {
     const started=story.checkpoint>=0 && story.checkpoint<end
     $('free-mode').hidden=story.mode==='free'
     $('story-mode').hidden=story.mode==='story'
     $('after-mode').hidden=!story.finished||story.mode==='after'
     $('sun').hidden=story.mode!=='free'
-    write($('story-mode'),started?'Continue story':story.finished?'Play story again':'Begin story')
+    write($('story-mode'),started?'Continue the flood story':story.finished?'Replay the flood story':'The Garden That Let the River Through')
+    write($('assist'),story.assist?'Flight guide · Full':'Flight guide · Navigation')
+    $('assist').setAttribute('aria-pressed',String(!!story.assist))
+    write($('assist-info'),story.assist
+      ? 'Pip flies and weaves for you. Switch to Navigation to do the tricky parts yourself.'
+      : 'You skim the lake, circle the roof and weave the nest. Switch to Full for help.')
     write($('sound'),story.muted?'Sound off':'Sound on')
-    showSky()
+    write($('sun'),'Light  ·  '+({day:'Day',dusk:'Dusk',night:'Night',dawn:'Dawn'})[story.sun])
     const list=$('memories').querySelector('div')
     list.replaceChildren()
     $('replays').hidden=story.unlocked.length===0
@@ -72,8 +126,8 @@ export function makeHud({sites},story,{action,choose,watch,point}) {
       list.append(b)
     }
   }
-  for(const name of ['story','free','after','sound']){
-    const b=$(name==='sound'?name:name+'-mode')
+  for(const name of ['story','free','after','sun','sound','assist']){
+    const b=$(['story','free','after'].includes(name)?name+'-mode':name)
     binding(b,()=>{choose(name);menu()})
   }
   for(const [site,name] of Object.entries({...places,goal:'Story'})){
@@ -82,117 +136,125 @@ export function makeHud({sites},story,{action,choose,watch,point}) {
     b.title='Glide to '+name
     binding(b,()=>point(site==='goal'?story.goal.site:site))
     if(site==='goal')b.className='active'
-    anchors.push({b,site})
+    anchors.unshift({b,site})
     $('places').append(b)
   }
-  let layout
+  // Telemetry and hints can change size. Avoid measuring the DOM on every flight frame.
+  const controls=[...hud.querySelectorAll('header,nav,#bearing,#mission,#verbs,#prompt,#notice,.instruments,#help')]
+  let obstacles, markerWidth, markerHeight, mapped=false
+  const layout=new ResizeObserver(()=>{obstacles=null;mapped=false})
+  for(const node of [hud,marker,...controls])layout.observe(node)
   function map(view,game) {
-    if(hud.hidden)return
-    // The survey camera and the flight are stationary while the map is up.
-    const key=[innerWidth,innerHeight,game.x,game.z,story.step].join('/')
-    if(layout===key)return
-    layout=key
+    // The survey camera and Pip stay still until the map closes or resizes.
+    if(mapped)return
+    mapped=true
+    const used=[...hud.querySelectorAll('header,nav,#garden-petals:not([hidden])')].map(node=>node.getBoundingClientRect())
     v.set(game.x,0,game.z).project(view)
-    const used=[{x:(1+v.x)*innerWidth*.5,y:(1-v.y)*innerHeight*.5,w:36,h:36}]
-    const header=Math.max(...Array.from(hud.querySelectorAll('header,nav,#atlas'),e=>e.getBoundingClientRect().bottom))
-    const footer=$('mapGuide').getBoundingClientRect().top||innerHeight
-    const labels=[]
+    used.push(new DOMRect((1+v.x)*innerWidth*.5-15,(1-v.y)*innerHeight*.5-15,30,30))
     for(const {b,site} of anchors){
       const k=site==='goal'?story.goal?.site:site
       b.hidden=!k || (site!=='goal' && k===story.goal?.site)
-      if(!b.hidden){
-        if(site==='goal')labels.unshift({b,k})
-        else labels.push({b,k})
-      }
-    }
-    // Read all button sizes before moving any. Portrait labels can wrap.
-    for(const l of labels){l.w=l.b.offsetWidth;l.h=l.b.offsetHeight}
-    for(const {b,k,w,h} of labels){
+      if(b.hidden)continue
       v.copy(sites[k]).project(view)
-      const left=w/2+6, right=innerWidth-left, top=header+h/2+6, bottom=footer-h/2-6
-      const tx=clamp((1+v.x)*innerWidth*.5,left,right)
-      const ty=clamp((1-v.y)*innerHeight*.5,top,bottom)
-      // Try the projected landmark first, then the edges of the nearest
-      // labels on both axes, leaving space for the flight marker.
-      let x=tx,y=ty,best=Infinity
-      const xs=[tx],ys=[ty]
-      for(const p of used){
-        const dx=(p.w+w)/2+6,dy=(p.h+h)/2+6
-        xs.push(p.x-dx,p.x+dx)
-        ys.push(p.y-dy,p.y+dy)
-      }
-      for(const u of xs)for(const t of ys){
-        if(u<left || u>right || t<top || t>bottom)continue
-        const cost=(u-tx)**2+(t-ty)**2
-        if(cost>=best || used.some(p=>Math.abs(p.x-u)<(p.w+w)/2+5 && Math.abs(p.y-t)<(p.h+h)/2+5))continue
-        x=u;y=t;best=cost
-      }
-      b.style.left=x+'px';b.style.top=y+'px'
-      used.push({x,y,w,h})
+      const box=place((1+v.x)*innerWidth*.5,(1-v.y)*innerHeight*.5,b.offsetWidth,b.offsetHeight,used)
+      b.style.left=box.x+'px';b.style.top=box.y+'px'
+      used.push(box)
     }
   }
-  function target(f,p) {
+  function target(f,p,direction) {
     v.copy(p).project(f.view)
     let x=v.x,y=-v.y
     const out=v.z>1||v.z< -1||Math.abs(x)>.86||Math.abs(y)>.62
     if(out){
       if(v.z>1 || !Number.isFinite(x+y)){
-        const a=aim(f.game,p)-f.game.chase
-        x=Math.sin(a);y=-Math.cos(a)
+        // Behind the camera, perspective would flip the side of the arrow.
+        v.copy(p).applyMatrix4(f.view.matrixWorldInverse)
+        x=v.x;y=v.z
       }
       const r=Math.max(Math.abs(x)/.84,Math.abs(y)/.61,.0001)
       x/=r;y/=r
     }
-    pointer.style.visibility=out?'visible':'hidden'
-    pointer.style.transform='rotate('+Math.atan2(x*innerWidth,-y*innerHeight)+'rad)'
-    marker.style.left=(1+x)*50+'%'
-    marker.style.top=(1+y)*50+'%'
-    const height=p.y-f.game.y
-    write(marker.lastElementChild,Math.ceil(distance(f.game,p))+' m'+(Math.abs(height)>3?height>0?'  ↑':'  ↓':''))
-    $('lap').style.strokeDasharray=story.lap+' 1'
+    write(marker.lastElementChild,(direction?direction+' · ':'')+Math.ceil(distance(f.game,p))+' m')
+    if(!obstacles){
+      obstacles=controls.map(node=>node.getBoundingClientRect()).filter(r=>r.width && r.height)
+      markerWidth=marker.offsetWidth
+      markerHeight=marker.offsetHeight
+    }
+    // Anchor the gold ring at the target, with room for the distance below it.
+    const cx=(1+x)*innerWidth*.5, cy=(1+y)*innerHeight*.5
+    const box=place(cx,cy+markerHeight/2-24,markerWidth,markerHeight,obstacles)
+    marker.style.left=box.x+'px'
+    marker.style.top=box.y+'px'
+    const dx=cx-box.x-markerWidth/2, dy=cy-box.y-24
+    pointer.style.visibility=out||Math.abs(dx)+Math.abs(dy)>1?'visible':'hidden'
+    pointer.style.transform='rotate('+(out?Math.atan2(x*innerWidth,-y*innerHeight):Math.atan2(dx,-dy))+'rad)'
   }
-  function update(f,{goal,near,gliding,waypoint,landing,memory}) {
+  function update(f,state) {
+    const {goal,near,gliding,waypoint,landing,memory}=state
     const {cinematic:cut}=f
-    $('sky').hidden=f.mode!=='free'
     cover.hidden=!cut
+    lanes.hidden=!story.steering || !!cut?.cleared
+    quiet.hidden=whistle.hidden=!cut?.waiting
+    if(cut?.escort)write(lanes,matchMedia('(pointer:coarse)').matches?'Drag to lead Ravi to the children':'Lead Ravi to the children  ·  WASD or arrows')
+    else if(!lanes.hidden)write(lanes,cut.probe>0?'Tara backs away from the fence.':
+      showLaneHint(cut)?'Lead Tara to the gold ring':
+      matchMedia('(pointer:coarse)').matches?'Drag to fly past the fence to the neighbours':'Fly past the fence to the neighbours  ·  WASD or arrows')
     if(cut){
       const title=cut.id==='ending'?'The Garden That Let the River Through':cut.title
-      const active=cut.id==='ending'?cut.t>=4.5 : cut.id==='opening'&&cut.t<2.55
-      cover.firstElementChild.hidden=!active
+      const active=cut.id==='ending'?cut.t>=12.5 : cut.id==='opening'&&cut.t<2.55
+      cover.firstElementChild.hidden=!active || f.dialogue!=null
       write(cover.querySelector('small'),cut.id==='ending'?'Astra World':'The Garden That Let the River Through')
       write(cover.querySelector('strong'),title)
       return
     }
     if(f.aerial){map(f.view,f.game);return}
-    layout=null
+    mapped=false
     if(f.editing)return
-    const b=story.goal
+    const b=story.goal, cue=storyPrompt(story,state)
     hud.classList.toggle('following',!!goal || memory)
-    $('begin').hidden=!!goal||f.mode!=='free'||memory
-    write($('begin').lastElementChild,story.checkpoint===end?'After the rain':story.checkpoint>=0?'Continue story':'Begin story')
+    hud.classList.toggle('weaving',!!f.activity)
+    hud.classList.toggle('guiding',!!gliding)
+    $('begin').hidden=!!goal||f.mode!=='free'||memory||!!f.activity
+    $('verbs').hidden=!!f.activity||!!goal
+    write($('begin').querySelector('span'),startedNote?'Continue story':'Begin story')
     write($('land').querySelector('span'),f.perched?'Take off':'Perch')
     $('land').setAttribute('aria-pressed',String(f.perched))
-    mission.hidden=!goal
-    const task=near && (b?.action==='call'||b?.action==='land')
-    const ready=task&&!gliding
-    marker.hidden=!goal||!!ready||landing
-    if(goal){
+    mission.hidden=!goal||!!f.activity||memory
+    const listening=f.question!=null && f.question<.62
+    const deciding=cue?.action==='open'
+    const circle=!waypoint && b?.action==='circle'
+    const lake=!waypoint && b?.site==='lake'
+    marker.hidden=mission.hidden||cue?.action!=='glide'||landing
+    if(!mission.hidden){
       const c=chapter(f.step)
       const heading=c<5 ? chapterNames[c]+'  ·  '+chapters[c] : chapters[c]
-      write(mission.children[0],waypoint?'Guided flight':heading)
-      write(mission.children[1],waypoint?places[waypoint]:b.objective)
+      write(mission.children[0],gliding?'Guided flight':heading)
+      write($('objective'),waypoint?places[waypoint]:b.objective)
       const cargo=f.carry==='twig'?'Red-leafed twig':f.carry==='grass'?'Long grass':''
-      let hint=cargo
-      if(!waypoint && b.action==='circle')hint='Circle above the roof  ·  '+Math.round(100*story.lap)+'%'
-      else if(gliding)hint='Steer to take over'
-      write(mission.children[2],hint)
-      if(!marker.hidden)target(f,goal)
+      const cost='Open now and the tree falls, but Ravi gets home. Bracing breaks the oar and leaves Ravi across the river.'
+      const hint=!waypoint && (deciding ? cost : f.challengeHint)
+      write($('hint'),hint || (waypoint?'':cargo))
+      write($('progress'),circle && (near || story.lap)?'Circle '+Math.floor(100*story.lap)+'%':'')
+      $('lap').style.strokeDasharray=(circle?story.lap:0)+' 1'
     }
-    $('prompt').hidden=(!goal&&!memory)||landing
-    if(!$('prompt').hidden){
-      const text=memory?'Remember the basket':ready?b.label:gliding?'Release guide':b?.action==='circle'?'Guide the circle':'Glide there'
-      write($('act').firstElementChild,text)
-      write($('act').lastElementChild,ready||memory?'Enter':'G')
+    prompt.hidden=!cue||landing||listening||!!f.activity
+    if(!prompt.hidden){
+      promptAction=cue.action
+      write(act.firstElementChild,cue.label)
+      write(act.lastElementChild,deciding?'1':'Enter')
+      act.setAttribute('aria-keyshortcuts',deciding?'1':'Enter Space')
+      salvage.hidden=!cue.alternative
+      if(cue.alternative){
+        const call=story.step===18
+        alternativeAction=call?'call':'salvage'
+        write(salvage.firstElementChild,cue.alternative)
+        write(salvage.lastElementChild,call?'X':'2')
+        salvage.setAttribute('aria-keyshortcuts',call?'X':'2')
+      }
+    }
+    if(!marker.hidden){
+      const steering=gliding || waypoint || circle && near || lake && story.skim>0
+      target(f,goal,steering?'':flightCue(f.game,goal,b))
     }
   }
   return {update,tell,menu}

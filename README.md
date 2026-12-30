@@ -1,14 +1,31 @@
 # Astra World
 
-Run `make run` with Python 3 and open [Astra World](http://localhost:8080/). The game is a static WebGL 2 site in [web](web/). All runtime files are local and no build step is required. Use `make test` with Node 22 or newer.
+Run `make run` with Python 3 and open [Astra World](http://localhost:8080/). The game is a static WebGL 2 site in [web](web/). All runtime files are local and no build step is required. Use `make test` with Node 22 or newer. To run another checkout alongside this one, use `make run PORT=8081` and open http://localhost:8081/.
+
+## The Third Note
+
+Choose **Begin story** in Free Flight, press **Enter**, or [play The Third Note](http://localhost:8080/?mode=story). A gardener once healed Pip's wing and left his window open. Three years later she returns, just as the king asks him to catch a second golden bird.
+
+Press **X** to call through the rain. **Enter** advances a line, **P** switches autoplay, **K** skips the current conversation and **Esc** opens the pause menu. Fly with **WASD**, rise with **Space** and dive with **Shift**. On a touchscreen, drag on the sky. The story saves at each scene and leaves the gardens open after the credits.
+
+The [player and recording guide](docs/The-Third-Note.md) covers all 22 scenes, the controls, rehearsal and video export. The [cast guide](docs/Note-Cast.md) explains how to swap in new human or bird models. The [Blender set guide](docs/The-Third-Note.md#edit-the-scenery) links the editable workshop, aviary and cavern. Use `make films SCENES=1` to replace the opening at 60 fps in the game. Use `make record SCENES=1` for a separate review copy with gameplay, captions and sound.
+
+The [playtest report](docs/The-Third-Note-Playtest.md) includes the three reviewers’ scores, a short review route and remaining limitations.
 
 ## The Garden That Let the River Through
 
-Fly as Pip, the sunbird of the Chola Water Gardens. Start in Free Flight and choose **Begin story** whenever you want to visit Mullai. You can also [open the story directly](http://localhost:8080/?mode=story). The [story outline](STORY.md) and [50-second game reel](assets/story/garden-flight.mp4) include the ending.
+Fly as Pip, the sunbird of the Chola Water Gardens. Choose the earlier flood story from Pause to visit Mullai, or [open the flood story directly](http://localhost:8080/?mode=flood). It has its own save and flight guide. The [story outline](STORY.md) and [50-second game reel](assets/story/garden-flight.mp4) include the ending.
 
-Follow the gold marker to the red-leafed twig. Fly low enough to pick it up, weave it into the nest and call to Mullai. The river changes as you complete objectives. You can take your time exploring between flights. During the rescue, circle each roof in either direction until the gold ring fills. Stay close and above the roof. The optional flight guide can help with the turns.
+Follow the gold marker to the red-leafed twig. Press **Enter** or tap the highlighted action when you get close. At the nest, thread the twig over and under the loops using ↑ and ↓, W and S, or the two buttons. You can also swipe up and down across the nest. Try again at the same loop if you miss.
 
-Use **Pause** to switch between the story and Free Flight, replay scenes, or change the sound. The game saves each completed action in this browser on the current site. Stick with the same address and port to keep using the same save. **After the rain** keeps the changes to the valley. **Free Flight** takes you back to spring. Both stay available if you choose **Play story again**.
+Press **G** or tap the guide button to line up for a flight. Steer at any time to take over. In **Navigation**, you fly the last stretch across Lotus Lake and circle the first rooftop yourself. Choose **Flight guide · Full** in Pause for automatic weaving, skimming and circling.
+
+- After the duet, fly straight to the palace with **2** or follow the lake route for a pair of pink lotuses. At the reeds, hold W or touch and hold to skim. Travel at least 9 m below 2 m near the lake marker and finish within 10 m of it.
+- After the bell, fly to Ravi or press **2** to have Dev signal the crew. If Pip collected flowers, visiting Ravi gives him one for his hat. If Dev rings the retreat, Kayal holds the second flower until her father returns.
+- Above the first roof, follow the gold ring in either direction. After lining up, hold W and A together or drag left while flying. Leaving the ring gradually drains progress. Tara keeps the ground she has gained. In the overhead view, steer Pip around the fence into the gold ring with **WASD**, the arrow keys or a drag. Lead the boat back to the jetty. Follow the red cloth or press **X** when you recognize the whistle. At the landing, answer the children’s two notes.
+- At the gate, choose **1** to open immediately or **2** to brace the ferry and recover the binding. Both paths save the passengers. Opening immediately costs Pip his tree and gives Ravi one last crossing home. Steer Pip toward the children on the dock to bring the boat in. Bracing saves the tree but breaks the oar, leaving Ravi across the river when the pass closes. At the sapling, choose Over or Under to set the direction of the leaf, even with Full guide. When Ravi waits across the river, press **X** or tap to whistle, or choose **S** to stay silent for a different reply.
+
+Use **Pause** to switch between the story and Free Flight, replay scenes, or change the sound. The game saves each completed action in this browser on the current site. Stick with the same address and port to keep using the same save. **After the rain** keeps the changes to the valley. **Sunny Free Flight** takes you back to spring. Both stay available if you choose **Play story again**.
 
 Sound starts on your first keypress, click or tap. Try **X** near Mullai and listen for her answer. Turn the camera by the waterfall to hear the cascades move across the stereo field. [Listen to a 21-second sample](assets/story/garden-sounds.m4a).
 
@@ -20,7 +37,7 @@ This start loads its own 3D figure and baked cloth animation. The game follows t
 
 ## Free Flight
 
-Choose a destination on the map for a guided flight, or steer on your own. Try riding on the bow of Tara’s ferry, visiting the basket in Mullai’s cottage or getting closer to Reed at the lake.
+Choose a destination on the map for a guided flight, or steer on your own. Call at landmarks to collect garden petals. Try riding on the bow of Tara’s ferry, visiting the basket in Mullai’s cottage or getting closer to Reed at the lake.
 
 The gouache finish is on by default. Hold **W** and **B** to see short streaks of gold and turquoise lift from Pip’s wingtips. Press **H** to hide the controls. [Watch a 12-second flight](exports/Astra-World-Gouache.mp4) or [download 13 views of the gardens](assets/gardens/views/Astra-World-Gouache.zip). The trails follow your device’s reduced motion setting.
 
@@ -75,6 +92,8 @@ On desktop, use the keyboard to fly. Dragging the mouse orbits the camera indepe
 
 ## Implementation
 
+- [The Third Note](web/note/scenes.mjs) brings together six sets of scenes. The [campaign](web/note/campaign.mjs) handles checkpoints and dialogue, and the [runtime](web/note/runtime.mjs) connects flight, actors, cameras and sound.
+
 - [Chola Water Gardens](web/gardens/) uses the [painting](Chola-water-gardens-map.png) and [plan](Chola-water-gardens-map.html) at 0.3 m per pixel. The plan's upper left is northwest. The [relief](web/gardens/ground.mjs) drives both the terrain mesh and the flight floor. Structures and trunks are solid, and the bird can pass through foliage. [Lotus Court](assets/chola-temple/map/README.md) loads the painted flight model on approach and uses the skyline model in the distance and on the overhead map.
 - The [south village](assets/south-village/README.md) shares five painted designs across 22 sites. Run `make village` to refresh both detail levels from the Blender exports.
 - The [river market](assets/river-market/README.md) includes Egret Hall, six shops, six cloth booths, landing steps and three jetties. Run `make market` to refresh both models.
@@ -88,7 +107,6 @@ On desktop, use the keyboard to fly. Dragging the mouse orbits the camera indepe
 - [Journey](web/story/journey.mjs) defines objectives, carrying, scenes and checkpoints. [Play](web/story/play.mjs) connects the flight controls and map to the people, ferry, garden, water, wildlife, sound and cameras.
 - [Sound](web/story/audio.mjs) uses Web Audio to synthesize the garden in real time. The wingbeats and ripples follow the bird rig and wake, and the rain follows the visible showers.
 - [Sunbird](web/bird.js) blends the Blender wingbeat with a glide, steering, gaze and tail movement. The flight feathers catch glints as the wings tilt. The game and model viewer share [five editable colors](web/pigments.js).
-- [Gouache](web/gouache.mjs) uses camera depth to anchor [dry brush marks](web/brushwork.mjs) to the scenery. The feathers carry finer strokes that bend with the rig. The [wingtip trails](web/wing-trails.mjs) trace the two outermost flight feathers as Pip banks and accelerates.
 - [Water and sky](web/water.js) sample the same painted panorama for the horizon and reflections. The [textures](web/paint/) are ready to use. To repaint them after editing [the generator](assets/horizon/paint.mjs), run `npm ci --ignore-scripts && npm run paint` in `assets/horizon`.
 - [Tests](tests/) cover flight dynamics, the bird rig, world geometry, the story route, flood levels and rescues.
 

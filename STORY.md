@@ -13,7 +13,7 @@ Every spring, Mullai hears three notes above the island garden. She whistles the
 | Balu | பாலு | The old fisherman who leaves a morsel for Pip on the dock. |
 | Kayal | கயல் | The child who whistles the first two notes of Pip’s call. |
 | Ilango | இளங்கோ | The child who tries to finish Kayal’s tune and usually misses the last note. |
-| Ravi | ரவி | The rice farmer who tips his hat whenever Pip lands on a fence post. |
+| Ravi | ரவி | Kayal and Ilango’s father, a rice farmer who tips his hat whenever Pip lands on a fence post. |
 | Leela | லீலா | The palace gardener who gently shoos Pip away from the seedlings. |
 | Uma | உமா | The villager who hangs bright lengths of cloth across the lane to dry. |
 | Asha | ஆஷா | Balu’s neighbor, whom he helps onto the roof during the flood. |
@@ -33,11 +33,11 @@ This spring, the player can spend the whole morning flying before settling in th
 
 On a quiet day, the player can watch Mullai oil the inlet gate, clear the narrow outlet across the garden and water a sapling in a clay pot. Downstream, Pip can ride with Tara, share breakfast with Balu or fly between the sheets in Uma’s lane.
 
-Up in the forest, the waterfall is loud enough to drown out a wingbeat. Broken branches tumble through muddy spray. One of them races Pip home and strikes the rocks below the tree. As the first drops fall, the player gathers more twigs and binds the nest tight.
+Up in the forest, the waterfall is loud enough to drown out a wingbeat. Broken branches tumble through muddy spray. One of them races Pip home and strikes the rocks below the tree. As the first drops fall, Pip gathers sedge and binds the nest tight. Below him, Kayal whistles the first two notes. Ilango misses the third. Before leaving for the fields, Ravi tips his hat. Kayal tips an imaginary one back.
 
 ## 2. Above the valley
 
-Wind sweeps across the lotus lake. Pip flies low through the reeds to shelter from the gusts. At the far end of the lake, Pip spots a familiar heron. Reed is fishing on what was dry ground yesterday.
+Pip can fly straight to the palace, or pick two pink lotuses for Kayal and her father. Wind sweeps across the lotus lake. Pip flies low through the reeds to shelter from the gusts. At the far end of the lake, Pip spots a familiar heron. Reed is fishing on what was dry ground yesterday.
 
 Beyond Leela’s courtyard, the player climbs through crosswinds to the highest palace roof. From here, the river can be followed all the way to the village. Water has spread into the outer paddies. The low paths are disappearing. Inside the island’s raised banks, every garden path is still dry.
 
@@ -45,17 +45,19 @@ From up here the player can see the shape of a bowl, with the wooden gate at one
 
 ## 3. The marks in the stone
 
-At the temple, Pip’s usual perch on the river steps is underwater. Dev is busy moving baskets out of the rain. The first call wins a smile. By landing near him, calling and returning to the steps, the player gets him to follow.
+At the temple, Pip’s usual perch on the river steps is underwater. Dev is busy moving baskets out of the rain. The first call wins a smile. Pip leads him down to the steps.
 
-Dev brushes moss from a carved line. The river reaches it while his hand is still on the stone. He rings the warning bell and sets off for Mullai’s garden.
+Pip pulls the moss from a carved line, just as Dev taught him. Water already covers it. He rings the warning bell and presses a hand to his heart. Downriver his sister Tara knows that sign. Dev carved her oar. By morning the river pass will close for weeks.
 
-Over the paddies, Pip sees water cutting across the workers’ usual way home. The tall rice hides it from Ravi. The player draws him along a line of fence posts until he can see the break. He waves the others toward higher ground. The lower path gives way as the last worker reaches the ridge. Ravi turns and tips his hat.
+The player can ask Dev for three more strokes of the bell to call the workers uphill. Kayal will keep both flowers for now. If Pip flies to Ravi himself, one flower goes in the brim of his hat.
+
+Over the paddies, Pip sees water cutting across the workers’ usual way home. The tall rice hides it from Ravi. The player draws him along a line of fence posts until he can see the break. He waves the others toward higher ground. The lower path gives way as the last worker reaches the ridge. Ravi turns and tips his hat. He promised his children he would be home tonight. Now only Tara can get him there.
 
 ## 4. The last crossing
 
 The low bridge disappears. Tara takes the ferry into the flooded lanes. From the boat she can see walls, verandas and the next bend. From the air, Pip can see who is waiting beyond them.
 
-The player circles above Balu as he helps Asha onto a roof. Tara brings the boat alongside. On another flight, a broken fence blocks the usual landing. Pip finds a sheltered approach around the back of the houses. A strip of Uma’s bright cloth flutters above a porch where Kayal and Ilango are waiting.
+The player circles above Balu as he helps Asha onto a roof. From above, Pip can see a broken fence across the flooded lane. The player flies Pip through the clear water to lead Tara around the fence. If Tara noses too close to the rails she backs out and waits for another call. With Balu and Asha aboard, Pip leads Tara back to the jetty. Asha steps out first and steadies Balu as he climbs ashore. A strip of Uma’s bright cloth flutters above a porch where Kayal and Ilango are waiting.
 
 Each trip leaves a change the player can see. An empty roof. A family together again on the hill. A channel closing behind the boat.
 
@@ -65,27 +67,29 @@ On the island, Mullai and Dev clear the inlet. Mullai carries the potted sapling
 
 Tara pushes off with the last passengers. From above, the player can see both the ferry and the crest coming downriver.
 
-Pip circles the boat, flies back to Mullai and gives the same three notes that brought her to the nest. The player leads her up onto the bank. Now she can see Tara straining at the oar.
+Pip can follow the red cloth or call back from the water. At the landing, Kayal whistles twice. Pip supplies the missing note, flies back to Mullai and gives the same three notes that brought her to the nest. The player leads her up onto the bank. Now she can see Tara straining at the oar.
 
-Mullai looks back at the red leaf high in the tree. She whistles her answer. Together, she and Dev open the gate.
+Mullai looks back at the red leaf high in the tree. She knows what the river will take. She whistles and waits.
+
+Pip can call for the gate to open now. Or he can signal Tara to wedge her oar between the stones and steady the ferry. With the boat secure, Pip can go home once more, untie the grass he wove into the nest and call from the rim. When the water turns, the oar snaps. Without the brace, Tara can keep rowing, but the wet knots pull too tight for Pip to salvage the grass.
+
+At Pip’s signal, Mullai and Dev open the gate. With the oar wedged in place, Dev has time to raise the gate a notch at a time. Otherwise he must lift it all at once.
 
 Water rushes between the flower beds. The paths vanish. Hundreds of petals turn in a slow circle above the pond. For a little while, the low garden takes enough water off the crest for Tara to reach the sheltered landing. Hands reach down to pull the boat in.
 
-At the inlet, the current is washing soil from the roots of the flowering tree. Pip returns to the nest. Every binding the player made has held.
+If the gate opened slowly, the roots hold and Pip takes one twig from the old nest to start another. If it opened all at once, the current washes the earth from the roots. The nest holds. The roots give way.
 
-The player takes hold of the red-leafed twig, works it free and flies to the cottage roof. Behind Pip, the tree falls into the garden.
+The player takes hold of the red-leafed twig, works it free and flies to the cottage roof. From the roof he watches the tree stand or fall.
 
 ## After the rain
 
-Morning comes without an objective marker. Water drains slowly through the stone outlet. Ravi and the other farmers are repairing the field paths. Dev has carved a fresh line beside the temple steps. Tara is hauling the ferry onto the bank.
+Morning comes. Water drains slowly through the stone outlet. Dev has carved a fresh line beside the temple steps. With a sound oar, Tara has time for one last crossing through the pass. The player flies ahead of the bow toward the two children. Tara follows Pip to their dock. Ravi gathers his children into his arms on the jetty. If Kayal kept both flowers, she tucks one into his hat. With a broken oar, Tara stays on shore to work on the ferry. Ravi and his crew watch from the ridge.
 
-Above the village, Pip hears two familiar notes from Kayal. This time, Ilango gets the third one right.
+The player can return to the old nest if the tree survived, or visit the empty space beside the inlet.
 
-There is an empty place beside the inlet. The player can land there and stay a while.
+On higher ground, Mullai has planted the young sapling. The player decides when to leave the roof and carry the twig to the first fork in its branches. Only then do the others bring their gifts. If Tara kept her oar, Mullai pulls a strand from the basket where Pip slept as a nestling. Otherwise, Kayal and Ilango bring the broken shaft of Tara’s oar. Pip binds it to the sapling with the old grass. His first stitch turns the red leaf one way or the other.
 
-On higher ground, Mullai has planted the young sapling. Pip carries the twig to the first fork in its branches. The player tucks it into place, just as they did on that first morning.
-
-Pip calls. Mullai answers, a little flat on the last note.
+Pip calls. Kayal whistles twice. This time, Ilango gets the third note right. Ravi tips his hat beside the children or from the far bank. Across the water, he waits for Pip to whistle first. If Pip stays quiet, Ravi rests a hand over his heart and the children do the same. If the pass has closed, they’ll come back every evening to whistle across the water. Mullai answers, a little flat on the last note.
 
 ## Free Flight
 

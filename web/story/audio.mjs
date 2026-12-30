@@ -1,8 +1,8 @@
+import {isNight,isEvening} from './daylight.mjs'
 // Sound is local to the listener. The game clock triggers gestures and the
 // audio clock resolves the much finer timing inside a chirp, impact or rustle.
 import { wingProximity } from '../wake.mjs'
 import { cascadePools } from './sites.mjs'
-import { isEvening, isNight } from './daylight.mjs'
 
 const { sin, PI, random, hypot } = Math
 const rand = (a,b) => a + random()*(b-a)
@@ -154,17 +154,43 @@ function makeMix(ac,noise,ctx) {
     brush(delay,hz*1.12,length*1.75,level*(human?1.65:.45),x,.023,2.4,hz*.82)
   }
 
-  function call(who,level,x,after=false) {
-    const bird = who === 'Pip', kids = who === 'Kayal'
+  function call(who,level,x,after=false,pairOnly=false) {
+    const bird = who === 'Pip', kids = who === 'Kayal' || who === 'Child'
     const base = (bird?2090:kids?1230:1045)*rand(.985,1.015)
     const second = bird ? .165 : .235
     const last = bird ? .382 : kids ? .69 : .526
     chirp(0,base,bird ? .117 : .166,[.83,.988,1.014,1,.983,.94],level,x,!bird)
     chirp(second,base*1.288,bird ? .151 : .202,[.89,.987,1,1.024,1.015,.95],level*.88,x,!bird)
+    if(pairOnly)return
     // Mullai always comes in a little flat. Ilango finishes Kayal's call.
     const finish = bird ? 1 : kids ? (after ? 1 : rand(.82,.89)) : .966
     const bends = kids && !after ? [.81,.97,1.07,.99,.94,.83] : [.95,1.025,1,.99,.995,.98,.91]
     chirp(last,base*1.115*finish,bird ? .249 : .326,bends,level*.93,kids ? x*.7+.22 : x,!bird)
+  }
+
+  // The Third Note shares the garden's soundscape. Calls are directed by
+  // the scene so a wild bird, a lure and a human reply can sound different.
+  function cue(f,{name,position,voice}) {
+    const x=position ? side(f,position) : 0
+    const gain=position ? .45+.55*near(f.game,position,26) : 1
+    switch(name){
+      case 'call': return call('Pip',.13*gain,x)
+      case 'reply': return call('Gardener',.13*gain,x)
+      case 'pair': return call(voice??'Pip',.14*gain,x,false,true)
+      case 'last':
+        if(voice==='Pip')return chirp(0,2330,.25,[.95,1.025,1,.99,.995,.98,.91],.14*gain,x)
+        return chirp(0,1125,.42,[.94,1.02,1,.99,.97,.9],.14*gain,x,true)
+      case 'whisper': return chirp(0,1770,.44,[.87,1,.94,1.08,.88],.065,x)
+      case 'water': return splash(.24*gain,x)
+      case 'bell': return bell(.09*gain)
+      case 'alarm':
+        wood(0,.14,380,x)
+        return wood(.14,.11,260,x)
+      case 'rustle': return brush(0,1860,.62,.22,x,.018,.7,540)
+      case 'wing': return brush(0,810,.24,.15,x,.03,.56,1920)
+      case 'wind': return brush(0,170,1.8,.27,x,.43,1,410)
+      case 'rain': return brush(0,2400,1.2,.11,x,.1)
+    }
   }
 
   function bell(level) {
@@ -225,14 +251,21 @@ function makeMix(ac,noise,ctx) {
     brush(0,160,1.45,power*4,0,.045,2,63)
   }
 
-  function scene(id,at) {
+  function scene(id,at,f) {
     if (id === 'memory') {
       if (at(.5)) brush(0,1620,.68,.074,-.12,.19,.91,2890)
       if (at(4.27)) chirp(0,2560,.183,[.73,.99,1.03,.95,.82],.076,.07)
     }
-    if (((id === 'reply' || id === 'ending') && at(1.55)) || (id === 'gate' && at(2.5))) {
+    if ((id==='duet' || id==='ending') && at(1.8))call('Kayal',.128,.1,id==='ending')
+    if (id==='rescue' && at(6))call('Kayal',.125,.1)
+    if (id==='bank' && at(1.48))wood(0,.09,135,-.2)
+    if (id==='fall' && f.salvaged && at(12.05))wood(0,.095,231,.16)
+    if (id==='bank' && at(6.8))call('Mullai',.14,-.16)
+    if (id==='gate' && f.salvaged && at(8)){split(.085);splash(.48,-.6)}
+    if ((id==='reply' && at(1.55)) || (id==='ending' && at(9.7))) {
       call('Mullai',.138,-.16)
     }
+    if (id==='workers' && f.relay && (at(.15)||at(.85)||at(1.55)))bell(.087)
     if (id === 'bell') {
       if (at(2.82)) bell(.105)
       if (at(4.11)) bell(.091)
@@ -241,11 +274,11 @@ function makeMix(ac,noise,ctx) {
       if (at(4)) {
         wood(0,.13,178,-.23)
         brush(0,297,1.88,.46,-.15,.28,5,114)
-        brush(.28,218,3,.79,0,.74,.49,1510)
+        brush(.28,218,3,f.salvaged?.29:.79,0,.74,.49,1510)
       }
       if (at(5.66)) splash(.38,.3)
     }
-    if (id === 'fall') {
+    if (id === 'fall' && !f.salvaged) {
       if (at(.29)) split(.043)
       if (at(1.34)) split(.081)
       if (at(2.38)) {
@@ -290,7 +323,7 @@ function makeMix(ac,noise,ctx) {
   let nextWild = rand(1.6,2.8), nextDrop = .16, nextSplash = .8, nextMix = 0
   let response, nextRipple = .26
   function update(f,prev) {
-    now = ac.currentTime+.004
+    now = (f.recordTime ?? ac.currentTime)+.004
     const {game:p, time, dt, step, callAge, actors, cinematic, sun, perched} = f
     const id = cinematic?.id, t = cinematic?.t
     const storm = id === 'memory' ? .37 : f.rain
@@ -300,35 +333,37 @@ function makeMix(ac,noise,ctx) {
     const garden = near(p,mullai,22), village = near(p,kayal,30)
     const at = mark => t >= mark && t-mark < .25 && (prev?.id !== id || prev.t < mark)
     const called = callAge < .2 && (prev == null || callAge < prev.callAge)
-    if (called) {
-      call('Pip',.132,0)
-      response = garden > .13 ? 'Mullai' : village > .15 ? 'Kayal' : null
+    if (!id && step===18 && prev && time%5<prev.time%5)call('Kayal',.105,side(f,kayal))
+    if (!id && f.question!=null && prev?.question==null)call('Kayal',.13,.15,false,true)
+    if (f.cues) for(const sound of f.cues)cue(f,sound)
+    if (called && !f.cues) {
+      if(id==='launch')chirp(0,2090*1.115,.27,[.95,1.025,1,.99,.995,.98,.91],.132,0)
+      else call('Pip',.132,0)
+      response = prev?.step===18 && step===19 ? 'Kayal' : garden > .13 ? 'Mullai' : village > .15 ? 'Kayal' : null
     }
     if (id) {
       response = null
-      scene(id,at)
+      scene(id,at,f)
     } else if (response && callAge > .91) {
       const child = response === 'Kayal'
-      if (callAge < 1.17) call(response,.068+.061*(child?village:garden),side(f,child?kayal:mullai),step>=24)
+      if (callAge < 1.17) call(response,.068+.061*(child?village:garden),side(f,child?kayal:mullai),step>=26)
       response = null
     }
 
-    const kidsPlaying = step < 15 || step >= 24
+    const kidsPlaying = step < 15 || step >= 26
     const playTime = prev && time > prev.time && time%10 < prev.time%10
-    if (playTime && !id && !night && kidsPlaying && village > .36 && callAge > 2.4) {
-      call('Kayal',.104*village,side(f,kayal),step>=24)
+    if (!f.cues && playTime && !id && !night && kidsPlaying && village > .36 && callAge > 2.4) {
+      call('Kayal',.104*village,side(f,kayal),step>=26)
       nextWild = 3
     }
     const boat = f.boat?.root.position
     const rowing = near(p,boat,14)
-    if (!id && step < 24 && rowing && prev && sin(time*3.1) > 0 && sin(prev.time*3.1) <= 0) {
+    if (!id && (step < 24 || step===26 && !f.salvaged) && rowing && prev && sin(time*3.1) > 0 && sin(prev.time*3.1) <= 0) {
       const x = side(f,boat)
       wood(0,.026*rowing,268,x)
       splash(.155*rowing,x)
     }
     const speed = Math.abs(p.speed), flight = clamp(speed/9.5)
-    const fast = step<0 && !f.gliding ? clamp((speed-6)/8) : 0
-    const lift = step<0 && p.soaring ? clamp(p.climb/3.8) : 0
     const {rush,balance,lapping,wake} = waterMix(f,ctx)
     const gust = .5 + .29*sin(time*1.84+p.z*.1) + .21*sin(time*2.2)
     const shelter = Math.max(near(p,sites.reeds,30),near(p,sites.lake,30))*clamp((5-p.y)/2)
@@ -337,8 +372,8 @@ function makeMix(ac,noise,ctx) {
     const focus = (id === 'gate' && t < 3.8 || callAge < 2 || id === 'ending' || id === 'bell') ? .48 : 1
     if ((nextMix-=dt) <= 0) {
       nextMix = .026
-      wind((.045+.29*breeze+.089*flight+.13*fast)*focus,126+95*gust+91*flight+335*fast,fast ? .12 : .17)
-      leaves((.017+.048*breeze+.065*flight*shelter+.063*lift)*focus,1050+1210*gust+620*lift)
+      wind((.045+.29*breeze+.089*flight)*focus,126+95*gust+91*flight)
+      leaves((.017+.048*breeze+.065*flight*shelter)*focus,1050+1210*gust)
       rain(storm*(.048+.031*gust)*focus,3110+1640*gust)
       current.pan.setTargetAtTime(balance,now,.095)
       falls(.61*rush*focus,192+135*gust)
@@ -384,7 +419,7 @@ function makeMix(ac,noise,ctx) {
     }
     if ((nextWild-=dt) <= 0) {
       nextWild = rand(3.7,8.9)*(sun === 'dawn' ? .57 : twilight ? .64 : 1)
-      if (!id && callAge > 2.4 && storm < .59 && rush < .51) {
+      if (!f.interior && !id && callAge > 2.4 && storm < .59 && rush < .51) {
         const x = rand(-.89,.89), level = rand(.016,.043)*(1-storm)*(1-.71*clamp(p.y/35))
         wildlife(twilight,night,level,x)
       }
@@ -402,8 +437,15 @@ function makeMix(ac,noise,ctx) {
 
 export function makeAudio(ctx) {
   let ac, noise, mix, prev, muted = false
+  let offline=false
+  function record(seconds) {
+    offline=true
+    ac=new OfflineAudioContext(2,Math.ceil(seconds*48000),48000)
+    noise=noiseBuffer(ac)
+    return ac
+  }
   function unlock() {
-    if (muted || ac?.state === 'running') return
+    if (offline || muted || ac?.state === 'running') return
     if (!ac) {
       const Context = globalThis.AudioContext || globalThis.webkitAudioContext
       if (!Context) return
@@ -426,7 +468,7 @@ export function makeAudio(ctx) {
   function update(f) {
     // Starting the context can take a frame. Don't consume the call that
     // unlocked playback or compare new actions with pre-interruption state.
-    if (!ac || ac.state !== 'running' || muted) {
+    if (!ac || !offline && ac.state !== 'running' || muted) {
       stop()
       prev = null
       return
@@ -443,7 +485,8 @@ export function makeAudio(ctx) {
       mix ??= makeMix(ac,noise,ctx)
       mix.update(f,prev)
     }
-    prev = {step,time,callAge,carry,perched,mode,id,t,duration:cinematic?.duration}
+    prev = {question:f.question,step,time,callAge,carry,perched,mode,id,t,duration:cinematic?.duration}
+    return true
   }
-  return {update,unlock,mute,stop}
+  return {update,unlock,mute,stop,record}
 }

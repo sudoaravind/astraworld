@@ -244,7 +244,7 @@ export function rigBird(scene, gltf) {
     for (const [part, base] of pose) base.copy(part.quaternion)
     player.position.set(game.x, game.y, game.z)
     const downstroke = wind(game,dt,time,cycle,glide,editing,Math.max(contact,tuck))
-    const song = bill(editing ? null : f?.carry, editing ? 999 : f?.callAge ?? 999, time)
+    const song = bill(editing ? null : f?.carry, editing ? 999 : f?.callAge ?? 999, time, f?.speech)
     if (editing) {
       for (const eye of eyes) eye.scale.y = 1
       mesh.position.set(0,0,0)

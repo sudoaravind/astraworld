@@ -1,0 +1,32 @@
+[
+  {
+    "sequence": "[\"\",[\"Parakeet\",\"Pip! Over here! They moved us downstairs after you got away.\"],[\"Pip\",\"Can you get that net off him?\"],[\"Parakeet\",\"All of us together could. See the red silk on our latch?\"]]",
+    "starts": [
+      0,
+      4.816666666666666,
+      7.633333333333334
+    ],
+    "file": "d5992ac36940a3d9.mp4",
+    "duration": 12.2
+  },
+  {
+    "sequence": "[\"\",[\"Parakeet\",\"I’ve seen the keeper lift it. Take the brass ring above his hat!\"],[\"Royal\",\"Pip, when you lift, I’ll lift.\"]]",
+    "starts": [
+      0,
+      5.066666666666666
+    ],
+    "file": "f471ca4cb6180d3d.mp4",
+    "duration": 7.95
+  },
+  {
+    "sequence": "[\"\",[\"Gardener\",\"I had a speech ready for the king.\"],[\"Pip\",\"You can give it to the kingfishers.\"],[\"Royal\",\"What do you call that smell?\"],[\"Gardener\",\"Wet earth. Come on, there’s a whole garden of it.\"]]",
+    "starts": [
+      0,
+      3.15,
+      6.35,
+      9.1
+    ],
+    "file": "5273b5020e8dede2.mp4",
+    "duration": 13.216666666666667
+  }
+]

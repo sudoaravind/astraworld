@@ -1,0 +1,30 @@
+[
+  {
+    "sequence": "[\"\",[\"Pip\",\"He left the window open.\"],[\"Pip\",\"Wait. That’s a different basket.\"]]",
+    "starts": [
+      0,
+      2.65
+    ],
+    "file": "a97610b69c49c178.mp4",
+    "duration": 5.666666666666667
+  },
+  {
+    "sequence": "[\"\",[\"Gardener\",\"Pip?\"],[\"Gardener\",\"Wait. I’ve been practising.\"]]",
+    "starts": [
+      0,
+      2.6666666666666665
+    ],
+    "file": "0e08f3b303015430.mp4",
+    "duration": 5.35
+  },
+  {
+    "sequence": "[\"\",[\"Gardener\",\"You remembered.\"],[\"Gardener\",\"I gave that basket to a pair of wrens last spring. Had to make you a new one.\"],[\"Gardener\",\"They had six. You’d have hated sharing.\"]]",
+    "starts": [
+      0,
+      2.65,
+      8.566666666666666
+    ],
+    "file": "f9dbf88d76d6e9cd.mp4",
+    "duration": 12.033333333333333
+  }
+]

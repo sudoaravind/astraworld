@@ -10,13 +10,15 @@ export function makeSites(height) {
     const x = west(u), z = north(v)
     return {x, y: y ?? height(x,z) + offset, z}
   }
+  const landing=at(604,720,2.6)
+  const jetty={x:landing.x-10.45,y:3.6,z:landing.z-5.82}
   return {
     start: at(637,326,12), twig: at(630,376), nest: at(653,370,7.2),
-    mullai: at(648,377), falls: at(235,192,5.8), grass: at(622,390),
+    mullai: at(648,377), falls: at(235,192,5.8), grass: at(262,171),
     reeds: at(1260,155,.85), lake: at(1350,115,.45), palace: at(778,205,15.42),
     dev: at(1150,454,2.9), steps: at(1133,454,1.26),
     ravi: at(466,711,2.24), field: at(469,769,1.92), ridge: at(520,804,2.37),
-    ferry: at(740,703,3.25), roof: at(597,756,9), landing: at(604,720,2.6),
+    ferry: at(740,703,3.25), roof: at(597,756,9), landing, jetty,
     cloth: at(882,778,9), launch: at(884,738,3.35), gate: at(680,355,2.6),
     berm: at(710,371,4.75), safe: at(600,390,7.88), basket: at(600,381,4.98),
     sapling: at(613,384,4.9),

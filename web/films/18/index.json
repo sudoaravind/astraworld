@@ -1,0 +1,48 @@
+[
+  {
+    "sequence": "[\"\",[\"Royal\",\"That hat. I remember that hat.\"],[\"Gardener\",\"I’ll wait where you can see me.\"],[\"Royal\",\"He used to put a flower on the end of a stick. I’d come right to him.\"],[\"Pip\",\"Would you mind if I sat here a little while?\"]]",
+    "starts": [
+      0,
+      2.8833333333333333,
+      5.833333333333333,
+      11.233333333333333
+    ],
+    "file": "2599b64641d5448f.mp4",
+    "duration": 15.016666666666667
+  },
+  {
+    "sequence": "[\"\",[\"Royal\",\"I forgot I could make that sound.\"],[\"Pip\",\"Your friend upstairs asked me to tell you. He’s saving your place on the swing.\"],[\"Royal\",\"He used to fall asleep right in the middle.\"],[\"Pip\",\"Would you like me to open the door?\"],[\"Royal\",\"Yes. But move back first. Both of you.\"]]",
+    "starts": [
+      0,
+      3.066666666666667,
+      9.116666666666667,
+      12.833333333333334,
+      16.033333333333335
+    ],
+    "file": "5ad43029b3be4567.mp4",
+    "duration": 19.433333333333334
+  },
+  {
+    "sequence": "[\"\",[\"Gardener\",\"I can lift the catch from the side. You can stay on your branch.\"],[\"Royal\",\"You’re taking your hand away?\"],[\"Gardener\",\"Yes.\"],[\"Royal\",\"Wait. I want to do this part myself.\"]]",
+    "starts": [
+      0,
+      5.066666666666666,
+      7.883333333333334,
+      10.55
+    ],
+    "file": "84df2e820f27a6e8.mp4",
+    "duration": 13.816666666666666
+  },
+  {
+    "sequence": "[\"\",[\"Royal\",\"It’s been so long since anybody sat still with me.\"],[\"Pip\",\"Your friend upstairs asked me to tell you. He’s saving your place on the swing.\"],[\"Royal\",\"He used to fall asleep right in the middle.\"],[\"Pip\",\"Would you like me to open the door?\"],[\"Royal\",\"Yes. But move back first. Both of you.\"]]",
+    "starts": [
+      0,
+      4.15,
+      10.2,
+      13.916666666666666,
+      17.116666666666667
+    ],
+    "file": "3f56cef9e9b60a7b.mp4",
+    "duration": 20.516666666666666
+  }
+]

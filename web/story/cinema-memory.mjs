@@ -99,30 +99,17 @@ function nestling() {
   return {nest,pose}
 }
 
-export function makeMemory(scene, mullai) {
+export function makeMemory(scene) {
   const {nest,pose} = nestling()
   const group = new T.Group()
   group.visible = false
   group.name = 'A window in the rain'
   scene.add(group)
   group.add(nest)
-  // A separate instance shares the painted meshes. The actual gardener can
-  // be anywhere, including walking to the inlet on the frame we cut back.
-  const gardener = mullai?.clone()
-  const head = gardener?.getObjectByName('Head')
-  if(gardener) {
-    gardener.visible = true
-    group.add(gardener)
-  }
   function update(t, origin) {
     group.visible = true
     group.position.copy(origin)
     pose(t)
-    if(gardener) {
-      gardener.position.set(.21,-1.14,.68)
-      gardener.rotation.set(.11+.035*sin(t*1.5),Math.PI+.31,0,'YXZ')
-      if (head) head.rotation.set(.27+.048*sin(t*2.6),.09,.082,'YXZ')
-    }
   }
   return {group, update}
 }

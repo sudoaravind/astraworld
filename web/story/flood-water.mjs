@@ -38,16 +38,12 @@ void main(){
   // up the long ribbons and keep the eddies stationary round a bend.
   vec2 drift=vec2(-.75,-.66)*seconds;
   vec2 eddy=p+vec2(.59*sin(.49*p.y+.29*p.x),.43*sin(.74*p.x-.13*p.y));
-  float swell=texture2D(strokes,mat2(.86,-.51,.51,.86)*(eddy-drift*.29)*vec2(.018,.033)).r;
-  float roll=texture2D(strokes,eddy.yx*vec2(.051,.085)+.023*swell).r;
-  // Two fixed sets of broadside marks. Trade their weight as the bird
-  // turns so highlights stay short across the view without sliding.
-  vec2 small=p-drift*.14+vec2(.11,.16)*roll;
-  float side=smoothstep(.27,.86,abs(look.x));
-  float tooth=mix(texture2D(strokes,small*vec2(.064,.16)).r,
-                  texture2D(strokes,small.yx*vec2(.064,.16)).r,side);
-  float fine=texture2D(strokes,small*vec2(.32,.61)+.014*tooth).r;
-  vec2 race=uv-vec2(0.,seconds*2.1)+vec2(.65*roll+.47*swell,.28*tooth);
+  float swell=texture2D(strokes,mat2(.86,-.51,.51,.86)*(eddy-drift*.29)*vec2(.038,.064)).r;
+  float roll=texture2D(strokes,eddy.yx*vec2(.062,.13)+.092*swell).r;
+  vec2 small=p-drift*.14+vec2(.17,.27)*roll;
+  float tooth=texture2D(strokes,small*vec2(.19,.78)).r;
+  float fine=texture2D(strokes,small.yx*vec2(.62,1.35)+.06*tooth).r;
+  vec2 race=uv-vec2(0.,seconds*2.1)+vec2(.91*roll+.47*swell,.66*tooth);
   if(plume>.01)race=vec2(p.x,-p.y-5.8*seconds)+.28*roll;
   float silk=texture2D(strokes,race*vec2(.25,.085)).r;
   float fleck=texture2D(strokes,race*vec2(.92,.19)+.19*silk).r;
@@ -56,12 +52,11 @@ void main(){
   float bottom=texture2D(bed,.5-(p/span)*(1.-1./dims)).r*(255./16.)-1.;
   float depth=world.y-bottom;
   float edge=1.-smoothstep(.025,.44,depth);
-  float clay=clamp(wash.w*(.28+.35*storm)+.24*edge+.32*pigment,0.,1.);
-  float pool=smoothstep(-.23,.16,pigment+.08*(silk-.5));
-  vec3 deep=mix(vec3(.025,.147,.195),vec3(.065,.488,.48),pool);
-  deep=mix(deep,vec3(.49,.438,.23)+.21*pigment,clay);
-  deep+=vec3(.134,.152,.103)*smoothstep(.08,.33,pigment)+.057*(silk-.5);
-  vec2 slope=vec2(.13*(roll-.5)+.08*(fine-.5),.15*(tooth-.5)+.09*pigment);
+  float clay=clamp(wash.w*(.28+.35*storm)+.24*edge+.53*pigment,0.,1.);
+  vec3 deep=mix(vec3(.025,.24,.31),vec3(.12,.547,.586),.48+pigment);
+  deep=mix(deep,vec3(.415,.425,.273)+.21*pigment,clay);
+  deep+=vec3(.18,.24,.19)*pigment+.045*(silk-.48);
+  vec2 slope=vec2(.13*(roll-.5)+.12*(fine-.5),.15*(tooth-.5)+.09*pigment);
   vec3 reflected=reflect(look,normalize(vec3(slope.x,1.,slope.y)));
   float grazing=1.-clamp(-look.y,0.,1.);
   vec2 screen=mirror.xy/mirror.z;
@@ -69,24 +64,13 @@ void main(){
   vec4 bank=texture2D(reflection,clamp(st,vec2(.001),vec2(.999)));
   vec3 sky=mix(vec3(.47,.71,.79),vec3(.77,.842,.83),grazing)+.14*pigment;
   vec3 light=sky*(1.-bank.a)+bank.rgb;
-  // Hold a single deep teal shadow beneath the arch and trees. Keep
-  // the bright masonry in the mirror and let it catch on the crests.
-  float shade=clamp(bank.a-dot(bank.rgb,vec3(.38,1.05,.17)),0.,1.);
-  float cover=clamp(shade*(.87+.25*storm)+.25*edge,0.,1.);
-  deep=mix(deep,vec3(.012,.099,.138)+vec3(.036,.095,.086)*pool,cover);
-  float veil=.11+.23*bank.a+.51*pow(grazing,3.);
+  float veil=.11+.16*bank.a+.47*pow(grazing,3.);
   vec3 colour=mix(deep,light,veil);
-  float crest=tooth+.19*(fine-.5)+.13*(roll-.5);
-  float dash=smoothstep(.655,.83,crest)*(.25+.75*closeup);
-  colour+=vec3(.185,.305,.262)*dash*(1.-.8*cover);
+  float dash=smoothstep(.68,.91,.66*tooth+.34*fine+.11*(swell-.5));
+  colour+=vec3(.34,.425,.36)*dash*closeup;
   float sunward=max(0.,dot(normalize(vec3(.3075,.1445,.94)),reflected));
-  float stripe=abs(dot(look.xz,vec2(.951,-.31)));
-  float path=(1.-smoothstep(.018,.28,stripe))*smoothstep(.32,.85,sunward);
-  float ochre=smoothstep(.035,.245,bank.r-bank.b)*smoothstep(.29,.68,bank.r);
-  float gold=max(ochre,path*(1.-bank.a));
-  float broken=smoothstep(.55,.78,crest+.13*(silk-.5));
-  colour=mix(colour,vec3(1.,.654,.238),gold*(.12+.73*broken));
-  colour+=vec3(1.,.854,.546)*(.38*gold*dash+.43*pow(sunward,95.)*(1.-bank.a));
+  float flash=smoothstep(.64,.82,.48*tooth+.33*silk+.19*fine);
+  colour+=vec3(1.,.855,.58)*(.54*pow(sunward,95.)+.33*flash)*(.86-.59*bank.a);
   // Broken lacing at the advancing lip. After the storm only a thin
   // cream fringe persists against the waterlogged earth.
   float lace=smoothstep(.42,.79,silk*.45+fleck*.35+.2*tooth+.16*(roll-.5));

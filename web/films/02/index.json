@@ -1,0 +1,22 @@
+[
+  {
+    "sequence": "[\"\",[\"Intertitle\",\"Three years later\"],[\"Pip\",\"Three monsoons away. I wonder if he still whistles while he weeds.\"],[\"Pip\",\"Down the falls. Then the pink trees and his red roof.\"]]",
+    "starts": [
+      0,
+      3.816666666666667,
+      9.016666666666667
+    ],
+    "file": "896a722ce0735621.mp4",
+    "duration": 13.383333333333333
+  },
+  {
+    "sequence": "[\"\",[\"Scout\",\"Gold under her wing. Look!\"],[\"Scout\",\"Just like the one at the palace.\"],[\"Scout\",\"Keep her in sight. I’ll fetch the Captain.\"]]",
+    "starts": [
+      0,
+      2.6666666666666665,
+      5.683333333333334
+    ],
+    "file": "c694a9397cbd9577.mp4",
+    "duration": 9.333333333333334
+  }
+]
